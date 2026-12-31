@@ -48,7 +48,9 @@ export default function DraftResults() {
                             <SidebarCards>
                                 <FreeAgencyPlayerCard
                                     title="Signed UDFA's"
-                                    players={udfa.map((p) => p.players[0])}
+                                    players={udfa
+                                        .filter((p) => p.year === year)
+                                        .map((p) => p.players[0])}
                                     messaging={sidebarMessaging.Undrafted}
                                 />
                             </SidebarCards>
