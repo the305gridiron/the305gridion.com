@@ -1,9 +1,9 @@
-/* Reads as the bottom edge of the hero: a flat, darker shade of its denim. */
+/* Flat strip under the hero, in a lighter shade of the footer's navy. */
 .filterBar {
-    --filter-bg: #2c3137;
-    --filter-text: rgba(255, 255, 255, 0.92);
-    --filter-label: rgba(255, 255, 255, 0.72);
-    --filter-border: rgba(255, 255, 255, 0.36);
+    --filter-bg: hsl(197, 34%, 30%);
+    --filter-text: var(--white-color);
+    --filter-label: rgba(255, 255, 255, 0.9);
+    --filter-border: rgba(255, 255, 255, 0.65);
     --filter-active: var(--color-dolphins-teal-lighter);
 
     background-color: var(--filter-bg);
@@ -59,6 +59,7 @@
     cursor: pointer;
     font-family: inherit;
     font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
     height: 2.125rem;
     outline: none;
     padding: 0 2rem 0 var(--spacer-three-quarter);
@@ -68,6 +69,7 @@
 
     &:hover {
         border-color: var(--filter-text);
+        background-color: rgba(255, 255, 255, 0.08);
     }
 
     &:focus-visible {
@@ -99,7 +101,7 @@
 /* The search filter's suggestion list opens outside the bar. Doubled so it
    wins over Material UI's own styles. */
 .suggestions.suggestions {
-    background-color: #2c3137;
+    background-color: hsl(197, 34%, 30%);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--radius-small);
     color: rgba(255, 255, 255, 0.92);

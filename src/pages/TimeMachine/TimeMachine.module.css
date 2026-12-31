@@ -134,7 +134,7 @@
 }
 
 .selectedRow {
-    background-color: var(--color-dolphins-orange-muted);
+    background-color: hsl(187, 55%, 86%);
 }
 
 .yearBtn {
