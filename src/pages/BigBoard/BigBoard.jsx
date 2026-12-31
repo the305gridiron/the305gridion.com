@@ -2,16 +2,21 @@ import { useMemo } from "react";
 import ProspectTable from "./ProspectTable/ProspectTable";
 import { Hero, PageTitle } from "@/components/layout";
 import { Tab, Tabs } from "@/components/ui";
+import { ComingSoon, YearSwitcher } from "@/components/draft";
 import { ClipLoader } from "react-spinners";
 
 // Data
+import { useDraftYear } from "@/hooks/useDraftYear";
+import { DEFAULT_DRAFT_YEAR } from "@/constants/draftYears";
 import { useProspectsQuery } from "../../hooks/useProspectsQuery";
 
 // Styles
 import styles from "./BigBoard.module.css";
 
 export default function BigBoard() {
-    const { data: prospects = [], isLoading } = useProspectsQuery(2026);
+    const year = useDraftYear();
+    const { data: prospects = [], isLoading } = useProspectsQuery(year);
+    const isUpcoming = year > DEFAULT_DRAFT_YEAR;
 
     const positionKeys = useMemo(() => {
         const positionOrder = [
@@ -68,6 +73,7 @@ export default function BigBoard() {
                         </ul>
                     </Hero.Promo>
                 </Hero>
+                <YearSwitcher year={year} />
                 <main className='container-fluid'>
                     {isLoading && (
                         <div className='loading'>
@@ -78,7 +84,13 @@ export default function BigBoard() {
                             />
                         </div>
                     )}
-                    {!isLoading && prospects.length === 0 && (
+                    {!isLoading && prospects.length === 0 && isUpcoming && (
+                        <ComingSoon title={`${year} Big Board Coming Soon`}>
+                            We're still scouting the {year} class. Check back
+                            for our rankings, grades, and Dolphins fits.
+                        </ComingSoon>
+                    )}
+                    {!isLoading && prospects.length === 0 && !isUpcoming && (
                         <div className='no-results'>
                             <h2>Excuse the Emptyness!</h2>
                             <p>
@@ -89,7 +101,7 @@ export default function BigBoard() {
                         </div>
                     )}
                     {!isLoading && prospects.length > 0 && (
-                        <Tabs defaultActiveKey='ALL'>
+                        <Tabs key={year} defaultActiveKey='ALL'>
                             <Tab key='ALL' tab='ALL'>
                                 <ProspectTable
                                     prospects={prospects.sort(

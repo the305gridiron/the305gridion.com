@@ -1,13 +1,8 @@
 import { Link } from "react-router-dom";
+import navItems from "@/constants/navItems";
 import styles from "./Footer.module.css";
 
-const navItems = [
-  { label: "Video Library", href: "/" },
-  { label: "Big Board", href: "/prospects" },
-  { label: "Mock Drafts", href: "/mocks" },
-  { label: "Draft Results", href: "/drafts" },
-  { label: "Transactions", href: "/transactions" },
-];
+const footerItems = [{ label: "Video Library", href: "/" }, ...navItems];
 
 export default function Footer() {
   return (
@@ -33,7 +28,7 @@ export default function Footer() {
 
         <nav className={styles.footerNav}>
           <h4>Explore</h4>
-          {navItems.map((item) => (
+          {footerItems.map((item) => (
             <Link to={item.href} key={item.label}>
               {item.label}
             </Link>

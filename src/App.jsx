@@ -1,12 +1,10 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import {
     Home,
     BigBoard,
     MockDrafts,
-    Roster,
     DraftResults,
-    Transactions,
     Schedule,
 } from "./pages";
 import { Layout } from "./components/layout";
@@ -30,9 +28,19 @@ function App() {
                         <Route path='/prospects/*' element={<BigBoard />} />
                         <Route path='/mocks/*' element={<MockDrafts />} />
                         <Route path='/drafts/*' element={<DraftResults />} />
-                        <Route path='/offseason/*' element={<Transactions />} />
-                        <Route path='/transactions/*' element={<Transactions />} />
-                        <Route path='/roster/*' element={<Roster />} />
+                        {/* Hidden for now: Transactions and Roster aren't being
+                            kept up to date. The pages still exist in ./pages; to
+                            bring one back, import it, point its route at it again
+                            and add it to constants/navItems.js. */}
+                        {["/offseason/*", "/transactions/*", "/roster/*"].map(
+                            (path) => (
+                                <Route
+                                    key={path}
+                                    path={path}
+                                    element={<Navigate to='/' replace />}
+                                />
+                            ),
+                        )}
                         <Route path='/schedule/*' element={<Schedule />} />
                         <Route
                             path='/login'
