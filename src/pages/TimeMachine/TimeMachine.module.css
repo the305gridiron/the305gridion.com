@@ -69,7 +69,7 @@
 .stats dd {
     margin: 0;
     font-family: var(--font-family-header);
-    font-size: 2.25rem;
+    font-size: 1.875rem;
     line-height: 1.1;
     white-space: nowrap;
 }

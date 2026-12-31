@@ -147,7 +147,7 @@ function TimeMachineTool({ data }) {
 
             <div className={styles.panels}>
                 <section className={styles.panel}>
-                    <h2 className={styles.panelTitle}>All ten years</h2>
+                    <h2 className={styles.panelTitle}>Every draft year</h2>
                     <p className={styles.panelNote}>Pick a year to go there.</p>
                     <table className={styles.table}>
                         <thead>

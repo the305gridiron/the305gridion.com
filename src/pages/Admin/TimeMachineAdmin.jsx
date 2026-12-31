@@ -78,7 +78,7 @@ export default function TimeMachineAdmin() {
                 <RefreshCw size={14} /> Refresh
             </button>
 
-            <div aria-live='polite'>
+            <div className={styles.refreshResult} aria-live='polite'>
                 {error && (
                     <p role='alert'>
                         <strong>Nothing was changed on the site.</strong> {error}
