@@ -5,9 +5,7 @@
 }
 
 .content {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: var(--spacer-double) var(--spacer) 0;
+    padding-top: var(--spacer-double);
 }
 
 .stateMessage {

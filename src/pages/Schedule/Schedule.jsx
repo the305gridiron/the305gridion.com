@@ -35,7 +35,7 @@ export default function Schedule() {
                     </Hero.Promo>
                 </Hero>
 
-                <FilterBar>
+                <FilterBar narrow>
                     <FilterBar.Year
                         label='Season'
                         value={year}

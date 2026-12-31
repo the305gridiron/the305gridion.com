@@ -85,7 +85,7 @@ export default function MockDrafts() {
                     )}
                 </Hero>
 
-                <FilterBar>
+                <FilterBar narrow>
                     <FilterBar.Year
                         label='Draft year'
                         value={year}

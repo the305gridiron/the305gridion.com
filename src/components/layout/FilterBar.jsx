@@ -3,50 +3,41 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import styles from "./FilterBar.module.css";
 
 // Sits directly under a page's Hero and holds every filter for that page.
-// Renders nothing when the page has none.
-function FilterBar({ children }) {
+// Renders nothing when the page has none. Use narrow on pages whose content
+// is 1100px wide, so the filters line up with it.
+function FilterBar({ narrow = false, children }) {
     if (Children.toArray(children).length === 0) return null;
 
     return (
         <section className={styles.filterBar} aria-label='Page filters'>
-            <div className={styles.filters}>{children}</div>
+            <div className={narrow ? styles.narrow : "container-fluid"}>
+                <div className={styles.filters}>{children}</div>
+            </div>
         </section>
     );
 }
 
-// Label and spacing for a filter. Use it directly for custom controls, and
-// give the control the same id.
-function Field({ id, label, wide = false, children }) {
+// options: [{ value, label }]
+function Select({ id, label, value, options, onChange, className = "" }) {
     return (
-        <div className={`${styles.field} ${wide ? styles.wide : ""}`}>
+        <div className={`${styles.field} ${className}`}>
             <label className={styles.label} htmlFor={id}>
                 {label}
             </label>
-            {children}
+            <select
+                id={id}
+                className={styles.control}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+            >
+                {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+            <KeyboardArrowDownIcon className={styles.arrow} />
         </div>
-    );
-}
-
-// options: [{ value, label }]
-function Select({ id, label, value, options, onChange }) {
-    return (
-        <Field id={id} label={label}>
-            <div className={styles.selectWrapper}>
-                <select
-                    id={id}
-                    className={styles.select}
-                    value={value}
-                    onChange={(event) => onChange(event.target.value)}
-                >
-                    {options.map((option) => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
-                        </option>
-                    ))}
-                </select>
-                <KeyboardArrowDownIcon className={styles.arrow} />
-            </div>
-        </Field>
     );
 }
 
@@ -54,6 +45,7 @@ function Year({ label = "Year", value, years, onChange }) {
     return (
         <Select
             id='filter-year'
+            className={styles.year}
             label={label}
             value={value}
             options={years.map((year) => ({ value: year, label: year }))}
@@ -62,7 +54,6 @@ function Year({ label = "Year", value, years, onChange }) {
     );
 }
 
-FilterBar.Field = Field;
 FilterBar.Select = Select;
 FilterBar.Year = Year;
 

@@ -1,9 +1,14 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import Autocomplete from "@mui/material/Autocomplete";
-import TextField from "@mui/material/TextField";
 import { ClipLoader } from "react-spinners";
-import { FilterBar, Footnotes, Hero, PageTitle } from "@/components/layout";
+import {
+    FilterBar,
+    FootnoteRef,
+    Footnotes,
+    Hero,
+    PageTitle,
+} from "@/components/layout";
+import FilterSearch from "@/components/layout/FilterSearch";
 import { useTimeMachineQuery } from "@/hooks/useTimeMachineQuery";
 import { BEYOND_SAMPLE, compare, neighbors } from "./timeMachineModel";
 import styles from "./TimeMachine.module.css";
@@ -14,13 +19,19 @@ function NeighborTable({ title, note, rows }) {
     return (
         <section className={styles.panel}>
             <h2 className={styles.panelTitle}>{title}</h2>
-            <p className={styles.panelNote}>{note}</p>
+            <p className={styles.panelNote}>
+                {note}
+                <FootnoteRef number={3} />
+            </p>
             <table className={styles.table}>
                 <thead>
                     <tr>
                         <th scope='col'>Rank</th>
                         <th scope='col'>Player</th>
-                        <th scope='col' className={styles.number}>Grade</th>
+                        <th scope='col' className={styles.number}>
+                            Grade
+                            <FootnoteRef number={1} />
+                        </th>
                         <th scope='col'>Drafted</th>
                     </tr>
                 </thead>
@@ -93,23 +104,16 @@ function TimeMachineTool({ data }) {
             <div className={styles.page}>
                 <TimeMachineHero />
                 <FilterBar>
-                    <FilterBar.Field id='filter-player' label='2027 prospect' wide>
-                        <Autocomplete
-                            id='filter-player'
-                            options={prospects}
-                            value={prospect}
-                            onChange={(_event, next) => choose({ player: next.id })}
-                            getOptionLabel={(p) =>
-                                `${p.name} (${p.position}, ${p.school ?? "no school"})`
-                            }
-                            getOptionKey={(p) => p.id}
-                            isOptionEqualToValue={(a, b) => a.id === b.id}
-                            disableClearable
-                            selectOnFocus
-                            size='small'
-                            renderInput={(params) => <TextField {...params} />}
-                        />
-                    </FilterBar.Field>
+                    <FilterSearch
+                        id='filter-player'
+                        label='2027 prospect'
+                        value={prospect}
+                        options={prospects}
+                        getOptionLabel={(p) =>
+                            `${p.name} (${p.position}, ${p.school ?? "no school"})`
+                        }
+                        onChange={(next) => choose({ player: next.id })}
+                    />
                     <FilterBar.Year
                         label='Draft year'
                         value={year}
@@ -118,7 +122,7 @@ function TimeMachineTool({ data }) {
                     />
                 </FilterBar>
 
-                <main className={styles.content}>
+                <main className={`container-fluid ${styles.content}`}>
                     <section className={styles.result} aria-live='polite'>
                         <div>
                             <h2 className={styles.resultTitle}>
@@ -129,8 +133,10 @@ function TimeMachineTool({ data }) {
                             </p>
                             <p className={styles.resultMeta}>
                                 Prospect Grade {prospect.grade.toFixed(1)}
-                                {prospect.gradeStatus && ` (${prospect.gradeStatus})`} · True Grade{" "}
+                                {prospect.gradeStatus && ` (${prospect.gradeStatus})`}
+                                <FootnoteRef number={1} /> · True Grade{" "}
                                 {prospect.trueGrade.toFixed(1)}
+                                <FootnoteRef number={2} />
                             </p>
                         </div>
                         <dl className={styles.stats}>
@@ -209,19 +215,14 @@ function TimeMachineTool({ data }) {
                 </main>
             </div>
 
-            <Footnotes>
-                <p>
-                    Past prospects' grades are based on pre-draft grades from ESPN.com and
-                    NFL.com. 2027 grades marked "Estimated" are our own, based on Josh's
-                    rankings and those past grades.
-                </p>
-                <p>
-                    Results compare Prospect Grades only. True Grade adds our value for the
-                    position and doesn't affect them. The {year} class has grades for{" "}
-                    {result.graded} of {result.totalPicks} drafted players; the rest are left
-                    out.
-                </p>
-            </Footnotes>
+            {/* In order: FootnoteRef numbers above point to these. */}
+            <Footnotes
+                notes={[
+                    `Past prospects' grades are based on pre-draft grades from ESPN.com and NFL.com. 2027 grades marked "Estimated" are our own, based on Josh's rankings and those past grades.`,
+                    "Results compare Prospect Grades only. True Grade adds our value for the position and doesn't affect them.",
+                    `The ${year} class has grades for ${result.graded} of ${result.totalPicks} drafted players; the rest are left out.`,
+                ]}
+            />
         </>
     );
 }
@@ -237,7 +238,7 @@ export default function TimeMachine() {
             ) : (
                 <div className={styles.page}>
                     <TimeMachineHero />
-                    <main className={styles.content}>
+                    <main className={`container-fluid ${styles.content}`}>
                         {isLoading && (
                             <div className='loading'>
                                 <ClipLoader color='#008e97' size={50} />

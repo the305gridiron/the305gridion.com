@@ -40,6 +40,8 @@
     .mockDrafts> :global(.container-fluid) {
         gap: var(--spacer-double);
         max-width: 1100px;
+        padding-left: var(--spacer);
+        padding-right: var(--spacer);
         padding-top: var(--spacer-double);
         padding-bottom: var(--spacer-double);
     }
