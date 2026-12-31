@@ -2,36 +2,11 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Logo from "@/assets/the-305-gridiron-logo.jpeg";
 import styles from "./Header.module.css";
-import {
-    ArrowLeftRight,
-    ChevronDown,
-    ListOrdered,
-    PlaySquare,
-    X,
-    Menu,
-    ClipboardList,
-    History,
-    UserRound,
-    CalendarDays,
-} from "lucide-react";
-
-const draftLinks = [
-    { label: "Big Board", icon: <ListOrdered size={20} />, href: "/prospects" },
-    {
-        label: "Mock Drafts",
-        icon: <ClipboardList size={20} />,
-        href: "/mocks",
-    },
-    {
-        label: "Draft Results",
-        icon: <History size={20} />,
-        href: "/drafts",
-    },
-];
+import { PlaySquare, X, Menu } from "lucide-react";
+import navItems from "@/constants/navItems";
 
 export default function Header() {
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [draftOpen, setDraftOpen] = useState(false);
 
     useEffect(() => {
         if (drawerOpen) {
@@ -67,101 +42,15 @@ export default function Header() {
                         className={`${styles.pageNav} ${drawerOpen ? styles.open : ""}`}
                         onClick={() => setDrawerOpen(false)}
                     >
-                        <Link
-                            to='/schedule'
-                            className={styles.navLink}
-                            onClick={() => {
-                                setDraftOpen(false);
-                                setDrawerOpen(false);
-                            }}
-                        >
-                            <CalendarDays size={20} /> Schedule
-                        </Link>
-
-                        <Link
-                            to='/roster'
-                            className={styles.navLink}
-                            onClick={() => {
-                                setDraftOpen(false);
-                                setDrawerOpen(false);
-                            }}
-                        >
-                            <UserRound size={20} /> Roster
-                        </Link>
-
-                        <Link
-                            to='/transactions'
-                            className={styles.navLink}
-                            onClick={() => {
-                                setDraftOpen(false);
-                                setDrawerOpen(false);
-                            }}
-                        >
-                            <ArrowLeftRight size={20} /> Transactions
-                        </Link>
-
-                        <div className={styles.navItem}>
-                            {drawerOpen ? (
-                                // Mobile drawer: show draft links inline as regular nav links
-                                draftLinks.map((item) => (
-                                    <Link
-                                        to={item.href}
-                                        className={styles.navLink}
-                                        key={item.label}
-                                        onClick={() => {
-                                            setDraftOpen(false);
-                                            setDrawerOpen(false);
-                                        }}
-                                    >
-                                        {item.icon} {item.label}
-                                    </Link>
-                                ))
-                            ) : (
-                                // Desktop: keep dropdown header + floating menu
-                                <>
-                                    <button
-                                        type='button'
-                                        className={`${styles.navLink} ${styles.dropdownToggle}`}
-                                        onClick={(event) => {
-                                            event.stopPropagation();
-                                            setDraftOpen((prev) => !prev);
-                                        }}
-                                        aria-expanded={draftOpen}
-                                    >
-                                        <span className={styles.navLabel}>
-                                            <ListOrdered size={20} /> Draft
-                                        </span>
-                                        <ChevronDown
-                                            size={14}
-                                            className={`${styles.dropdownChevron} ${draftOpen ? styles.open : ""}`}
-                                        />
-                                    </button>
-
-                                    {draftOpen && (
-                                        <div
-                                            className={styles.dropdownMenu}
-                                            role='menu'
-                                        >
-                                            {draftLinks.map((item) => (
-                                                <Link
-                                                    to={item.href}
-                                                    className={
-                                                        styles.dropdownLink
-                                                    }
-                                                    key={item.label}
-                                                    onClick={() => {
-                                                        setDraftOpen(false);
-                                                        setDrawerOpen(false);
-                                                    }}
-                                                >
-                                                    {item.icon} {item.label}
-                                                </Link>
-                                            ))}
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </div>
+                        {navItems.map((item) => (
+                            <Link
+                                to={item.href}
+                                className={styles.navLink}
+                                key={item.href}
+                            >
+                                <item.icon size={20} /> {item.label}
+                            </Link>
+                        ))}
 
                         <a
                             className={styles.subscribeBtn}
