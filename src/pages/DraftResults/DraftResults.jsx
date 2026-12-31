@@ -1,17 +1,18 @@
-import { Hero, Sidebar, PageTitle } from "@/components/layout";
-import { ComingSoon, DraftList, YearSwitcher } from "@/components/draft";
+import { FilterBar, Hero, Sidebar, PageTitle } from "@/components/layout";
+import { ComingSoon, DraftList } from "@/components/draft";
 import { SidebarCards, FreeAgencyPlayerCard } from "@/components/sidebar";
 
-import { useDraftYear } from "@/hooks/useDraftYear";
+import { useFilterParams } from "@/hooks/useFilterParams";
 import { useDraftPicksQuery } from "@/hooks/useDraftPicksQuery";
 import { useTransactionQuery } from "@/hooks/useTransactionQuery";
-import { DEFAULT_DRAFT_YEAR } from "@/constants/draftYears";
+import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
 import sidebarMessaging from "@/constants/sidebarMessaging";
 
 import styles from "./DraftResults.module.css";
 
 export default function DraftResults() {
-    const year = useDraftYear();
+    const { setFilters, getYear } = useFilterParams();
+    const year = getYear(DRAFT_YEARS, DEFAULT_DRAFT_YEAR);
 
     const { data: draftPicks = [] } = useDraftPicksQuery(year);
     const { data: udfa = [] } = useTransactionQuery("udfa");
@@ -30,7 +31,14 @@ export default function DraftResults() {
                     </Hero.Promo>
                 </Hero>
 
-                <YearSwitcher year={year} />
+                <FilterBar>
+                    <FilterBar.Year
+                        label='Draft year'
+                        value={year}
+                        years={DRAFT_YEARS}
+                        onChange={(next) => setFilters({ year: next })}
+                    />
+                </FilterBar>
 
                 {isUpcoming ? (
                     <ComingSoon title={`${year} Draft Results Coming Soon`}>

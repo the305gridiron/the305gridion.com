@@ -1,11 +1,10 @@
 import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
 
-import { Hero, Sidebar, PageTitle } from "@/components/layout";
-import { ComingSoon, DraftList, YearSwitcher } from "@/components/draft";
-import { SidebarCards, SidebarCard } from "@/components/sidebar";
-import { useDraftYear } from "@/hooks/useDraftYear";
+import { FilterBar, Hero, PageTitle } from "@/components/layout";
+import { ComingSoon, DraftList } from "@/components/draft";
+import { useFilterParams } from "@/hooks/useFilterParams";
 import { useMockDraftsQuery } from "@/hooks/useMockDraftsQuery";
+import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
 
 import styles from "./MockDrafts.module.css";
 
@@ -25,8 +24,8 @@ const getDraftYear = (date) => {
 };
 
 export default function MockDrafts() {
-    const [searchParams] = useSearchParams();
-    const year = useDraftYear();
+    const { searchParams, setFilters, getYear } = useFilterParams();
+    const year = getYear(DRAFT_YEARS, DEFAULT_DRAFT_YEAR);
     const { data, isLoading } = useMockDraftsQuery();
 
     const draftVersions = useMemo(() => {
@@ -86,41 +85,32 @@ export default function MockDrafts() {
                     )}
                 </Hero>
 
-                <YearSwitcher year={year} />
+                <FilterBar>
+                    <FilterBar.Year
+                        label='Draft year'
+                        value={year}
+                        years={DRAFT_YEARS}
+                        onChange={(next) => setFilters({ year: next, version: null })}
+                    />
+                    {currentDraft && (
+                        <FilterBar.Select
+                            id='filter-version'
+                            label='Version'
+                            value={currentDraft.id}
+                            options={draftVersions.map((v) => ({
+                                value: v.id,
+                                label: `Version ${v.id} • ${formatDate(v.date)}`,
+                            }))}
+                            onChange={(next) =>
+                                setFilters({ year, version: next })
+                            }
+                        />
+                    )}
+                </FilterBar>
 
                 {currentDraft ? (
                     <main className='container-fluid'>
                         <DraftList players={currentDraftData} />
-                        <Sidebar id='mockDrafts'>
-                            <SidebarCards>
-                                <SidebarCard>
-                                    <SidebarCard.Title>
-                                        {year} Mock Drafts
-                                    </SidebarCard.Title>
-                                    <SidebarCard.List>
-                                        {draftVersions.map((v) => (
-                                            <SidebarCard.ListItem
-                                                key={`${v.year}-${v.id}`}
-                                            >
-                                                {v.id === currentDraft?.id ? (
-                                                    <strong>
-                                                        Version {v.id} •{" "}
-                                                        {formatDate(v.date)}
-                                                    </strong>
-                                                ) : (
-                                                    <Link
-                                                        to={`/mocks?year=${v.year}&version=${v.id}`}
-                                                    >
-                                                        Version {v.id} •{" "}
-                                                        {formatDate(v.date)}
-                                                    </Link>
-                                                )}
-                                            </SidebarCard.ListItem>
-                                        ))}
-                                    </SidebarCard.List>
-                                </SidebarCard>
-                            </SidebarCards>
-                        </Sidebar>
                     </main>
                 ) : (
                     <ComingSoon title={`${year} Mock Drafts Coming Soon`}>

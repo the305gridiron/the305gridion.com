@@ -38,8 +38,8 @@
 
 @media screen and (min-width: 992px) {
     .mockDrafts> :global(.container-fluid) {
-        grid-template-columns: 1fr 300px;
         gap: var(--spacer-double);
+        max-width: 1100px;
         padding-top: var(--spacer-double);
         padding-bottom: var(--spacer-double);
     }

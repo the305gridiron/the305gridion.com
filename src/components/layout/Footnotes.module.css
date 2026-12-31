@@ -1,0 +1,21 @@
+.footnotes {
+    background-color: var(--off-white-color);
+    border-top: 1px solid var(--slate-200);
+    color: var(--slate-600);
+    font-size: var(--font-size-sm);
+    padding: var(--spacer-double) var(--spacer);
+}
+
+.inner {
+    margin: 0 auto;
+    max-width: 1440px;
+
+    p {
+        margin-bottom: var(--spacer-half);
+        max-width: 90ch;
+    }
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}

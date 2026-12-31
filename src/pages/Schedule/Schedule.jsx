@@ -1,4 +1,7 @@
-import { PageTitle, Hero } from "@/components/layout";
+import { ComingSoon } from "@/components/draft";
+import { FilterBar, PageTitle, Hero } from "@/components/layout";
+import { DEFAULT_SEASON_YEAR, SEASON_YEARS } from "@/constants/years";
+import { useFilterParams } from "@/hooks/useFilterParams";
 import { useScheduleQuery } from "@/hooks/useScheduleQuery";
 import ScheduleRow from "./ScheduleRow";
 import styles from "./Schedule.module.css";
@@ -6,13 +9,18 @@ import styles from "./Schedule.module.css";
 export default function Schedule() {
     const { data: schedule, isLoading, isError } = useScheduleQuery();
 
-    const preseasonGames = schedule
-                            ?.filter((game) => game.season_type === "PRE" && game.year === 2026,)
-                            ?.sort((a, b) => a.week - b.week);
+    const { setFilters, getYear } = useFilterParams();
+    const year = getYear(SEASON_YEARS, DEFAULT_SEASON_YEAR);
 
-    const regularSeasonGames = schedule
-                                ?.filter((game) => game.season_type === "REGULAR" && game.year === 2026,)
-                                ?.sort((a, b) => a.week - b.week);
+    const gamesFor = (seasonType) =>
+        (schedule ?? [])
+            .filter(
+                (game) => game.season_type === seasonType && game.year === year,
+            )
+            .sort((a, b) => a.week - b.week);
+    const preseasonGames = gamesFor("PRE");
+    const regularSeasonGames = gamesFor("REGULAR");
+    const hasGames = preseasonGames.length > 0 || regularSeasonGames.length > 0;
 
     return (
         <>
@@ -22,10 +30,19 @@ export default function Schedule() {
                 <Hero>
                     <Hero.Title>Miami Dolphins Schedule</Hero.Title>
                     <Hero.Promo>
-                        Every matchup on the 2026 slate, plus our Preview and
+                        Every matchup on the {year} slate, plus our Preview and
                         Reaction videos as they go live each week.
                     </Hero.Promo>
                 </Hero>
+
+                <FilterBar>
+                    <FilterBar.Year
+                        label='Season'
+                        value={year}
+                        years={SEASON_YEARS}
+                        onChange={(next) => setFilters({ year: next })}
+                    />
+                </FilterBar>
 
                 <main className={styles.mainDashboard}>
                     {isLoading && (
@@ -40,7 +57,14 @@ export default function Schedule() {
                         </div>
                     )}
 
-                    {preseasonGames && (
+                    {schedule && !hasGames && (
+                        <ComingSoon title={`${year} Schedule Coming Soon`}>
+                            Games will show up here once the NFL releases the{" "}
+                            {year} schedule.
+                        </ComingSoon>
+                    )}
+
+                    {preseasonGames.length > 0 && (
                         <>
                             <h2 className={styles.sectionHeader}>
                                 Preseason
@@ -53,7 +77,7 @@ export default function Schedule() {
                         </>
                     )}
 
-                    {regularSeasonGames && (
+                    {regularSeasonGames.length > 0 && (
                         <>
                             <h2 className={styles.sectionHeader}>
                                 Regular Season

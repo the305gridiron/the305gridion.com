@@ -17,18 +17,6 @@
     font-weight: var(--font-weight-semibold);
 }
 
-.controls {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--spacer);
-    margin-bottom: var(--spacer);
-}
-
-.playerPicker,
-.yearPicker {
-    background-color: var(--white-color);
-}
-
 .result {
     display: grid;
     gap: var(--spacer);
@@ -162,22 +150,7 @@
     cursor: pointer;
 }
 
-.footnote {
-    max-width: 80ch;
-    margin-top: var(--spacer);
-    font-size: var(--font-size-sm);
-    color: var(--slate-600);
-}
-
-.footnote p {
-    margin-bottom: var(--spacer-half);
-}
-
 @media (min-width: 768px) {
-    .controls {
-        grid-template-columns: minmax(0, 28rem) 10rem;
-    }
-
     .result {
         grid-template-columns: 1fr auto;
         align-items: center;
