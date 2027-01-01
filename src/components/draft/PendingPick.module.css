@@ -1,0 +1,31 @@
+.pendingPick {
+    align-items: center;
+    background-color: var(--surface-color);
+    border: 1px dashed var(--slate-300);
+    border-radius: var(--radius-default);
+    display: grid;
+    gap: var(--spacer);
+    grid-template-columns: 7rem 1fr;
+    padding: var(--spacer);
+}
+
+.round {
+    color: var(--accent-text-color);
+    font-size: var(--font-size-xxxl);
+    line-height: 1;
+    margin: 0;
+}
+
+.number,
+.from {
+    margin: 0;
+}
+
+.number {
+    font-weight: var(--font-weight-semibold);
+}
+
+.from {
+    color: var(--text-soft-color);
+    font-size: var(--font-size-sm);
+}

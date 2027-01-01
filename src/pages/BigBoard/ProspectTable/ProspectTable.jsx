@@ -7,6 +7,9 @@ const ProspectTable = ({ prospects }) => {
 
     if (!prospects) return null;
 
+    // Boards from 2027 on have no Dolphins fit scores.
+    const showFit = prospects.some((prospect) => prospect.fit_score);
+
     const toggleProspectDetails = (prospectId) => {
         setExpandedProspects(
             (prevIds) =>
@@ -90,11 +93,13 @@ const ProspectTable = ({ prospects }) => {
                 >
                     Ovr Grade
                 </div>
-                <div
-                    className={`${styles.prospectTableHeaderCell} ${styles.prospectTableCellFit}`}
-                >
-                    Fit Score
-                </div>
+                {showFit && (
+                    <div
+                        className={`${styles.prospectTableHeaderCell} ${styles.prospectTableCellFit}`}
+                    >
+                        Fit Score
+                    </div>
+                )}
                 <div
                     className={`${styles.prospectTableHeaderCell} ${styles.prospectTableCellProjection}`}
                 >
@@ -138,8 +143,9 @@ const ProspectTable = ({ prospects }) => {
                                 {renderMeasurables(prospect)}
                             </span>
                             <span className={styles.prospectsTableCollege}>
-                                {prospect.college}&nbsp;&bull;&nbsp;
-                                {prospect.class}
+                                {[prospect.college, prospect.class]
+                                    .filter(Boolean)
+                                    .join("\u00a0\u2022\u00a0")}
                             </span>
                             {prospect.profile && (
                                 <button
@@ -163,15 +169,17 @@ const ProspectTable = ({ prospects }) => {
                         >
                             {prospect.base_grade}
                         </div>
-                        <div
-                            className={`${styles.prospectTableCell} ${styles.prospectTableCellFit}`}
-                        >
-                            <span
-                                className={`${styles.fitBadge} ${styles[getTierClass(prospect.fit_tier)]}`}
+                        {showFit && (
+                            <div
+                                className={`${styles.prospectTableCell} ${styles.prospectTableCellFit}`}
                             >
-                                {prospect.fit_score}
-                            </span>
-                        </div>
+                                <span
+                                    className={`${styles.fitBadge} ${styles[getTierClass(prospect.fit_tier)]}`}
+                                >
+                                    {prospect.fit_score}
+                                </span>
+                            </div>
+                        )}
 
                         <div
                             className={`${styles.prospectTableCell} ${styles.prospectTableCellProjection}`}
@@ -198,18 +206,20 @@ const ProspectTable = ({ prospects }) => {
                             <li className={styles.prospectDetailsGrade}>
                                 <span className='semibold'>Grade</span>
                                 &nbsp;
-                                {prospect.fit_grade ? prospect.fit_grade : "-"}
+                                {(showFit ? prospect.fit_grade : prospect.base_grade) || "-"}
                             </li>
-                            <li className={styles.prospectDetailsFit}>
-                                <span className='semibold'>Fit Score</span>
-                                <span
-                                    className={`${styles.fitBadge} ${styles[getTierClass(prospect.fit_tier)]}`}
-                                >
-                                    {prospect.fit_score
-                                        ? prospect.fit_score
-                                        : "-"}
-                                </span>
-                            </li>
+                            {showFit && (
+                                <li className={styles.prospectDetailsFit}>
+                                    <span className='semibold'>Fit Score</span>
+                                    <span
+                                        className={`${styles.fitBadge} ${styles[getTierClass(prospect.fit_tier)]}`}
+                                    >
+                                        {prospect.fit_score
+                                            ? prospect.fit_score
+                                            : "-"}
+                                    </span>
+                                </li>
+                            )}
                             <li className={styles.prospectDetailsProjection}>
                                 <span className='semibold'>Projection</span>
                                 &nbsp;

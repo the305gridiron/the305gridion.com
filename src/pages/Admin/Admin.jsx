@@ -1,33 +1,16 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Trash2, ChevronDown } from "lucide-react";
-import { PageTitle, Hero } from "@/components/layout";
-import { clearAllLocalData } from "@/admin/localStore";
+import { Link, NavLink, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { PageTitle } from "@/components/layout";
 import { useAuth } from "@/admin/useAuth";
-import PlayersAdmin from "./PlayersAdmin";
-import TransactionsAdmin from "./TransactionsAdmin";
-import SchoolsAdmin from "./SchoolsAdmin";
-import ExpiringContractsAdmin from "./ExpiringContractsAdmin";
-import ProspectsAdmin from "./ProspectsAdmin";
-import ScheduleAdmin from "./ScheduleAdmin";
-import TimeMachineAdmin from "./TimeMachineAdmin";
-import styles from "./Admin.module.css";
+import ThisWeek from "./ThisWeek";
+import MockDraftsAdmin from "./MockDraftsAdmin";
+import DraftResultsAdmin from "./DraftResultsAdmin";
+import OldScreens from "./OldScreens";
+import styles from "./FrontOffice.module.css";
 
-const TABS = [
-    { key: "players", label: "Players", Component: PlayersAdmin },
-    { key: "transactions", label: "Transactions", Component: TransactionsAdmin },
-    { key: "schools", label: "Schools", Component: SchoolsAdmin },
-    { key: "expiring_contracts", label: "Expiring Contracts", Component: ExpiringContractsAdmin },
-    { key: "prospects", label: "Prospects", Component: ProspectsAdmin },
-    { key: "schedule", label: "Schedule", Component: ScheduleAdmin },
-    { key: "time_machine", label: "Time Machine", Component: TimeMachineAdmin, noLocalEdits: true },
-];
+const tabClass = ({ isActive }) =>
+    `${styles.tab} ${isActive ? styles.tabActive : ""}`;
 
 export default function Admin() {
-    const [activeTab, setActiveTab] = useState("players");
-    const { Component: ActiveComponent, noLocalEdits } = TABS.find(
-        (tab) => tab.key === activeTab,
-    );
     const { logout } = useAuth();
     const navigate = useNavigate();
 
@@ -36,68 +19,32 @@ export default function Admin() {
         navigate("/", { replace: true });
     };
 
-    const handleResetLocal = () => {
-        if (
-            !window.confirm(
-                `Discard all local ${activeTab} edits and revert to what Xano returns? This can't be undone.`,
-            )
-        ) {
-            return;
-        }
-        clearAllLocalData(activeTab);
-        window.location.reload();
-    };
-
     return (
-        <>
+        <div className={styles.frontOffice}>
             <PageTitle title='The Front Office - The 305 Gridiron' />
+            <header className={styles.topBar}>
+                <h1 className={styles.siteTitle}>The Front Office</h1>
+                <nav className={styles.tabs} aria-label='Admin'>
+                    <NavLink to='/admin' end className={tabClass}>This week</NavLink>
+                    <NavLink to='/admin/mocks' className={tabClass}>Mock drafts</NavLink>
+                    <NavLink to='/admin/results' className={tabClass}>Draft results</NavLink>
+                </nav>
+            </header>
 
-            <Hero>
-                <Hero.Title>The Front Office</Hero.Title>
-                <Hero.Promo>
-                    Cut players, sign free agents, shuffle the depth chart —
-                    play GM to your heart's content. Nothing goes live until
-                    you hit "Push to Xano," so break stuff freely.
-                </Hero.Promo>
-            </Hero>
+            <Routes>
+                <Route index element={<ThisWeek />} />
+                <Route path='mocks' element={<MockDraftsAdmin />} />
+                <Route path='results' element={<DraftResultsAdmin />} />
+                <Route path='old' element={<OldScreens />} />
+                <Route path='*' element={<Navigate to='/admin' replace />} />
+            </Routes>
 
-            {/* The admin has no dark styles, so it stays light in both modes. */}
-            <div className={styles.lightPage} data-theme='light'>
-                <div className={styles.adminContainer}>
-                    <div className={styles.tabRow}>
-                        <div className={styles.tabSelectWrap}>
-                            <select
-                                className={styles.tabSelect}
-                                value={activeTab}
-                                onChange={(e) => setActiveTab(e.target.value)}
-                            >
-                                {TABS.map((tab) => (
-                                    <option key={tab.key} value={tab.key}>
-                                        {tab.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <ChevronDown size={16} className={styles.tabSelectCaret} />
-                        </div>
-
-                        <div className={styles.headerActions}>
-                            <button className={styles.logoutBtn} onClick={handleLogout}>
-                                Log out
-                            </button>
-                            {!noLocalEdits && (
-                                <button
-                                    className={styles.resetBtn}
-                                    onClick={handleResetLocal}
-                                >
-                                    <Trash2 size={14} /> Clear Edits
-                                </button>
-                            )}
-                        </div>
-                    </div>
-
-                    <ActiveComponent />
-                </div>
-            </div>
-        </>
+            <footer className={styles.footer}>
+                <Link to='/admin/old'>Older screens</Link>
+                <button type='button' className={styles.linkBtn} onClick={handleLogout}>
+                    Log out
+                </button>
+            </footer>
+        </div>
     );
 }

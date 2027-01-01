@@ -6,4 +6,6 @@ export { default as fetchProspects } from "./fetchProspects";
 export { default as fetchTeams } from "./fetchTeams";
 export { default as fetchSchedule } from "./fetchSchedule";
 export { default as fetchPlayers } from "./fetchPlayers";
+export { default as fetchBoard } from "./fetchBoard";
+export { default as fetchDraftRoom } from "./fetchDraftRoom";
 export { default as fetchTimeMachine } from "./fetchTimeMachine";

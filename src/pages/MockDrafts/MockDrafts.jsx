@@ -4,6 +4,7 @@ import { FilterBar, Hero, PageTitle } from "@/components/layout";
 import { ComingSoon, DraftList } from "@/components/draft";
 import { useFilterParams } from "@/hooks/useFilterParams";
 import { useMockDraftsQuery } from "@/hooks/useMockDraftsQuery";
+import { byDraftOrder } from "@/utils/draftOrder";
 import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
 
 import styles from "./MockDrafts.module.css";
@@ -17,10 +18,11 @@ const formatDate = (date) =>
         timeZone: "UTC",
     });
 
-// Mocks carry a publish date but no draft year. The draft is in late April, so
+// Older mocks carry a publish date but no draft year. The draft is in late April, so
 // anything from May on is about the following year's draft.
-const getDraftYear = (date) => {
-    const published = new Date(date);
+const getDraftYear = (pick) => {
+    if (pick.draft_year) return pick.draft_year;
+    const published = new Date(pick.date);
     const isAfterDraft = published.getUTCMonth() >= 4;
     return published.getUTCFullYear() + (isAfterDraft ? 1 : 0);
 };
@@ -39,7 +41,7 @@ export default function MockDrafts() {
                     `${d.version}-${d.date}`,
                     {
                         id: d.version,
-                        year: getDraftYear(d.date),
+                        year: getDraftYear(d),
                         date: d.date,
                     },
                 ]),
@@ -61,9 +63,9 @@ export default function MockDrafts() {
         ?.filter(
             (draft) =>
                 draft.version === currentDraft?.id &&
-                getDraftYear(draft.date) === year,
+                getDraftYear(draft) === year,
         )
-        ?.sort((a, b) => a.overall_pick - b.overall_pick);
+        ?.sort(byDraftOrder);
 
     if (isLoading) return <p>Loading the gridiron...</p>;
     if (!data) return <p>No draft data found.</p>;

@@ -7,11 +7,19 @@ New episodes weekly. Subscribe and ride with us through every win, loss, and wil
 
 Check us out on [Youtube](www.youtube.com/@The305Gridiron) for all of our great content.
 
-## Draft Time Machine
+## The admin
 
-`/time-machine` shows data from Josh's draft workbook. The workbook lives in Google Drive and is the only source of truth: the site reads it and never writes to it.
+Log in at `/login`. `/admin` opens on **This week**: what needs a person, Josh's file, and the last and next games. Everything saved there goes straight to the live site. Any other game can be edited with its pencil on the schedule page.
+
+- **Schedule** is in Xano. The result comes from the score, and missing videos are suggested from our own YouTube playlist by air date (`src/admin/gameTasks.js`). Deploy previews edit the live schedule.
+- **Mock drafts and draft results** from 2027 on are entered by hand and kept in Netlify Blobs (`netlify/functions/draft-room.js`). Deploy previews have their own copy. 2026 is still in Xano. To add a year, add its picks to `STARTING_PICKS` in `netlify/lib/draftRoom.js`.
+- **Older screens** (`/admin/old`) are the previous table editors, for jobs the new ones don't do, such as adding a new season's games.
+
+## Josh's workbook
+
+`/time-machine` and the 2027 Big Board show data from Josh's draft workbook. The workbook lives in Google Drive and is the only source of truth: the site reads it and never writes to it.
 
 - **Setup:** set `DRAFT_FILE` in Netlify's environment variables to the workbook's Google Drive link, shared as "Anyone with the link". Netlify only picks up a new or changed variable on the next deploy: push a commit, or open Deploys in Netlify and trigger one.
-- **Updating:** Josh saves over the same Drive file (Manage versions, then Upload new version). In the admin, open the Time Machine tab, press Refresh, review the changes, and publish. A file with a problem is rejected and the live version stays up.
+- **Updating:** Josh saves over the same Drive file (Manage versions, then Upload new version). The admin checks the file when it opens; review the changes and publish. A file with a problem is rejected and the live version stays up.
 - **Deploy previews** keep their own published copy, so testing there never changes the live site.
 - `npm test` checks the workbook reader and the comparison rules.

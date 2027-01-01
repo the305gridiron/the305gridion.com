@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { MapPin, Play, X } from "lucide-react";
+import { Suspense, lazy, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { MapPin, Pencil, Play, X } from "lucide-react";
+import { useAuth } from "@/admin/useAuth";
 import {
     formatGameDateShort,
     formatGameTime,
@@ -9,6 +11,9 @@ import {
     formatLocationLine,
 } from "./scheduleConfig";
 import styles from "./Schedule.module.css";
+
+// Only admins ever load this.
+const GameEditor = lazy(() => import("@/pages/Admin/GameEditor"));
 
 export default function ScheduleRow({ game }) {
     // activeVideo: null | "preview" | "reaction" — drives open/closed state
@@ -23,6 +28,16 @@ export default function ScheduleRow({ game }) {
     // instead of snapping shut.
     const [displayVideo, setDisplayVideo] = useState(null);
     const [logoFailed, setLogoFailed] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const { isAuthenticated } = useAuth();
+    const queryClient = useQueryClient();
+
+    const handleSave = async (_game, changes) => {
+        const { saveGame } = await import("@/admin/saveGame");
+        await saveGame(game.id, changes);
+        await queryClient.invalidateQueries({ queryKey: ["schedule"] });
+        setIsEditing(false);
+    };
 
     const {
         week,
@@ -177,8 +192,31 @@ export default function ScheduleRow({ game }) {
                         <Play size={16} fill='currentColor' />
                         Reaction
                     </button>
+                    {isAuthenticated && (
+                        <button
+                            type='button'
+                            className={styles.editBtn}
+                            onClick={() => setIsEditing((current) => !current)}
+                            aria-expanded={isEditing}
+                            aria-label={`Edit week ${week}`}
+                        >
+                            <Pencil size={18} />
+                        </button>
+                    )}
                 </div>
             </div>
+
+            {isAuthenticated && isEditing && (
+                <div className={styles.editPanel}>
+                    <Suspense fallback={<p>Loading…</p>}>
+                        <GameEditor
+                            game={game}
+                            onSave={handleSave}
+                            onCancel={() => setIsEditing(false)}
+                        />
+                    </Suspense>
+                </div>
+            )}
 
             <div
                 className={`${styles.panelWrap} ${activeVideo ? styles.panelWrapOpen : ""}`}
