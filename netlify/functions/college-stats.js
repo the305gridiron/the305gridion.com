@@ -47,7 +47,13 @@ async function ask(path, params) {
     if (response.status === 429) {
         throw new CollegeStatsError("This month's free CollegeFootballData lookups are used up.");
     }
-    const rows = response.ok ? await response.json().catch(() => null) : null;
+    if (!response.ok) {
+        console.error(path, response.status, (await response.text()).slice(0, 500));
+        throw new CollegeStatsError(
+            `CollegeFootballData turned down the ${params.year} lookup (error ${response.status}). Nothing was changed for that season.`,
+        );
+    }
+    const rows = await response.json().catch(() => null);
     if (!Array.isArray(rows) || rows.length === 0) {
         throw new CollegeStatsError(`CollegeFootballData sent nothing for ${params.year}. Try again in a minute.`);
     }
