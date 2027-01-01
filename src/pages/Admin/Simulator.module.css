@@ -1,38 +1,42 @@
-/* The draft simulator. Colors come from the site's own variables, so light and
-   dark mode both work. Buttons are the admin's. */
-.simulator {
+/* The draft simulator, a full-screen page of its own: a navy bar, Miami's picks,
+   who's on the clock, then panels on a tinted canvas. Gray tint holds controls,
+   plain surface holds content, and orange means on the clock. From 850px wide the
+   page fits the window and each list scrolls on its own; below that it scrolls
+   like any page. Colors come from the site's variables, buttons from the admin. */
+main.simulator {
     --early-color: hsl(354, 70%, 42%);
     --late-color: hsl(140, 65%, 26%);
-    min-width: 0;
+    --sim-canvas: var(--slate-200);
+    --sim-border: var(--slate-300);
+    --sim-radius: var(--radius-small);
+    --sim-focus: var(--color-dolphins-navy);
+    --sim-top: var(--color-dolphins-navy);
+    --sim-top-edge: transparent;
+    --sim-inset: max(0.75rem, calc((100% - 1600px) / 2));
+    background-color: var(--sim-canvas);
+    min-height: 100dvh;
     padding-bottom: 0;
 }
 
-[data-theme="dark"] .simulator {
+[data-theme="dark"] main.simulator {
     --early-color: hsl(354, 95%, 78%);
     --late-color: hsl(140, 60%, 66%);
+    --sim-canvas: var(--page-background);
+    --sim-border: var(--rim-color);
+    --sim-radius: var(--radius-default);
+    --sim-focus: var(--color-dolphins-orange);
+    --sim-top: linear-gradient(hsl(207, 90%, 10%), hsl(207, 95%, 13%));
+    --sim-top-edge: var(--rim-color);
 }
 
-/* The site's hero, kept short so the draft gets the screen */
-.compactHero > div {
-    padding-block: var(--spacer);
-}
-
-/* The logo hangs over the middle of a narrow hero */
-@media (max-width: 767.98px) {
-    .compactHero > div {
-        padding-top: 1.75rem;
-    }
-}
-
-.compactHero h1 {
-    font-size: var(--font-size-h2);
-    margin-bottom: 0;
+main.simulator :is(a, button, h2):focus-visible {
+    outline: 3px solid var(--sim-focus);
 }
 
 .heading {
     color: var(--heading-color);
-    font-size: 1.75rem;
-    line-height: var(--line-height-xs);
+    font-size: 1.5rem;
+    line-height: 1;
     margin: 0;
 }
 
@@ -40,6 +44,117 @@
     color: var(--text-soft-color);
     font-size: var(--font-size-sm);
     margin: 0;
+}
+
+/* The top bar */
+.topBar {
+    --sim-focus: var(--white-color);
+    align-items: center;
+    background: var(--sim-top);
+    border-bottom: 1px solid var(--sim-top-edge);
+    color: var(--white-color);
+    display: flex;
+    gap: var(--spacer-half);
+    height: 3rem;
+    padding-inline: 0.25rem;
+
+    h1 {
+        color: inherit;
+        flex: 1;
+        font-size: 1.25rem;
+        line-height: 1;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.topLink {
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: var(--control-radius);
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    gap: var(--spacer-quarter);
+    height: 44px;
+    justify-content: center;
+    min-width: 44px;
+    padding: 0;
+    white-space: nowrap;
+
+    &:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+        color: inherit;
+        text-decoration: none;
+    }
+}
+
+/* The picture has wide black margins, so it's zoomed in a little */
+.logo {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-small);
+    flex: none;
+    height: 36px;
+    overflow: hidden;
+    width: 36px;
+
+    img {
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(1.25);
+        width: 100%;
+    }
+}
+
+/* Notes and sources */
+.notes {
+    --footnotes-background: var(--surface-color);
+    --sim-focus: var(--heading-color);
+    background-color: var(--surface-color);
+    border: 1px solid var(--sim-border);
+    border-radius: var(--sim-radius);
+    color: var(--text-color);
+    margin: auto;
+    max-height: 80dvh;
+    overflow-y: auto;
+    padding: 0;
+    width: min(40rem, 100vw - 24px);
+
+    &::backdrop {
+        background-color: rgba(0, 0, 0, 0.45);
+    }
+
+    aside {
+        padding: var(--spacer);
+    }
+
+    a {
+        color: var(--admin-button);
+        text-decoration: underline;
+    }
+
+    ol {
+        margin: 0;
+        padding: 0;
+    }
+}
+
+.notesHead {
+    align-items: center;
+    background-color: var(--slate-100);
+    border-bottom: 1px solid var(--sim-border);
+    display: flex;
+    justify-content: space-between;
+    padding: 0.625rem var(--spacer);
+    position: sticky;
+    top: 0;
 }
 
 /* Miami's picks, in a full-width bar like a scores ticker */
@@ -170,26 +285,24 @@
 
 /* Who's picking */
 .clock {
+    align-items: center;
     background-color: var(--surface-color);
     border-bottom: 1px solid var(--slate-300);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacer-half) var(--spacer);
+    padding: var(--spacer-half) var(--sim-inset);
     position: sticky;
     top: 0;
     z-index: 5;
 }
 
-.clockInner,
-.content {
-    margin: 0 auto;
-    max-width: 1200px;
-    padding-inline: var(--spacer);
+.ourClock {
+    box-shadow: inset 3px 0 0 var(--color-dolphins-orange);
 }
 
-.clockInner {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacer-half) var(--spacer);
-    padding-block: 0.65rem;
+.overClock {
+    position: static;
 }
 
 .clockText {
@@ -197,9 +310,14 @@
 
     h2 {
         color: var(--heading-color);
-        font-size: 1.6rem;
-        line-height: 1;
+        font-size: 1.4rem;
+        line-height: 1.1;
         margin: 0;
+    }
+
+    p {
+        font-size: 0.8125rem;
+        line-height: 1.3;
     }
 }
 
@@ -211,23 +329,59 @@
 
     button {
         flex: 1 1 auto;
+        font-size: var(--font-size-sm);
         justify-content: center;
-        padding-inline: var(--spacer-half);
+        padding-inline: var(--spacer-quarter);
     }
 }
 
-.content {
-    display: grid;
-    gap: var(--spacer-double);
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: var(--spacer) var(--spacer-triple);
+/* The panels */
+.workspace {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
 }
 
-/* On phones, one column at a time */
+.panel {
+    background-color: var(--surface-color);
+    border: solid var(--sim-border);
+    border-width: 1px 0;
+}
+
+.panelHead {
+    background-color: var(--slate-100);
+    border-bottom: 1px solid var(--sim-border);
+    padding: 0.625rem 0.75rem;
+}
+
+.headRow {
+    align-items: center;
+    display: flex;
+    gap: var(--spacer);
+    justify-content: space-between;
+}
+
+.notice {
+    margin: 0.75rem auto 0;
+    max-width: 640px;
+    padding: 1.5rem;
+
+    p {
+        margin: 0;
+    }
+}
+
+/* On phones, one panel at a time */
 .tabs {
     display: grid;
-    gap: var(--spacer-half);
     grid-template-columns: 1fr 1fr;
+    padding: var(--spacer-half) 0.75rem;
+
+    button:first-child {
+        border-radius: var(--control-radius) 0 0 var(--control-radius);
+    }
+
+    button:last-child {
+        border-radius: 0 var(--control-radius) var(--control-radius) 0;
+    }
 }
 
 .tabs button,
@@ -239,9 +393,10 @@
     color: var(--text-strong-color);
     cursor: pointer;
     font: inherit;
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
     min-height: 44px;
-    min-width: 44px;
+    padding: 0;
 
     &[aria-pressed="true"] {
         background-color: var(--admin-button);
@@ -250,46 +405,53 @@
     }
 }
 
-.columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-}
-
 .columns[data-tab="board"] .feedColumn,
 .columns[data-tab="picks"] .boardColumn {
     display: none;
 }
 
 /* The board */
-.search {
-    flex: 0 1 20rem;
+.search,
+.teamFilter {
+    flex: 1;
 }
 
 .positions {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacer-third);
-    margin: var(--spacer) 0 var(--spacer-quarter);
+    gap: var(--spacer-quarter);
+    margin-top: var(--spacer-half);
 
     button {
-        font-size: var(--font-size-sm);
-        padding: 0 0.7rem;
+        flex: none;
+        min-width: 44px;
+        padding: 0 0.55rem;
     }
 }
 
 .board {
     list-style: none;
-    margin: 0 0 var(--spacer);
+    margin: 0;
     padding: 0;
 
     li {
         align-items: center;
-        border-bottom: 1px solid var(--slate-300);
+        border-bottom: 1px solid var(--sim-border);
         display: grid;
         gap: 0 var(--spacer-three-quarter);
         grid-template-columns: 2.6rem minmax(0, 1fr) auto;
-        padding: var(--spacer-half) 0;
+        padding: var(--spacer-third) 0.75rem;
     }
+}
+
+.more {
+    margin: 0.75rem;
+}
+
+.noMatch {
+    color: var(--text-soft-color);
+    margin: 0;
+    padding: 1.5rem;
+    text-align: center;
 }
 
 .rank {
@@ -308,7 +470,7 @@
     display: grid;
     font: inherit;
     font-size: var(--font-size-sm);
-    gap: 0.125rem;
+    line-height: 1.35;
     min-height: 44px;
     padding: 0;
     text-align: left;
@@ -344,45 +506,38 @@
 }
 
 /* The picks */
-.feedHead {
-    align-items: center;
-    display: flex;
-    gap: var(--spacer);
-    justify-content: space-between;
-}
-
-.teamFilter {
-    flex: 0 1 11rem;
-}
-
 .rounds {
     display: grid;
-    gap: var(--spacer-third);
+    gap: var(--spacer-quarter);
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    margin-top: var(--spacer);
+    margin-top: var(--spacer-half);
+}
 
-    button {
-        font-size: var(--font-size-sm);
-        min-width: 0;
-        padding: 0;
-    }
+/* As tall as the round buttons it stands in for */
+.needs {
+    align-items: center;
+    color: var(--text-soft-color);
+    display: flex;
+    font-size: var(--font-size-sm);
+    line-height: 1.2;
+    margin: var(--spacer-half) 0 0;
+    min-height: 44px;
 }
 
 .feed {
-    border-top: 1px solid var(--slate-300);
     list-style: none;
-    margin: var(--spacer-half) 0 0;
+    margin: 0;
     padding: 0;
 
     li {
         align-items: center;
-        border-bottom: 1px solid var(--slate-300);
+        border-bottom: 1px solid var(--sim-border);
         display: grid;
         font-size: 0.9375rem;
         gap: 0 0.6rem;
         grid-template-columns: 2.1rem 3.25rem minmax(0, 1fr) auto;
         line-height: 1.3;
-        padding: var(--spacer-third);
+        padding: var(--spacer-third) 0.75rem;
     }
 
     .ours {
@@ -439,28 +594,31 @@
 
 /* The finished draft */
 .result {
-    display: grid;
-    gap: var(--spacer);
-    padding-top: var(--spacer);
+    margin: 0.75rem auto 0;
+    max-width: 1100px;
+}
 
-    ol {
-        display: grid;
-        gap: 0 var(--spacer-double);
-        grid-template-columns: minmax(0, 1fr);
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
+.resultList {
+    display: grid;
+    gap: 0 var(--spacer-double);
+    grid-template-columns: minmax(0, 1fr);
+    list-style: none;
+    margin: 0;
+    padding: 0 0.75rem;
 
     li {
-        border-top: 1px solid var(--slate-300);
+        border-bottom: 1px solid var(--sim-border);
         display: grid;
         gap: var(--spacer-three-quarter);
         grid-template-columns: 3.6rem minmax(0, 1fr) auto;
         padding: 0.7rem 0;
     }
 
-    li strong {
+    li:last-child {
+        border-bottom: 0;
+    }
+
+    strong {
         color: var(--heading-color);
         font-size: 1.0625rem;
     }
@@ -474,15 +632,84 @@
     text-align: right;
 }
 
+.message {
+    border-bottom: 1px solid var(--sim-border);
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+}
+
 .saved {
     background-color: var(--selected-row-color);
-    border-radius: var(--radius-default);
-    justify-self: start;
-    margin: 0;
-    padding: var(--spacer-three-quarter) var(--spacer);
+
+    a {
+        color: var(--heading-color);
+        text-decoration: underline;
+    }
+}
+
+@media (max-width: 849.98px) {
+    /* The switch above already names the panel */
+    .columns .heading,
+    .topLinkText {
+        clip-path: inset(50%);
+        height: 1px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+        width: 1px;
+    }
+
+    .headRow {
+        position: relative;
+    }
+
+    /* One row that swipes, out to the panel's edges */
+    .positions {
+        margin-inline: -0.75rem;
+        overflow-x: auto;
+        padding-inline: 0.75rem;
+        scrollbar-width: none;
+    }
 }
 
 @media (min-width: 850px) {
+    main.simulator {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        min-height: 600px;
+    }
+
+    .topBar {
+        flex: none;
+        height: 3.25rem;
+        padding-inline: var(--sim-inset);
+
+        h1 {
+            font-size: 1.5rem;
+        }
+    }
+
+    .topLink {
+        height: 36px;
+        padding: 0 0.625rem;
+    }
+
+    .logo {
+        height: 44px;
+        width: 44px;
+    }
+
+    .picksBar {
+        flex: none;
+    }
+
+    .clock {
+        flex: none;
+        padding-block: var(--spacer-third);
+        position: static;
+    }
+
     .clockActions {
         flex: 0 0 auto;
 
@@ -492,38 +719,124 @@
         }
     }
 
+    .clock button,
+    .panel .headRow button,
+    .board button:not(.player),
+    .more {
+        font-size: var(--font-size-sm);
+        min-height: 36px;
+    }
+
     .tabs {
         display: none;
     }
 
+    /* Each list scrolls inside its panel */
+    .workspace {
+        display: grid;
+        flex: 1;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        min-height: 0;
+        padding: 0.75rem var(--sim-inset);
+    }
+
     .columns {
-        gap: var(--spacer-double);
-        grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+        display: grid;
+        gap: 0.75rem;
+        grid-template: minmax(0, 1fr) / minmax(0, 1.6fr) minmax(24rem, 1fr);
+        min-height: 0;
     }
 
-    .columns[data-tab] :is(.boardColumn, .feedColumn) {
-        display: block;
+    .panel,
+    .columns[data-tab] .panel {
+        border-radius: var(--sim-radius);
+        border-width: 1px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
     }
 
-    /* Stays beside the board, and scrolls on its own */
-    .feedColumn {
-        align-self: start;
-        position: sticky;
-        top: 6rem;
+    .panelHead {
+        flex: none;
     }
 
-    .feed {
-        max-height: calc(100vh - 16rem);
+    .scroller {
+        flex: 1 1 auto;
+        min-height: 0;
         overflow-y: auto;
-        scrollbar-gutter: stable;
+        overscroll-behavior: contain;
     }
 
-    /* Mac scrollbars float over the list, so the numbers keep clear of them */
-    .feed li {
+    /* Mac scrollbars float over the lists, so what's on the right keeps clear */
+    :is(.board, .feed) li {
         padding-right: 1.5rem;
     }
 
-    .result ol {
+    /* Rings drawn outside would be cut off by the list */
+    main.simulator .scroller :is(a, button):focus-visible {
+        outline-offset: -3px;
+    }
+
+    .search {
+        flex: 0 1 20rem;
+    }
+
+    .teamFilter {
+        flex: 0 1 11rem;
+    }
+
+    .positions {
+        flex-wrap: wrap;
+    }
+
+    .positions button,
+    .rounds button {
+        min-height: 32px;
+        min-width: 36px;
+    }
+
+    .needs {
+        min-height: 32px;
+    }
+
+    .notice,
+    .result {
+        margin-top: 0;
+        width: 100%;
+    }
+
+    .notice {
+        align-self: start;
+    }
+
+    .resultWrap {
+        min-height: 0;
+    }
+
+    .result {
+        max-height: 100%;
+    }
+
+    .resultList {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-right: 1.5rem;
+
+        li:nth-last-child(2) {
+            border-bottom: 0;
+        }
+    }
+}
+
+/* Fingers need bigger buttons, whatever the width */
+@media (min-width: 850px) and (pointer: coarse) {
+    .topLink,
+    .clock button,
+    .panel .headRow button,
+    .board button:not(.player),
+    .positions button,
+    .rounds button,
+    .needs {
+        min-height: 44px;
     }
 }

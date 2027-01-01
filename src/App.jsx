@@ -19,6 +19,9 @@ import "./styles/main.css";
 const Admin = lazy(() => import("./pages/Admin"));
 const Login = lazy(() => import("./pages/Login"));
 
+// The draft simulator fills the screen, without the site's menu or footer.
+const Simulator = lazy(() => import("./pages/Admin/Simulator"));
+
 const TimeMachine = lazy(() => import("./pages/TimeMachine"));
 
 function App() {
@@ -26,6 +29,16 @@ function App() {
         <AuthProvider>
             <BrowserRouter>
                 <Routes>
+                    <Route
+                        path='/admin/simulator'
+                        element={
+                            <Suspense fallback={null}>
+                                <ProtectedRoute>
+                                    <Simulator />
+                                </ProtectedRoute>
+                            </Suspense>
+                        }
+                    />
                     <Route path='/' element={<Layout />}>
                         <Route index element={<Home />} />
                         <Route path='/episodes/:episode' element={<Episode />} />

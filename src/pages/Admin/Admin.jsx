@@ -1,11 +1,10 @@
-import { Link, NavLink, Navigate, Route, Routes, useMatch, useNavigate } from "react-router-dom";
+import { Link, NavLink, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { PageTitle } from "@/components/layout";
 import { useAuth } from "@/admin/useAuth";
 import ThisWeek from "./ThisWeek";
 import MockDraftsAdmin from "./MockDraftsAdmin";
 import DraftResultsAdmin from "./DraftResultsAdmin";
 import OldScreens from "./OldScreens";
-import Simulator from "./Simulator";
 import styles from "./FrontOffice.module.css";
 
 const tabClass = ({ isActive }) =>
@@ -14,15 +13,11 @@ const tabClass = ({ isActive }) =>
 export default function Admin() {
     const { logout } = useAuth();
     const navigate = useNavigate();
-    const isSimulator = useMatch("/admin/simulator");
 
     const handleLogout = () => {
         logout();
         navigate("/", { replace: true });
     };
-
-    // A full-width page with the site's hero, so it doesn't sit in the admin's column.
-    if (isSimulator) return <Simulator />;
 
     return (
         <div className={styles.frontOffice}>
