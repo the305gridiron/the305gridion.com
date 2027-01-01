@@ -6,6 +6,7 @@ import {
     OUR_SLOTS,
     SLOTS,
     buildPlayers,
+    gradePick,
     isOurTurn,
     isOver,
     rankForOthers,
@@ -117,4 +118,36 @@ test("a finished draft fills the picks Miami holds and passes the save checks", 
     assert.deepEqual(saved.picks.map((pick) => pick.overall_pick), [1, 33, 65, 97, 129, 148, 161, 217]);
     assert.equal(saved.picks.find((pick) => pick.id === "r5-pit").overall_pick, 148);
     assert.equal(saved.picks[0].player.name, players.find((player) => player.key === picks[0]).name);
+});
+
+test("grades follow how far a pick was from our rank", () => {
+    // Puts one player at a pick, with the best of our board left when topIsGone is false.
+    const grade = (overall, rank, topIsGone = true) => {
+        const ours = players.filter((player) => player.rank !== null);
+        const target = ours[rank - 1];
+        const before = topIsGone ? ours.filter((player) => player !== target) : ours.slice(0, rank - 1);
+        const picks = players.filter((player) => player.rank === null).map(({ key }) => key);
+        picks.length = overall - 1;
+        if (!topIsGone) before.forEach(({ key }, index) => (picks[index] = key));
+        picks[overall - 1] = target.key;
+        return gradePick(picks, overall, players);
+    };
+    assert.equal(grade(1, 1, false), "A");
+    assert.equal(grade(1, 2), "B+");
+    assert.equal(grade(1, 30), "F");
+    assert.equal(grade(33, 33), "B+");
+    assert.equal(grade(33, 30), "A-");
+    assert.equal(grade(33, 25), "A");
+    assert.equal(grade(33, 15), "A+");
+    assert.equal(grade(33, 43), "B-");
+    assert.equal(grade(148, 158), "B");
+    // Ten spots early costs more at the top of the draft than late in it.
+    assert.equal(grade(5, 15), "C");
+});
+
+test("NR players are graded on the outside boards", () => {
+    const player = players.find(({ rank, outsideRank }) => rank === null && outsideRank > 150);
+    const picks = Array.from({ length: player.outsideRank - 1 }, (_, index) => `gone-${index}`);
+    assert.equal(gradePick([...picks, player.key], player.outsideRank, players), "B+");
+    assert.equal(gradePick([player.key], 1, players), "F");
 });

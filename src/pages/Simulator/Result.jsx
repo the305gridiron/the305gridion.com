@@ -5,7 +5,7 @@ import { loadDraftRoom, saveMock } from "@/admin/draftRoomAdmin";
 import { today } from "@/admin/today";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { OUR_SLOTS, fromTeam, toMock } from "@/simulator/engine";
-import { Difference } from "./Difference";
+import { Grade } from "./Difference";
 import ShareCard from "./ShareCard";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import styles from "./Simulator.module.css";
@@ -54,7 +54,7 @@ function SaveButton({ save, busy, savedVersion }) {
     );
 }
 
-// The finished draft: a card to share, and every pick next to our rank.
+// The finished draft: a card to share, and a grade for every pick.
 export default function Result({ picks, players, byKey, isAdmin }) {
     const mock = useSaveMock({ picks, players });
     const { error, savedVersion } = mock;
@@ -78,23 +78,29 @@ export default function Result({ picks, players, byKey, isAdmin }) {
             )}
             <div className={`${styles.scroller} ${styles.resultBody}`}>
                 <ShareCard players={drafted} />
-                <ol className={styles.resultList}>
-                    {OUR_SLOTS.map((slot) => {
-                        const player = byKey.get(picks[slot.overall - 1]);
-                        return (
-                            <li key={slot.overall}>
-                                <span className={styles.resultNumber}>{slot.overall}</span>
-                                <div>
-                                    <strong>{player.name}</strong>
-                                    <p className={styles.soft}>
-                                        {player.position}, {player.school}. Round {slot.round}{fromTeam(slot)}.
-                                    </p>
-                                </div>
-                                <Difference player={player} overall={slot.overall} />
-                            </li>
-                        );
-                    })}
-                </ol>
+                <div>
+                    <ol className={styles.resultList}>
+                        {OUR_SLOTS.map((slot) => {
+                            const player = byKey.get(picks[slot.overall - 1]);
+                            return (
+                                <li key={slot.overall}>
+                                    <span className={styles.resultNumber}>{slot.overall}</span>
+                                    <div>
+                                        <strong>{player.name}</strong>
+                                        <p className={styles.soft}>
+                                            {player.position}, {player.school}. Round {slot.round}{fromTeam(slot)}.
+                                        </p>
+                                    </div>
+                                    <Grade picks={picks} overall={slot.overall} players={players} player={player} />
+                                </li>
+                            );
+                        })}
+                    </ol>
+                    <p className={`${styles.soft} ${styles.gradeNote}`}>
+                        Grades compare each pick with our rank. The further a player fell past it, the better.
+                        NR players are graded on the outside boards' rank.
+                    </p>
+                </div>
             </div>
         </section>
     );
