@@ -117,17 +117,11 @@ export default function FileCard({ onNeedsYou }) {
                         <h3 className={styles.cardTitle}>
                             {result.upToDate ? "The site matches the file" : "The file has changes to publish"}
                         </h3>
-                        {!result.upToDate && !result.boardIsLive && (
-                            <p>
-                                Publishing puts all {result.prospects} players on the 2027 Big
-                                Board for the first time.
-                            </p>
-                        )}
                         {!result.upToDate && result.changes && summarize(result.changes) && (
                             <Changes changes={result.changes} />
                         )}
                         <p className={styles.soft}>
-                            Feeds the Big Board and the Time Machine.
+                            Feeds the Time Machine. The 2027 Big Board stays hidden.
                             {result.live && ` Last published ${formatDate(result.live.publishedAt)}.`}
                         </p>
                     </>
