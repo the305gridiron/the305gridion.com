@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { FormField } from "@/components/ui";
 import { useEpisodesQuery } from "@/hooks/useEpisodesQuery";
 import { episodesNear, resultOf, watchUrl } from "@/admin/gameTasks";
 import { getYouTubeVideoId } from "@/pages/Schedule/scheduleConfig";
@@ -17,7 +18,10 @@ function toLocalInput(value) {
 
 const digits = (value) => value.replace(/\D/g, "").slice(0, 2);
 
-function describeResult(dolphins, other, opponent) {
+function describeResult(dolphins, other, opponent, isPlayed) {
+    if (!isPlayed && dolphins === "" && other === "") {
+        return "No score yet. You can still save.";
+    }
     if (dolphins === "" || other === "") return "Enter both scores.";
     const [a, b] = [Number(dolphins), Number(other)];
     const result = resultOf(a, b);
@@ -35,40 +39,43 @@ function VideoField({ label, url, onChange, game, episodes }) {
     const isListed = options.some((episode) => episode.videoId === currentId);
 
     return (
-        <div className={styles.field}>
-            <label htmlFor={id}>{label}</label>
-            <select
-                id={id}
-                value={pasting ? PASTE : (currentId ?? "")}
-                onChange={(event) => {
-                    const { value } = event.target;
-                    setPasting(value === PASTE);
-                    if (value !== PASTE) onChange(value ? watchUrl(value) : "");
-                }}
-            >
-                <option value=''>No video</option>
-                {currentId && !isListed && <option value={currentId}>The video it has now</option>}
-                {options.map((episode) => (
-                    <option key={episode.videoId} value={episode.videoId}>
-                        {new Date(episode.publishedAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                        })}
-                        : {episode.title}
-                    </option>
-                ))}
-                <option value={PASTE}>Paste a link instead</option>
-            </select>
+        <>
+            <FormField label={label} htmlFor={id} kind='select'>
+                <select
+                    id={id}
+                    value={pasting ? PASTE : (currentId ?? "")}
+                    onChange={(event) => {
+                        const { value } = event.target;
+                        setPasting(value === PASTE);
+                        if (value !== PASTE) onChange(value ? watchUrl(value) : "");
+                    }}
+                >
+                    <option value=''>No video</option>
+                    {currentId && !isListed && <option value={currentId}>The video it has now</option>}
+                    {options.map((episode) => (
+                        <option key={episode.videoId} value={episode.videoId}>
+                            {new Date(episode.publishedAt).toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                            })}
+                            : {episode.title}
+                        </option>
+                    ))}
+                    <option value={PASTE}>Paste a link instead</option>
+                </select>
+            </FormField>
             {pasting && (
-                <input
-                    type='url'
-                    aria-label={`${label} link`}
-                    placeholder='https://www.youtube.com/watch?v=…'
-                    value={url}
-                    onChange={(event) => onChange(event.target.value)}
-                />
+                <FormField label={`${label} link`} htmlFor={`${id}-link`}>
+                    <input
+                        id={`${id}-link`}
+                        type='url'
+                        placeholder='https://www.youtube.com/watch?v=…'
+                        value={url}
+                        onChange={(event) => onChange(event.target.value)}
+                    />
+                </FormField>
             )}
-        </div>
+        </>
     );
 }
 
@@ -146,8 +153,7 @@ export default function GameEditor({ game, fields = ALL_FIELDS, onSave, onCancel
             {has("score") && (
                 <fieldset className={styles.scoreFields}>
                     <legend className={styles.srOnly}>Final score</legend>
-                    <label htmlFor={`${scoreId}-us`}>
-                        Dolphins
+                    <FormField label='Dolphins' htmlFor={`${scoreId}-us`} kind='score'>
                         <input
                             id={`${scoreId}-us`}
                             inputMode='numeric'
@@ -155,9 +161,8 @@ export default function GameEditor({ game, fields = ALL_FIELDS, onSave, onCancel
                             value={dolphins}
                             onChange={(event) => setDolphins(digits(event.target.value))}
                         />
-                    </label>
-                    <label htmlFor={`${scoreId}-them`}>
-                        {opponent}
+                    </FormField>
+                    <FormField label={opponent} htmlFor={`${scoreId}-them`} kind='score'>
                         <input
                             id={`${scoreId}-them`}
                             inputMode='numeric'
@@ -165,9 +170,9 @@ export default function GameEditor({ game, fields = ALL_FIELDS, onSave, onCancel
                             value={other}
                             onChange={(event) => setOther(digits(event.target.value))}
                         />
-                    </label>
+                    </FormField>
                     <p className={styles.verdict} aria-live='polite'>
-                        {describeResult(dolphins, other, opponent)}
+                        {describeResult(dolphins, other, opponent, Boolean(game.result))}
                     </p>
                 </fieldset>
             )}
@@ -178,15 +183,14 @@ export default function GameEditor({ game, fields = ALL_FIELDS, onSave, onCancel
                 <VideoField label='Reaction video' url={reaction} onChange={setReaction} game={game} episodes={episodes} />
             )}
             {has("kickoff") && (
-                <div className={styles.field}>
-                    <label htmlFor={`${scoreId}-kickoff`}>Kickoff, in your time zone</label>
+                <FormField label='Kickoff, in your time zone' htmlFor={`${scoreId}-kickoff`}>
                     <input
                         id={`${scoreId}-kickoff`}
                         type='datetime-local'
                         value={kickoff}
                         onChange={(event) => setKickoff(event.target.value)}
                     />
-                </div>
+                </FormField>
             )}
             {error && <p role='alert' className={styles.error}>Not saved. {error}</p>}
             <div className={styles.actions}>
