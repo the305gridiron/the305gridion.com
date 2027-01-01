@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Info } from "lucide-react";
+import Tooltip from "@mui/material/Tooltip";
+import { ChevronLeft, ChevronRight, Info, X } from "lucide-react";
 import Logo from "@/assets/the-305-gridiron-logo.jpeg";
 import { loadDraftRoom, saveMock } from "@/admin/draftRoomAdmin";
 import { today } from "@/admin/today";
@@ -125,16 +126,17 @@ function Notes() {
 function TopBar() {
     return (
         <header className={styles.topBar}>
-            <Link to='/admin/mocks' className={styles.topLink}>
-                <ChevronLeft size={18} aria-hidden='true' />
-                <span className={styles.topLinkText}>Mock drafts</span>
-            </Link>
             <Link to='/' className={styles.logo}>
-                <img src={Logo} alt='The 305 Gridiron home' />
+                <img src={Logo} alt='The 305 Gridiron Logo' />
             </Link>
             <h1>{YEAR} Draft Simulator</h1>
             <Notes />
             <ThemeToggle />
+            <Tooltip title='Back to Mock drafts'>
+                <Link to='/admin/mocks' className={`${styles.topLink} ${styles.close}`}>
+                    <X size={22} aria-hidden='true' />
+                </Link>
+            </Tooltip>
         </header>
     );
 }
@@ -567,8 +569,6 @@ function DraftRoom({ players }) {
 
     return (
         <>
-            <OurPicks picks={picks} byKey={byKey} />
-
             <div className={`${styles.clock} ${ourTurn ? styles.ourClock : ""} ${over ? styles.overClock : ""}`}>
                 <div className={styles.clockText} aria-live={ourTurn || over ? "polite" : "off"}>
                     <h2 ref={clockRef} tabIndex={-1}>{title}</h2>
@@ -606,6 +606,8 @@ function DraftRoom({ players }) {
                     )}
                 </div>
             </div>
+
+            <OurPicks picks={picks} byKey={byKey} />
 
             <div className={styles.workspace}>
                 {/* Hidden rather than removed, so it remembers that it was saved. */}

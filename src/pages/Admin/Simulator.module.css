@@ -1,5 +1,5 @@
-/* The draft simulator, a full-screen page of its own: a navy bar, Miami's picks,
-   who's on the clock, then panels on a tinted canvas. Gray tint holds controls,
+/* The draft simulator, a full-screen page of its own: a navy bar with the
+   site's hanging logo, who's on the clock, Miami's picks, then panels on a tinted canvas. Gray tint holds controls,
    plain surface holds content, and orange means on the clock. From 850px wide the
    page fits the window and each list scrolls on its own; below that it scrolls
    like any page. Colors come from the site's variables, buttons from the admin. */
@@ -12,6 +12,7 @@ main.simulator {
     --sim-focus: var(--color-dolphins-navy);
     --sim-top: var(--color-dolphins-navy);
     --sim-top-edge: transparent;
+    --sim-logo: 65px;
     --sim-inset: max(0.75rem, calc((100% - 1600px) / 2));
     background-color: var(--sim-canvas);
     min-height: 100dvh;
@@ -35,6 +36,7 @@ main.simulator :is(a, button, h2):focus-visible {
 
 .heading {
     color: var(--heading-color);
+    white-space: nowrap;
     font-size: 1.5rem;
     line-height: 1;
     margin: 0;
@@ -54,14 +56,15 @@ main.simulator :is(a, button, h2):focus-visible {
     border-bottom: 1px solid var(--sim-top-edge);
     color: var(--white-color);
     display: flex;
-    gap: var(--spacer-half);
     height: 3rem;
-    padding-inline: 0.25rem;
+    padding: 0 0.25rem 0 calc(1.5rem + var(--sim-logo));
+    position: relative;
+    z-index: 6;
 
     h1 {
         color: inherit;
         flex: 1;
-        font-size: 1.25rem;
+        font-size: 1.125rem;
         line-height: 1;
         margin: 0;
         overflow: hidden;
@@ -95,22 +98,33 @@ main.simulator :is(a, button, h2):focus-visible {
     }
 }
 
-/* The picture has wide black margins, so it's zoomed in a little */
+/* Always last: the site's theme switch moves itself to the end */
+.close {
+    order: 10;
+}
+
+/* The site header's logo, hanging over the bar below */
 .logo {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: var(--radius-small);
-    flex: none;
-    height: 36px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-default);
+    height: var(--sim-logo);
+    left: 0.75rem;
     overflow: hidden;
-    width: 36px;
+    position: absolute;
+    top: 0.5rem;
+    width: var(--sim-logo);
 
     img {
         display: block;
         height: 100%;
         object-fit: cover;
-        transform: scale(1.25);
         width: 100%;
     }
+}
+
+[data-theme="dark"] .logo {
+    border: 1px solid hsla(187, 100%, 75%, 0.55);
+    box-shadow: 0 0 14px hsla(187, 86%, 50%, 0.35);
 }
 
 /* Notes and sources */
@@ -290,10 +304,11 @@ main.simulator :is(a, button, h2):focus-visible {
     border-bottom: 1px solid var(--slate-300);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacer-half) var(--spacer);
-    padding: var(--spacer-half) var(--sim-inset);
+    gap: var(--spacer-three-quarter) var(--spacer);
+    /* Room for the logo, which scrolls out of sight once this sticks */
+    padding: 2.25rem var(--sim-inset) var(--spacer-three-quarter);
     position: sticky;
-    top: 0;
+    top: -1.5rem;
     z-index: 5;
 }
 
@@ -310,9 +325,9 @@ main.simulator :is(a, button, h2):focus-visible {
 
     h2 {
         color: var(--heading-color);
-        font-size: 1.4rem;
+        font-size: 1.5rem;
         line-height: 1.1;
-        margin: 0;
+        margin: 0 0 var(--spacer-quarter);
     }
 
     p {
@@ -360,7 +375,7 @@ main.simulator :is(a, button, h2):focus-visible {
 }
 
 .notice {
-    margin: 0.75rem auto 0;
+    margin: 2.5rem auto 0;
     max-width: 640px;
     padding: 1.5rem;
 
@@ -678,12 +693,15 @@ main.simulator :is(a, button, h2):focus-visible {
         flex-direction: column;
         height: 100dvh;
         min-height: 600px;
+        --sim-logo: 85px;
+        --sim-text-start: calc(var(--sim-inset) + var(--sim-logo) + 1.75rem);
     }
 
     .topBar {
         flex: none;
+        gap: var(--spacer-half);
         height: 3.25rem;
-        padding-inline: var(--sim-inset);
+        padding: 0 var(--sim-inset) 0 var(--sim-text-start);
 
         h1 {
             font-size: 1.5rem;
@@ -696,8 +714,8 @@ main.simulator :is(a, button, h2):focus-visible {
     }
 
     .logo {
-        height: 44px;
-        width: 44px;
+        left: calc(var(--sim-inset) + 0.75rem);
+        top: 0.75rem;
     }
 
     .picksBar {
@@ -706,7 +724,9 @@ main.simulator :is(a, button, h2):focus-visible {
 
     .clock {
         flex: none;
-        padding-block: var(--spacer-third);
+        min-height: 4.5rem;
+        padding-block: var(--spacer-three-quarter);
+        padding-left: var(--sim-text-start);
         position: static;
     }
 
@@ -802,12 +822,16 @@ main.simulator :is(a, button, h2):focus-visible {
 
     .notice,
     .result {
-        margin-top: 0;
         width: 100%;
+    }
+
+    .result {
+        margin-top: 0;
     }
 
     .notice {
         align-self: start;
+        margin-top: 4rem;
     }
 
     .resultWrap {
@@ -825,6 +849,12 @@ main.simulator :is(a, button, h2):focus-visible {
         li:nth-last-child(2) {
             border-bottom: 0;
         }
+    }
+}
+
+@media (min-width: 992px) {
+    main.simulator {
+        --sim-logo: 100px;
     }
 }
 
