@@ -1,10 +1,11 @@
 // Each draft prospect's college seasons, for the draft simulator.
 //
+// GET                                       public: the saved copy, for the simulator
 // POST { action: "load" }                    admin: the saved copy
 // POST { action: "refresh", year, players }  admin: read one season again and save it
 //
 // The stats come from collegefootballdata.com, which is only asked when someone
-// presses Refresh. Start with the current season, which is the one that matches
+// presses Refresh in the admin. Fans only ever get the saved copy. Start with the current season, which is the one that matches
 // our players to theirs. Its terms allow showing the stats but not passing on the
 // raw data, so the copy stays in Netlify's storage and out of this public
 // repository. CFBD_API_KEY is set in Netlify's environment variables.
@@ -17,9 +18,16 @@ import {
     cleanPlayers,
     joinSeasons,
     matchPlayers,
+    onlyShown,
     pickSeason,
 } from "../lib/collegeStats.js";
 import { isAdmin, json } from "../lib/http.js";
+
+// Stats change a few times a season, so Netlify and browsers can keep them a while.
+const CACHE = {
+    "Cache-Control": "public, max-age=3600",
+    "Netlify-CDN-Cache-Control": "public, durable, max-age=3600, stale-while-revalidate=86400",
+};
 
 const MATCHES_KEY = `${DRAFT_YEAR}/matches`;
 const seasonKey = (year) => `${DRAFT_YEAR}/seasons/${year}`;
@@ -97,14 +105,20 @@ async function load(store) {
 
 export default async function handler(request, context) {
     try {
-        if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
-        if (!(await isAdmin(request))) return json({ error: "Please log in again." }, 401);
+        const isGet = request.method === "GET";
+        if (!isGet && request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+        if (!isGet && !(await isAdmin(request))) return json({ error: "Please log in again." }, 401);
 
         // Deploy previews get their own copy, so testing one never changes the live site.
         const store = getStore({
             name: `college-stats-${context.deploy?.context ?? "dev"}`,
             consistency: "strong",
         });
+        if (isGet) {
+            const { updatedAt, players } = await load(store);
+            // Nothing to keep until the first load.
+            return json({ updatedAt, players: onlyShown(players) }, 200, updatedAt ? CACHE : {});
+        }
         const { action, year, players } = await request.json().catch(() => ({}));
         if (action === "load") return json(await load(store));
         if (action === "refresh") return json(await refresh(store, Number(year), players));

@@ -9,3 +9,4 @@ export { default as fetchPlayers } from "./fetchPlayers";
 export { default as fetchBoard } from "./fetchBoard";
 export { default as fetchDraftRoom } from "./fetchDraftRoom";
 export { default as fetchTimeMachine } from "./fetchTimeMachine";
+export { default as fetchCollegeStats } from "./fetchCollegeStats";

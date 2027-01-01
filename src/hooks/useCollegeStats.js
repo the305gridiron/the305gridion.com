@@ -1,33 +1,37 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadCollegeStats, refreshCollegeStats } from "@/admin/collegeStatsAdmin";
+import { fetchCollegeStats } from "@/api";
 
-const QUERY_KEY = ["college_stats"];
+const queryKey = (isAdmin) => ["college_stats", isAdmin ? "admin" : "public"];
 
-// The saved college seasons, and a way to read them again from the source.
-export function useCollegeStats(players) {
-    const queryClient = useQueryClient();
-    const { data, error } = useQuery({
-        queryKey: QUERY_KEY,
-        queryFn: loadCollegeStats,
+// The saved college seasons. Only asked for once a player is opened.
+export const useCollegeStatsQuery = (isAdmin) =>
+    useQuery({
+        queryKey: queryKey(isAdmin),
+        queryFn: isAdmin ? loadCollegeStats : fetchCollegeStats,
         staleTime: Infinity,
         retry: false,
     });
+
+// Admin only: reads every season from the source again.
+export function useCollegeStatsRefresh(seasons, players) {
+    const queryClient = useQueryClient();
     const [busyYear, setBusyYear] = useState(null);
     const [refreshError, setRefreshError] = useState("");
 
     const refresh = async () => {
         setRefreshError("");
         try {
-            const fresh = await refreshCollegeStats(data.seasons, players, setBusyYear);
-            queryClient.setQueryData(QUERY_KEY, fresh);
+            const fresh = await refreshCollegeStats(seasons, players, setBusyYear);
+            queryClient.setQueryData(queryKey(true), fresh);
         } catch (err) {
             setRefreshError(err.message);
             // Some seasons may have been saved before it stopped.
-            queryClient.invalidateQueries({ queryKey: QUERY_KEY });
+            queryClient.invalidateQueries({ queryKey: queryKey(true) });
         }
         setBusyYear(null);
     };
 
-    return { data, error: error?.message ?? "", refresh, refreshError, busyYear };
+    return { refresh, refreshError, busyYear };
 }

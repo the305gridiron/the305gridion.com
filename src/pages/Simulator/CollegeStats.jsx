@@ -1,15 +1,20 @@
+import { useCollegeStatsQuery, useCollegeStatsRefresh } from "@/hooks/useCollegeStats";
 import { statColumns } from "@/simulator/statColumns";
-import adminStyles from "./FrontOffice.module.css";
+import adminStyles from "../Admin/FrontOffice.module.css";
 import styles from "./Simulator.module.css";
 
 const SOURCE = "https://collegefootballdata.com/";
 
 // A player's college seasons, first one first, so a transfer is easy to follow.
-export function SeasonTable({ player, college }) {
-    const { data, error } = college;
-    if (!data) return <p className={styles.soft}>{error || "Loading college stats…"}</p>;
+export function SeasonTable({ player, isAdmin }) {
+    const { data, error } = useCollegeStatsQuery(isAdmin);
+    if (!data) return <p className={styles.soft}>{error?.message ?? "Loading college stats…"}</p>;
     if (!data.updatedAt) {
-        return <p className={styles.soft}>College stats aren't loaded yet. Open Notes at the top to load them.</p>;
+        return (
+            <p className={styles.soft}>
+                College stats aren't here yet.{isAdmin && " Open Notes at the top to load them."}
+            </p>
+        );
     }
     const seasons = data.players[player.key] ?? [];
     if (seasons.length === 0) {
@@ -63,9 +68,9 @@ export function SeasonTable({ player, college }) {
 }
 
 // In the notes: how complete the college stats are, and a way to update them.
-export function StatsStatus({ players, college }) {
-    const { data, error, refresh, refreshError, busyYear } = college;
-    if (!players) return null;
+export function StatsStatus({ players }) {
+    const { data, error } = useCollegeStatsQuery(true);
+    const { refresh, refreshError, busyYear } = useCollegeStatsRefresh(data?.seasons, players);
     const missing = data?.updatedAt ? players.filter(({ key }) => !data.players[key]?.length) : [];
 
     return (
@@ -80,7 +85,7 @@ export function StatsStatus({ players, college }) {
                         ` Not loaded yet: ${[...data.missingSeasons].reverse().join(", ")}.`}
                 </p>
             ) : (
-                <p>{data ? "Not loaded yet." : error || "Loading…"}</p>
+                <p>{data ? "Not loaded yet." : (error?.message ?? "Loading…")}</p>
             )}
             {missing.length > 0 && (
                 <details>

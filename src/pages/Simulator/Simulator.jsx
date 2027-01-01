@@ -1,37 +1,34 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import Tooltip from "@mui/material/Tooltip";
 import { ChevronLeft, ChevronRight, Info, X } from "lucide-react";
-import Logo from "@/assets/the-305-gridiron-logo.jpeg";
-import { loadDraftRoom, saveMock } from "@/admin/draftRoomAdmin";
-import { today } from "@/admin/today";
+import Logo from "@/assets/the-305-gridiron-logo.webp";
 import { Footnotes, PageTitle, ThemeToggle } from "@/components/layout";
 import { FormField } from "@/components/ui";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";
-import { useCollegeStats } from "@/hooks/useCollegeStats";
+import { useProspectsQuery } from "@/hooks/useProspectsQuery";
 import { TEAM_NAMES, TEAM_NEEDS } from "@/simulator/draft2027";
 import {
     OUR_SLOTS,
     SLOTS,
     US,
     buildPlayers,
+    fromTeam,
     isOurTurn,
     isOver,
     pickForTeam,
     rankForOthers,
     skipToUs,
-    spotsEarly,
-    toMock,
     undoOurPick,
 } from "@/simulator/engine";
 import { SeasonTable, StatsStatus } from "./CollegeStats";
-import adminStyles from "./FrontOffice.module.css";
+import Result from "./Result";
+import { Difference } from "./Difference";
+import adminStyles from "../Admin/FrontOffice.module.css";
 import styles from "./Simulator.module.css";
 
 const YEAR = FIRST_NEW_DRAFT_YEAR;
-const STORAGE_KEY = `admin:simulator:${YEAR}`;
 const PAGE_SIZE = 25;
 const PICK_DELAY = 110;
 const POSITIONS = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S"];
@@ -58,15 +55,18 @@ const NOTES = [
         <a href='https://nfldraftmock.com/2027/big-board/'>NFL Draft Mock</a> and{" "}
         <a href='https://www.cbssports.com/nfl/draft/prospect-rankings/'>CBS Sports</a>.
     </>,
+    <>
+        College stats come from{" "}
+        <a href='https://collegefootballdata.com/'>CollegeFootballData</a>. Offensive linemen
+        show only their years and schools.
+    </>,
 ];
-
-const fromTeam = (slot) => (slot.from ? `, from the ${TEAM_NAMES[slot.from]}` : "");
 
 // The draft in progress, kept in this browser. A new file from Josh can rename or
 // drop a player, and then the draft can't be picked up again.
-function readPicks(byKey) {
+function readPicks(storageKey, byKey) {
     try {
-        const picks = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        const picks = JSON.parse(localStorage.getItem(storageKey));
         const isUsable =
             Array.isArray(picks) &&
             picks.length <= SLOTS.length &&
@@ -78,28 +78,8 @@ function readPicks(byKey) {
     }
 }
 
-// + in red went before our rank, - in green fell past it. Gray is right at our
-// rank, or not ranked.
-function Difference({ player, overall }) {
-    const early = spotsEarly(player, overall);
-    if (early === null) {
-        return <span className={styles.difference} title='Not ranked on our board'>NR</span>;
-    }
-    const spots = Math.abs(early);
-    const meaning = early
-        ? `${spots} ${spots === 1 ? "spot" : "spots"} ${early > 0 ? "earlier" : "later"} than our No. ${player.rank}`
-        : `Right at our No. ${player.rank}`;
-    const color = early > 0 ? styles.early : early < 0 ? styles.late : "";
-    return (
-        <span className={`${styles.difference} ${color}`} title={meaning}>
-            <span aria-hidden='true'>{early > 0 ? `+${spots}` : early < 0 ? `\u2212${spots}` : "0"}</span>
-            <span className={adminStyles.srOnly}>{meaning}</span>
-        </span>
-    );
-}
-
 // Where the numbers come from, out of the draft's way.
-function Notes({ players, college }) {
+function Notes({ players, isAdmin }) {
     const dialogRef = useRef(null);
     const close = () => dialogRef.current.close();
 
@@ -120,23 +100,23 @@ function Notes({ players, college }) {
                     <button type='button' className={adminStyles.secondaryBtn} onClick={close}>Close</button>
                 </div>
                 <Footnotes notes={NOTES} />
-                <StatsStatus players={players} college={college} />
+                {isAdmin && players && <StatsStatus players={players} />}
             </dialog>
         </>
     );
 }
 
-function TopBar(props) {
+function TopBar({ players, isAdmin }) {
     return (
         <header className={styles.topBar}>
             <Link to='/' className={styles.logo}>
                 <img src={Logo} alt='The 305 Gridiron Logo' />
             </Link>
             <h1>{YEAR} Draft Simulator</h1>
-            <Notes {...props} />
+            <Notes players={players} isAdmin={isAdmin} />
             <ThemeToggle />
-            <Tooltip title='Back to Mock drafts'>
-                <Link to='/admin/mocks' className={`${styles.topLink} ${styles.close}`}>
+            <Tooltip title='Back to Mock Drafts'>
+                <Link to={isAdmin ? "/admin/mocks" : "/mocks"} className={`${styles.topLink} ${styles.close}`}>
                     <X size={22} aria-hidden='true' />
                 </Link>
             </Tooltip>
@@ -226,7 +206,7 @@ function OurPicks({ picks, byKey }) {
     );
 }
 
-function Board({ players, picks, college, onDraft }) {
+function Board({ players, picks, isAdmin, onDraft }) {
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState("");
     const [limit, setLimit] = useState(PAGE_SIZE);
@@ -321,7 +301,7 @@ function Board({ players, picks, college, onDraft }) {
                                     <div className={styles.details}>
                                         <p className={styles.soft}>{facts.join(". ")}.</p>
                                         {player.profile && <p>{player.profile}</p>}
-                                        <SeasonTable player={player} college={college} />
+                                        <SeasonTable player={player} isAdmin={isAdmin} />
                                     </div>
                                 )}
                             </li>
@@ -442,76 +422,11 @@ function PickFeed({ picks, byKey }) {
     );
 }
 
-function Result({ picks, players, byKey }) {
-    const queryClient = useQueryClient();
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState("");
-    const [savedVersion, setSavedVersion] = useState(null);
-
-    const save = async () => {
-        setBusy(true);
-        setError("");
-        try {
-            // Read again now, so the mock gets the next free version number.
-            const { results, mocks } = await loadDraftRoom(YEAR);
-            const version = Math.max(0, ...mocks.map((mock) => mock.version)) + 1;
-            await saveMock(
-                YEAR,
-                toMock({ picks, players, held: results.picks, version, date: today() }),
-            );
-            queryClient.invalidateQueries({ queryKey: ["draft_room_admin", YEAR] });
-            setSavedVersion(version);
-        } catch (err) {
-            setError(err.message);
-        }
-        setBusy(false);
-    };
-
-    return (
-        <section className={`${styles.panel} ${styles.result}`}>
-            <div className={`${styles.panelHead} ${styles.headRow}`}>
-                <h2 className={styles.heading}>Your Dolphins draft</h2>
-                <button
-                    type='button'
-                    className={adminStyles.primaryBtn}
-                    onClick={save}
-                    disabled={busy || savedVersion !== null}
-                >
-                    {busy ? "Saving…" : savedVersion !== null ? "Saved" : "Save as a mock draft"}
-                </button>
-            </div>
-            {error && <p role='alert' className={`${adminStyles.error} ${styles.message}`}>Not saved. {error}</p>}
-            {savedVersion !== null && (
-                <p role='status' className={`${styles.saved} ${styles.message}`}>
-                    Saved as version {savedVersion}. Visitors can't see it until you publish it.{" "}
-                    <Link to='/admin/mocks'>Add your analysis in Mock drafts</Link>
-                </p>
-            )}
-            <ol className={`${styles.scroller} ${styles.resultList}`}>
-                {OUR_SLOTS.map((slot) => {
-                    const player = byKey.get(picks[slot.overall - 1]);
-                    return (
-                        <li key={slot.overall}>
-                            <span className={styles.resultNumber}>{slot.overall}</span>
-                            <div>
-                                <strong>{player.name}</strong>
-                                <p className={styles.soft}>
-                                    {player.position}, {player.school}. Round {slot.round}{fromTeam(slot)}.
-                                </p>
-                            </div>
-                            <Difference player={player} overall={slot.overall} />
-                        </li>
-                    );
-                })}
-            </ol>
-        </section>
-    );
-}
-
-function DraftRoom({ players, college }) {
+function DraftRoom({ players, isAdmin }) {
     const byKey = useMemo(() => new Map(players.map((player) => [player.key, player])), [players]);
     const othersBoard = useMemo(() => rankForOthers(players), [players]);
-    const [picks, setPicks] = useState(() => readPicks(byKey));
+    const storageKey = `${isAdmin ? "admin:" : ""}simulator:${YEAR}`;
+    const [picks, setPicks] = useState(() => readPicks(storageKey, byKey));
     const [tab, setTab] = useState("board");
     const [showBoard, setShowBoard] = useState(false);
     const clockRef = useRef(null);
@@ -523,11 +438,11 @@ function DraftRoom({ players, college }) {
 
     useEffect(() => {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(picks));
+            localStorage.setItem(storageKey, JSON.stringify(picks));
         } catch {
             // Without storage, a reload starts over.
         }
-    }, [picks]);
+    }, [storageKey, picks]);
 
     // The other teams pick one at a time until we're up.
     useEffect(() => {
@@ -562,7 +477,7 @@ function DraftRoom({ players, college }) {
     let detail = `Round ${slot?.round}. We're up again at No. ${nextOurs?.overall}.`;
     if (over) {
         title = "The draft is over";
-        detail = "Check your picks, then save them or start over.";
+        detail = "Share your picks, or start over and try again.";
     } else if (ourTurn) {
         const gone = picks.slice(-3).map((key) => byKey.get(key).name);
         title = `Miami is on the clock at No. ${slot.overall}`;
@@ -617,7 +532,7 @@ function DraftRoom({ players, college }) {
                 {/* Hidden rather than removed, so it remembers that it was saved. */}
                 {over && (
                     <div hidden={showBoard} className={styles.resultWrap}>
-                        <Result picks={picks} players={players} byKey={byKey} />
+                        <Result picks={picks} players={players} byKey={byKey} isAdmin={isAdmin} />
                     </div>
                 )}
                 {(!over || showBoard) && (
@@ -632,7 +547,7 @@ function DraftRoom({ players, college }) {
                         </div>
                         <div className={styles.columns} data-tab={tab}>
                             <section className={`${styles.panel} ${styles.boardColumn}`}>
-                                <Board players={players} picks={picks} college={college} onDraft={draft} />
+                                <Board players={players} picks={picks} isAdmin={isAdmin} onDraft={draft} />
                             </section>
                             <section className={`${styles.panel} ${styles.feedColumn}`}>
                                 <PickFeed picks={picks} byKey={byKey} />
@@ -645,35 +560,52 @@ function DraftRoom({ players, college }) {
     );
 }
 
-export default function Simulator() {
-    const { data, error } = useBoardAdminQuery();
+function SimulatorPage({ prospects, error, isAdmin = false }) {
     // Once it's loaded, the board stays as it was, so a refresh in the
     // background can't change a draft that's under way.
     const [players, setPlayers] = useState(null);
-    if (!players && data?.prospects.length) setPlayers(buildPlayers(data.prospects));
-    const college = useCollegeStats(players);
+    if (!players && prospects?.length) setPlayers(buildPlayers(prospects));
 
     return (
         <main className={`${adminStyles.frontOffice} ${styles.simulator}`}>
-            <PageTitle title='Draft Simulator - The 305 Gridiron' />
-            <TopBar players={players} college={college} />
+            <PageTitle title={`${YEAR} Dolphins Mock Draft Simulator - The 305 Gridiron`} />
+            <TopBar players={players} isAdmin={isAdmin} />
             {players ? (
-                <DraftRoom players={players} college={college} />
+                <DraftRoom players={players} isAdmin={isAdmin} />
             ) : (
                 <div className={styles.workspace}>
                     <div className={`${styles.panel} ${styles.notice}`}>
                         {error && <p role='alert'>{error.message}</p>}
-                        {!error && !data && <p>Loading the Big Board…</p>}
-                        {data?.prospects.length === 0 && (
-                            <p>
-                                There's no {YEAR} Big Board here yet.{" "}
-                                <Link to='/admin'>Go to This week</Link>, check Josh's file and publish it,
-                                then come back.
-                            </p>
-                        )}
+                        {!error && !prospects && <p>Loading the Big Board…</p>}
+                        {prospects?.length === 0 &&
+                            (isAdmin ? (
+                                <p>
+                                    There's no {YEAR} Big Board here yet.{" "}
+                                    <Link to='/admin'>Go to This week</Link>, check Josh's file and
+                                    publish it, then come back.
+                                </p>
+                            ) : (
+                                <p>
+                                    The simulator is closed while we work on our Big Board. Check
+                                    back soon, or <Link to='/mocks'>see our mock drafts</Link>.
+                                </p>
+                            ))}
                     </div>
                 </div>
             )}
         </main>
     );
+}
+
+// For fans: no login, and it only reads what's already public.
+export default function Simulator() {
+    const { data, error } = useProspectsQuery(YEAR);
+    return <SimulatorPage prospects={data} error={error} />;
+}
+
+// In the admin, it also saves mocks, loads college stats and works while the
+// Big Board is hidden from visitors.
+export function AdminSimulator() {
+    const { data, error } = useBoardAdminQuery();
+    return <SimulatorPage prospects={data?.prospects} error={error} isAdmin />;
 }

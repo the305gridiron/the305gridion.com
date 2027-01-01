@@ -137,3 +137,27 @@ export function joinSeasons(ids, seasons) {
         ]),
     );
 }
+
+// What the simulator's tables use (src/simulator/statColumns.js). Visitors get
+// these and nothing else.
+export const SHOWN_STATS = new Set([
+    "passing.completions", "passing.att", "passing.yds", "passing.td", "passing.int",
+    "rushing.car", "rushing.yds", "rushing.td",
+    "receiving.rec", "receiving.yds", "receiving.td",
+    "defensive.tot", "defensive.tfl", "defensive.sacks", "defensive.pd", "interceptions.int",
+    "kicking.fgm", "kicking.fga", "kicking.xpm", "kicking.xpa", "kicking.pts",
+    "punting.no", "punting.yds",
+]);
+
+export const onlyShown = (players) =>
+    Object.fromEntries(
+        Object.entries(players).map(([key, seasons]) => [
+            key,
+            seasons.map((season) => ({
+                ...season,
+                stats:
+                    season.stats &&
+                    Object.fromEntries(Object.entries(season.stats).filter(([name]) => SHOWN_STATS.has(name))),
+            })),
+        ]),
+    );

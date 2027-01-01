@@ -21,6 +21,8 @@ export const SLOTS = DRAFT_ORDER.flatMap((line, index) =>
 
 export const OUR_SLOTS = SLOTS.filter((slot) => slot.team === US);
 
+export const fromTeam = (slot) => (slot.from ? `, from the ${TEAM_NAMES[slot.from]}` : "");
+
 // Outside boards stop around here, so anyone they leave out starts after it.
 const OUTSIDE_LIMIT = 300;
 

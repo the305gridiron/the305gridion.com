@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
-import Logo from "@/assets/the-305-gridiron-logo.jpeg";
+import Logo from "@/assets/the-305-gridiron-logo.webp";
 import styles from "./Header.module.css";
 import { PlaySquare, X, Menu } from "lucide-react";
 import navItems from "@/constants/navItems";

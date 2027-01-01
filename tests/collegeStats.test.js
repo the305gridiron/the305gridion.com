@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { joinSeasons, matchPlayers, pickSeason } from "../netlify/lib/collegeStats.js";
+import { SHOWN_STATS, joinSeasons, matchPlayers, onlyShown, pickSeason } from "../netlify/lib/collegeStats.js";
 import { statColumns } from "../src/simulator/statColumns.js";
 
 const roster = (id, name, team, position) => {
@@ -84,4 +84,17 @@ test("each position shows its own stats, and the line has none", () => {
     assert.deepEqual(show("WR", { "receiving.rec": 4, "receiving.yds": 50 }), ["4", "50", "12.5", "0"]);
     assert.deepEqual(show("WR", {}), ["0", "0", "0.0", "0"]);
     assert.deepEqual(statColumns("OT"), []);
+});
+
+test("visitors get every stat the tables use, and no others", () => {
+    const used = new Set();
+    const spy = new Proxy({}, { get: (_, name) => (used.add(name), 1) });
+    for (const position of ["QB", "RB", "WR", "TE", "EDGE", "DL", "LB", "CB", "S", "K", "P"]) {
+        statColumns(position).forEach(([, , value]) => value(spy));
+    }
+    assert.deepEqual([...used].sort(), [...SHOWN_STATS].sort());
+
+    const season = (stats) => ({ a: [{ year: 2026, school: "Iowa", stats }] });
+    assert.deepEqual(onlyShown(season({ "rushing.yds": 5, "rushing.long": 9 })), season({ "rushing.yds": 5 }));
+    assert.deepEqual(onlyShown(season(null)), season(null));
 });

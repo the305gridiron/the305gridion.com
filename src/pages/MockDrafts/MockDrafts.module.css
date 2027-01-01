@@ -1,3 +1,33 @@
+/* The way into the draft simulator */
+.simulator {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacer-half) var(--spacer);
+    justify-content: center;
+    margin: var(--spacer-double) 0 0;
+    padding: 0 var(--spacer);
+    text-align: center;
+
+    a {
+        align-items: center;
+        background-color: var(--color-dolphins-navy);
+        border-radius: var(--control-radius);
+        color: var(--white-color);
+        display: inline-flex;
+        font-weight: var(--font-weight-semibold);
+        gap: var(--spacer-half);
+        min-height: 44px;
+        padding: 0 var(--spacer);
+        text-decoration: none;
+    }
+}
+
+[data-theme="dark"] .simulator a {
+    background-color: var(--link-color);
+    color: var(--on-accent-color);
+}
+
 .mockDrafts> :global(.container-fluid) {
     display: grid;
     gap: var(--spacer);

@@ -687,26 +687,72 @@ main.simulator :is(a, button, h2):focus-visible {
     color: var(--white-color);
 }
 
-/* The finished draft */
+/* The finished draft: the card to share beside the picks */
 .result {
     margin: 0.75rem auto 0;
-    max-width: 1100px;
+    max-width: 1000px;
+}
+
+.resultBody {
+    display: grid;
+    gap: var(--spacer);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.75rem;
+}
+
+.share {
+    align-self: start;
+    display: grid;
+    gap: var(--spacer-three-quarter);
+    justify-self: center;
+    max-width: 24rem;
+    width: 100%;
+
+    img,
+    .cardSpace {
+        aspect-ratio: 4 / 5;
+        border-radius: var(--sim-radius);
+        display: block;
+        height: auto;
+        width: 100%;
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.cardSpace {
+    align-content: center;
+    background-color: var(--slate-100);
+    color: var(--text-soft-color);
+    text-align: center;
+}
+
+/* Above the card on phones, where it fills the screen */
+.shareActions {
+    display: flex;
+    gap: var(--spacer-half);
+    order: -1;
+
+    > * {
+        flex: 1;
+        justify-content: center;
+        text-decoration: none;
+    }
 }
 
 .resultList {
-    display: grid;
-    gap: 0 var(--spacer-double);
-    grid-template-columns: minmax(0, 1fr);
     list-style: none;
     margin: 0;
-    padding: 0 0.75rem;
+    padding: 0;
 
     li {
         border-bottom: 1px solid var(--sim-border);
         display: grid;
         gap: var(--spacer-three-quarter);
         grid-template-columns: 3.6rem minmax(0, 1fr) auto;
-        padding: 0.7rem 0;
+        padding: 0.55rem 0;
     }
 
     li:last-child {
@@ -926,13 +972,15 @@ main.simulator :is(a, button, h2):focus-visible {
         max-height: 100%;
     }
 
-    .resultList {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* As tall as the window allows, with the buttons still showing */
+    .resultBody {
+        gap: 1.5rem;
+        grid-template-columns: min(24rem, 42%, (100dvh - 22rem) * 0.8) minmax(0, 1fr);
         padding-right: 1.5rem;
+    }
 
-        li:nth-last-child(2) {
-            border-bottom: 0;
-        }
+    .shareActions {
+        order: 0;
     }
 }
 
