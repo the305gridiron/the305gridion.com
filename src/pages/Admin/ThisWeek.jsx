@@ -8,6 +8,7 @@ import { gameLabel, getWeek, watchUrl } from "@/admin/gameTasks";
 import { countLocalEdits } from "@/admin/localStore";
 import { saveGame } from "@/admin/saveGame";
 import { getYouTubeVideoId } from "@/pages/Schedule/scheduleConfig";
+import BoardCard from "./BoardCard";
 import FileCard from "./FileCard";
 import GameEditor from "./GameEditor";
 import styles from "./FrontOffice.module.css";
@@ -237,6 +238,7 @@ export default function ThisWeek() {
             )}
 
             <FileCard onNeedsYou={setFileNeedsYou} />
+            <BoardCard />
 
             {last && (
                 <GameCard heading='Last game' game={last} episodes={episodes} onSave={save} />

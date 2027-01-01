@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { uploadImageToCloudinary } from "@/admin/cloudinaryUpload";
 import { FormField } from "@/components/ui";
-import { useProspectsQuery } from "@/hooks/useProspectsQuery";
+import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";
 import { byDraftOrder } from "@/utils/draftOrder";
 import styles from "./FrontOffice.module.css";
 
@@ -126,10 +126,11 @@ function PickForm({ pick, board, listId, withGrades, onChange, onRemove }) {
 
 // Miami's picks for one draft, each opening in place. Used for both the results
 // and the mocks.
-export default function PickList({ year, picks, withGrades = false, onChange }) {
+export default function PickList({ picks, withGrades = false, onChange }) {
     const listId = useId();
     const [openId, setOpenId] = useState(null);
-    const { data: board = [] } = useProspectsQuery(year);
+    const { data } = useBoardAdminQuery();
+    const board = data?.prospects ?? [];
 
     const replace = (next) =>
         onChange(picks.map((pick) => (pick.id === next.id ? next : pick)));

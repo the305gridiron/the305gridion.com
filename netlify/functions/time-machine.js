@@ -1,9 +1,17 @@
 // Everything that comes from Josh's workbook: the Draft Time Machine and the Big Board.
 //
 // GET                                public: the published Time Machine data
-// GET ?page=board                    public: nothing until the Big Board is released
+// GET ?page=board                    public: the Big Board, or 404 while it's hidden
 // POST { action: "check" }           admin: read Josh's file, validate it and list what would change
 // POST { action: "publish", version } admin: put the version that was just checked live
+//
+// POST { action: "board" }           admin: the Big Board, and whether visitors can see it
+// POST { action: "show-board" }      admin: let visitors see the Big Board
+// POST { action: "hide-board" }      admin: hide it again
+//
+// Publishing never makes the Big Board public. "live" is the public Time Machine
+// data, "board-held" is the same file with the board's details, and
+// "board-status" says whether visitors can see the board.
 //
 // The workbook stays in Google Drive and is only ever read. DRAFT_FILE is its
 // Drive link or file ID, kept in Netlify's environment variables because this
@@ -16,6 +24,7 @@ import {
     buildTimeMachineData,
     describeChanges,
     hasBoard,
+    toBoard,
     withoutBoard,
 } from "../lib/timeMachineWorkbook.js";
 import { PUBLIC_CACHE, isAdmin, json } from "../lib/http.js";
@@ -66,6 +75,7 @@ async function check(store) {
     const { data, checks } = buildTimeMachineData(sheets);
     const version = createHash("sha256").update(JSON.stringify(data)).digest("hex");
     const live = await store.get("live", { type: "json" });
+    const held = await store.get("board-held", { type: "json" });
     await store.setJSON("checked", { version, fileName, data });
 
     return {
@@ -76,7 +86,7 @@ async function check(store) {
         pastPlayers: data.benchmark.length,
         live: live && { fileName: live.fileName, publishedAt: live.publishedAt },
         upToDate: live?.version === version,
-        changes: live ? describeChanges(live.data, data) : null,
+        changes: live ? describeChanges(held?.data ?? live.data, data) : null,
     };
 }
 
@@ -86,17 +96,36 @@ async function publish(store, version) {
         return json({ error: "The file was checked again since then. Press Refresh and review it once more." }, 409);
     }
     const publishedAt = new Date().toISOString();
+    await store.setJSON("board-held", { ...checked, publishedAt });
     await store.setJSON("live", { ...checked, data: withoutBoard(checked.data), publishedAt });
     return json({ fileName: checked.fileName, publishedAt });
 }
 
-// Publishing used to put the Big Board live along with the Time Machine. This
-// takes the board out of what is public and keeps it under its own key.
+// For copies published when the board still went live with the Time Machine.
 async function withholdBoard(store, live) {
     await store.setJSON("board-held", live);
     const withheld = { ...live, data: withoutBoard(live.data) };
     await store.setJSON("live", withheld);
     return withheld;
+}
+
+async function readBoard(store) {
+    const held = await store.get("board-held", { type: "json" });
+    const status = await store.get("board-status", { type: "json" });
+    return {
+        isPublic: status?.isPublic === true,
+        prospects: hasBoard(held?.data) ? toBoard(held.data) : [],
+        publishedAt: held?.publishedAt,
+    };
+}
+
+async function setBoardPublic(store, isPublic) {
+    const { prospects } = await readBoard(store);
+    if (isPublic && prospects.length === 0) {
+        return json({ error: "Publish Josh's file first, so there's a board to show." }, 409);
+    }
+    await store.setJSON("board-status", { isPublic, changedAt: new Date().toISOString() });
+    return json({ isPublic });
 }
 
 export default async function handler(request, context) {
@@ -111,9 +140,13 @@ export default async function handler(request, context) {
             let live = await store.get("live", { type: "json" });
             if (hasBoard(live?.data)) live = await withholdBoard(store, live);
 
-            // The Big Board isn't public until someone releases it on purpose.
-            const isBoard = new URL(request.url).searchParams.get("page") === "board";
-            if (isBoard || !live) return json({ error: "Nothing published yet." }, 404);
+            if (new URL(request.url).searchParams.get("page") === "board") {
+                const { isPublic, prospects, publishedAt } = await readBoard(store);
+                if (!isPublic) return json({ error: "Nothing published yet." }, 404);
+                // Not cached, so hiding the board takes effect at once.
+                return json({ prospects, publishedAt });
+            }
+            if (!live) return json({ error: "Nothing published yet." }, 404);
             return json({ ...live.data, publishedAt: live.publishedAt }, 200, PUBLIC_CACHE);
         }
         if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -122,6 +155,9 @@ export default async function handler(request, context) {
         const { action, version } = await request.json().catch(() => ({}));
         if (action === "check") return json(await check(store));
         if (action === "publish") return await publish(store, version);
+        if (action === "board") return json(await readBoard(store));
+        if (action === "show-board") return await setBoardPublic(store, true);
+        if (action === "hide-board") return await setBoardPublic(store, false);
         return json({ error: "Unknown action." }, 400);
     } catch (error) {
         if (error instanceof WorkbookError) return json({ error: error.message }, 422);

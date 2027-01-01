@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { checkWorkbook, publishWorkbook } from "@/admin/timeMachineAdmin";
+import { BOARD_ADMIN_QUERY_KEY } from "@/hooks/useBoardAdminQuery";
 import { TIME_MACHINE_QUERY_KEY } from "@/hooks/useTimeMachineQuery";
 import styles from "./FrontOffice.module.css";
 
@@ -51,7 +52,7 @@ function Changes({ changes }) {
     );
 }
 
-// Josh's workbook, which feeds the Big Board and the Time Machine. It's read
+// Josh's workbook, which feeds the Time Machine and, once it's shown, the Big Board. It's read
 // when the screen opens; nothing goes live until someone publishes.
 export default function FileCard({ onNeedsYou }) {
     const queryClient = useQueryClient();
@@ -89,6 +90,7 @@ export default function FileCard({ onNeedsYou }) {
             });
             onNeedsYou(false);
             queryClient.invalidateQueries({ queryKey: TIME_MACHINE_QUERY_KEY });
+            queryClient.invalidateQueries({ queryKey: BOARD_ADMIN_QUERY_KEY });
             queryClient.invalidateQueries({ queryKey: ["prospects"] });
         } catch (error) {
             setState({ status: "error", message: error.message });
@@ -121,7 +123,7 @@ export default function FileCard({ onNeedsYou }) {
                             <Changes changes={result.changes} />
                         )}
                         <p className={styles.soft}>
-                            Feeds the Time Machine. The 2027 Big Board stays hidden.
+                            Feeds the Time Machine, and the Big Board's own card below.
                             {result.live && ` Last published ${formatDate(result.live.publishedAt)}.`}
                         </p>
                     </>

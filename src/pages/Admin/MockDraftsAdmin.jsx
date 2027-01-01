@@ -150,7 +150,7 @@ export default function MockDraftsAdmin() {
                     onChange={(event) => edit({ date: event.target.value })}
                 />
             </FormField>
-            <PickList year={YEAR} picks={draft.picks} onChange={(picks) => edit({ picks })} />
+            <PickList picks={draft.picks} onChange={(picks) => edit({ picks })} />
             {error && <p role='alert' className={styles.error}>Not saved. {error}</p>}
             {message && <p role='status'>{message}</p>}
             <div className={styles.saveBar}>
