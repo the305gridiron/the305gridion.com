@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { uploadImageToCloudinary } from "@/admin/cloudinaryUpload";
+import { FormField } from "@/components/ui";
 import { useProspectsQuery } from "@/hooks/useProspectsQuery";
 import { byDraftOrder } from "@/utils/draftOrder";
 import styles from "./FrontOffice.module.css";
@@ -19,14 +20,17 @@ function describeSlot(pick) {
         .join(", ");
 }
 
-function Field({ label, wide, ...props }) {
+function Field({ label, wide, className = "", ...props }) {
     const id = useId();
     const Tag = props.rows ? "textarea" : "input";
     return (
-        <div className={`${styles.field} ${wide ? styles.wide : ""}`}>
-            <label htmlFor={id}>{label}</label>
+        <FormField
+            label={label}
+            htmlFor={id}
+            className={`${wide ? styles.wide : ""} ${className}`}
+        >
             <Tag id={id} {...props} />
-        </div>
+        </FormField>
     );
 }
 
@@ -51,6 +55,7 @@ function PhotoField({ value, onChange }) {
             {value && <img src={value} alt='' />}
             <Field
                 label='Photo link'
+                className={styles.photoLink}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
             />

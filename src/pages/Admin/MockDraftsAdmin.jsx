@@ -7,6 +7,7 @@ import { useUnsaved } from "@/admin/useUnsaved";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { useDraftRoomAdminQuery } from "@/hooks/useDraftRoomAdminQuery";
 import PickList from "./PickList";
+import { FormField } from "@/components/ui";
 import styles from "./FrontOffice.module.css";
 
 const YEAR = FIRST_NEW_DRAFT_YEAR;
@@ -141,15 +142,14 @@ export default function MockDraftsAdmin() {
                     )}
                 </p>
             </div>
-            <div className={styles.field}>
-                <label htmlFor='mock-date'>Date shown on the site</label>
+            <FormField label='Date shown on the site' htmlFor='mock-date'>
                 <input
                     id='mock-date'
                     type='date'
                     value={draft.date}
                     onChange={(event) => edit({ date: event.target.value })}
                 />
-            </div>
+            </FormField>
             <PickList year={YEAR} picks={draft.picks} onChange={(picks) => edit({ picks })} />
             {error && <p role='alert' className={styles.error}>Not saved. {error}</p>}
             {message && <p role='status'>{message}</p>}

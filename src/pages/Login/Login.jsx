@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PageTitle } from "@/components/layout";
 import { useAuth } from "@/admin/useAuth";
+import { FormField } from "@/components/ui";
 import styles from "./Login.module.css";
 
 export default function Login() {
@@ -45,27 +46,27 @@ export default function Login() {
 
                     {error && <p className={styles.error}>{error}</p>}
 
-                    <label className={styles.field}>
-                        <span>Email</span>
+                    <FormField label='Email' htmlFor='login-email'>
                         <input
+                            id='login-email'
                             type='email'
                             value={email}
                             onChange={(event) => setEmail(event.target.value)}
                             autoComplete='username'
                             required
                         />
-                    </label>
+                    </FormField>
 
-                    <label className={styles.field}>
-                        <span>Password</span>
+                    <FormField label='Password' htmlFor='login-password'>
                         <input
+                            id='login-password'
                             type='password'
                             value={password}
                             onChange={(event) => setPassword(event.target.value)}
                             autoComplete='current-password'
                             required
                         />
-                    </label>
+                    </FormField>
 
                     <button type='submit' className={styles.submitBtn} disabled={submitting}>
                         {submitting ? "Logging in..." : "Log in"}
