@@ -156,6 +156,8 @@
 @media screen and (min-width: 768px) {
     .box {
         flex-wrap: nowrap;
+        margin: 0 auto;
+        max-width: 45rem;
     }
 
     .field {
