@@ -13,6 +13,7 @@ function FilterBar({ narrow = false, result = null, children }) {
         <section className={styles.filterBar} aria-label='Page filters' data-filter-bar>
             <div className={narrow ? styles.narrow : "container-fluid"}>
                 <div className={styles.box}>
+                    <span className={styles.edge} aria-hidden='true' />
                     {children}
                     <output className={styles.result}>{result}</output>
                 </div>
