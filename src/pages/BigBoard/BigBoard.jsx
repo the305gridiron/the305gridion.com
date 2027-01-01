@@ -8,6 +8,7 @@ import { ClipLoader } from "react-spinners";
 import { useFilterParams } from "@/hooks/useFilterParams";
 import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
 import { useProspectsQuery } from "../../hooks/useProspectsQuery";
+import { getDeepestPosition } from "@/utils/filterStats";
 
 // Styles
 import styles from "./BigBoard.module.css";
@@ -71,6 +72,18 @@ export default function BigBoard() {
         ? requestedPosition
         : "ALL";
 
+    const shown = prospectsByPosition[position];
+    const deepest = getDeepestPosition(prospects);
+    const stats = deepest
+        ? [
+              { label: "Prospects", value: shown.length },
+              {
+                  label: "Deepest position",
+                  value: `${deepest.position}, ${deepest.count}`,
+              },
+          ]
+        : [];
+
     return (
         <>
             <PageTitle title='Top 150 Prospects - The 305 Gridiron' />
@@ -89,7 +102,10 @@ export default function BigBoard() {
                         </ul>
                     </Hero.Promo>
                 </Hero>
-                <FilterBar>
+                <FilterBar
+                    stats={stats}
+                    status={!isLoading && isUpcoming ? "Coming soon" : ""}
+                >
                     <FilterBar.Year
                         label='Draft year'
                         value={year}
@@ -142,7 +158,7 @@ export default function BigBoard() {
                     {!isLoading && prospects.length > 0 && (
                         <div className={styles.board}>
                             <ProspectTable
-                                prospects={prospectsByPosition[position]}
+                                prospects={shown}
                             />
                         </div>
                     )}

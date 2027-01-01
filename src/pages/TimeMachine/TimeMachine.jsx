@@ -97,13 +97,20 @@ function TimeMachineTool({ data }) {
         [data, prospect, coverage],
     );
     const result = annual.find((a) => a.year === year);
+    const picks = annual.map((a) => a.overallRank);
+    const average = picks.reduce((sum, pick) => sum + pick, 0) / picks.length;
+    const stats = [
+        { label: "Avg pick", value: Number(average.toFixed(1)) },
+        { label: "Earliest", value: `#${Math.min(...picks)}` },
+        { label: "Latest", value: `#${Math.max(...picks)}` },
+    ];
     const beyondSample = result.round === BEYOND_SAMPLE;
 
     return (
         <>
             <div className={styles.page}>
                 <TimeMachineHero />
-                <FilterBar>
+                <FilterBar stats={stats}>
                     <FilterSearch
                         id='filter-player'
                         label='2027 prospect'

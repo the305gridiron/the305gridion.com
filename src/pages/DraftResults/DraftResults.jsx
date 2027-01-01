@@ -6,6 +6,7 @@ import { useFilterParams } from "@/hooks/useFilterParams";
 import { useDraftPicksQuery } from "@/hooks/useDraftPicksQuery";
 import { useTransactionQuery } from "@/hooks/useTransactionQuery";
 import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
+import { getAverageGrade, getTopPick } from "@/utils/filterStats";
 import sidebarMessaging from "@/constants/sidebarMessaging";
 
 import styles from "./DraftResults.module.css";
@@ -17,6 +18,25 @@ export default function DraftResults() {
     const { data: draftPicks = [] } = useDraftPicksQuery(year);
     const { data: udfa = [] } = useTransactionQuery("udfa");
     const isUpcoming = year > DEFAULT_DRAFT_YEAR && draftPicks.length === 0;
+
+    const signedUdfas = udfa.filter((p) => p.year === year).map((p) => p.players[0]);
+
+    const stats = [
+        {
+            label: "Avg grade",
+            value: getAverageGrade(draftPicks.map((p) => p.draft_grade)) ?? "–",
+        },
+        { label: "Picks", value: draftPicks.length },
+        { label: "UDFAs", value: signedUdfas.length },
+    ];
+    const topPick = getTopPick(draftPicks);
+    if (topPick) {
+        stats.push({
+            label: "Top-graded pick",
+            value: topPick.player.name,
+            wide: true,
+        });
+    }
 
     return (
         <>
@@ -31,7 +51,10 @@ export default function DraftResults() {
                     </Hero.Promo>
                 </Hero>
 
-                <FilterBar>
+                <FilterBar
+                    stats={draftPicks.length > 0 ? stats : []}
+                    status={isUpcoming ? "Coming soon" : ""}
+                >
                     <FilterBar.Year
                         label='Draft year'
                         value={year}
@@ -56,9 +79,7 @@ export default function DraftResults() {
                             <SidebarCards>
                                 <FreeAgencyPlayerCard
                                     title="Signed UDFA's"
-                                    players={udfa
-                                        .filter((p) => p.year === year)
-                                        .map((p) => p.players[0])}
+                                    players={signedUdfas}
                                     messaging={sidebarMessaging.Undrafted}
                                 />
                             </SidebarCards>

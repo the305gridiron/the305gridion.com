@@ -11,13 +11,6 @@
     display: none;
 }
 
-.lastUpdated {
-    font-size: var(--font-size-sm);
-    margin: var(--spacer) 0 0;
-    opacity: 0.5;
-    text-align: center;
-}
-
 @media (min-width: 576px) and (max-width: 639px) {
     .mockDrafts :global(.player-meta) {
         grid-template-columns: repeat(3, 1fr);
@@ -44,14 +37,6 @@
         padding-right: var(--spacer);
         padding-top: var(--spacer-double);
         padding-bottom: var(--spacer-double);
-    }
-
-    .lastUpdated {
-        margin: 0;
-        position: absolute;
-        bottom: var(--spacer);
-        left: 50%;
-        transform: translateX(-50%);
     }
 }
 

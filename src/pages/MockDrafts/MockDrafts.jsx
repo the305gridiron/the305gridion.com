@@ -12,7 +12,6 @@ const formatDate = (date) =>
     new Date(date).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
-        year: "numeric",
     });
 
 // Mocks carry a publish date but no draft year. The draft is in late April, so
@@ -77,15 +76,22 @@ export default function MockDrafts() {
                         breaking down the best fits, the biggest surprises, and
                         the names you need to know for the {year} NFL Draft.
                     </Hero.Promo>
-                    {currentDraft && (
-                        <p className={styles.lastUpdated}>
-                            Version {currentDraft.id} •{" "}
-                            {formatDate(currentDraft.date)}
-                        </p>
-                    )}
                 </Hero>
 
-                <FilterBar narrow>
+                <FilterBar
+                    narrow
+                    stats={
+                        currentDraft
+                            ? [
+                                  {
+                                      label: "Dolphins picks",
+                                      value: currentDraftData.length,
+                                  },
+                              ]
+                            : []
+                    }
+                    status='Coming soon'
+                >
                     <FilterBar.Year
                         label='Draft year'
                         value={year}
