@@ -4,8 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { loadDraftRoom, saveMock } from "@/admin/draftRoomAdmin";
 import { today } from "@/admin/today";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
-import { OUR_SLOTS, fromTeam, toMock } from "@/simulator/engine";
-import { Grade } from "./Difference";
+import { OUR_SLOTS, fromTeam, gradeDraft, toMock } from "@/simulator/engine";
+import { DraftGrade, Grade } from "./Difference";
 import ShareCard from "./ShareCard";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import styles from "./Simulator.module.css";
@@ -62,11 +62,13 @@ export default function Result({ picks, players, byKey, isAdmin }) {
         () => OUR_SLOTS.map((slot) => byKey.get(picks[slot.overall - 1])),
         [picks, byKey],
     );
+    const draftGrade = useMemo(() => gradeDraft(picks, players), [picks, players]);
 
     return (
         <section className={`${styles.panel} ${styles.result}`}>
             <div className={`${styles.panelHead} ${styles.headRow}`}>
                 <h2 className={styles.heading}>Your Dolphins draft</h2>
+                <DraftGrade grade={draftGrade} />
                 {isAdmin && <SaveButton {...mock} />}
             </div>
             {error && <p role='alert' className={`${adminStyles.error} ${styles.message}`}>Not saved. {error}</p>}
@@ -77,7 +79,7 @@ export default function Result({ picks, players, byKey, isAdmin }) {
                 </p>
             )}
             <div className={`${styles.scroller} ${styles.resultBody}`}>
-                <ShareCard players={drafted} />
+                <ShareCard players={drafted} grade={draftGrade} />
                 <div>
                     <ol className={styles.resultList}>
                         {OUR_SLOTS.map((slot) => {
@@ -98,7 +100,8 @@ export default function Result({ picks, players, byKey, isAdmin }) {
                     </ol>
                     <p className={`${styles.soft} ${styles.gradeNote}`}>
                         Grades compare each pick with our rank. The further a player fell past it, the better.
-                        NR players are graded on the outside boards' rank.
+                        NR players are graded on the outside boards' rank. Early rounds count more toward
+                        the draft grade.
                     </p>
                 </div>
             </div>

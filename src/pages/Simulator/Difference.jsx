@@ -1,4 +1,4 @@
-import { gradePick, spotsEarly } from "@/simulator/engine";
+import { gradePick, gradeText, spotsEarly } from "@/simulator/engine";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import styles from "./Simulator.module.css";
 
@@ -27,6 +27,8 @@ export function Difference({ player, overall }) {
     );
 }
 
+const spoken = (grade) => grade.replace("-", " minus").replace("+", " plus");
+
 const GRADE_COLORS = { A: styles.late, B: styles.gradeB, D: styles.early, F: styles.early };
 
 // The finished draft's letter for a pick.
@@ -39,10 +41,23 @@ export function Grade({ picks, overall, players, player }) {
             : describe(player, early);
     return (
         <span className={`${styles.grade} ${GRADE_COLORS[grade[0]] ?? ""}`} title={meaning}>
-            <span aria-hidden='true'>{grade.replace("-", "\u2212")}</span>
+            <span aria-hidden='true'>{gradeText(grade)}</span>
             <span className={adminStyles.srOnly}>
-                Grade {grade.replace("-", " minus").replace("+", " plus")}. {meaning}
+                Grade {spoken(grade)}. {meaning}
             </span>
         </span>
+    );
+}
+
+// The letter for the whole draft.
+export function DraftGrade({ grade }) {
+    return (
+        <p className={styles.draftGrade}>
+            Draft grade{" "}
+            <strong className={`${styles.grade} ${GRADE_COLORS[grade[0]] ?? ""}`}>
+                <span aria-hidden='true'>{gradeText(grade)}</span>
+                <span className={adminStyles.srOnly}>{spoken(grade)}</span>
+            </strong>
+        </p>
     );
 }

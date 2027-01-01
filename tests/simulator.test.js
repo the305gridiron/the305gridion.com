@@ -6,6 +6,7 @@ import {
     OUR_SLOTS,
     SLOTS,
     buildPlayers,
+    gradeDraft,
     gradePick,
     isOurTurn,
     isOver,
@@ -150,4 +151,25 @@ test("NR players are graded on the outside boards", () => {
     const picks = Array.from({ length: player.outsideRank - 1 }, (_, index) => `gone-${index}`);
     assert.equal(gradePick([...picks, player.key], player.outsideRank, players), "B+");
     assert.equal(gradePick([player.key], 1, players), "F");
+});
+
+test("the draft grade averages our picks, early rounds the most", () => {
+    const others = rankForOthers(players);
+    const run = (choose) => {
+        let picks = [];
+        while (!isOver(picks)) {
+            const left = players.filter(({ key }) => !picks.includes(key));
+            const ours = isOurTurn(picks) ? [choose(left, picks.length + 1).key] : [];
+            picks = skipToUs([...picks, ...ours], others, seeded(7));
+        }
+        return gradeDraft(picks, players);
+    };
+    const best = (left) => left[0];
+    const reach = (left) => left.at(-1);
+    assert.match(run(best), /^A\+?$/);
+    assert.equal(run(reach)[0], "F");
+    const badStart = run((left, overall) => (overall === 1 ? reach(left) : best(left)));
+    const badEnd = run((left, overall) => (overall === 217 ? reach(left) : best(left)));
+    assert.match(badStart, /^B/);
+    assert.match(badEnd, /^A/);
 });

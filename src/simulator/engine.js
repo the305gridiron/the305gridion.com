@@ -159,6 +159,22 @@ export function gradePick(picks, overall, players) {
     return GRADES[grade];
 }
 
+// The whole draft's letter: our picks' average, where a first-rounder counts seven
+// times as much as a seventh-rounder.
+export function gradeDraft(picks, players) {
+    let total = 0;
+    let weights = 0;
+    for (const { overall, round } of OUR_SLOTS) {
+        const weight = 8 - round;
+        total += weight * GRADES.indexOf(gradePick(picks, overall, players));
+        weights += weight;
+    }
+    return GRADES[Math.round(total / weights)];
+}
+
+// With a real minus sign, for showing.
+export const gradeText = (grade) => grade.replace("-", "\u2212");
+
 // Back to just before our last pick.
 export function undoOurPick(picks) {
     const last = picks.findLastIndex((_key, index) => SLOTS[index].team === US);

@@ -681,6 +681,19 @@ main.simulator :is(a, button, h2):focus-visible {
     text-align: left;
 }
 
+.draftGrade {
+    align-items: center;
+    color: var(--text-soft-color);
+    display: inline-flex;
+    font-size: var(--font-size-sm);
+    gap: var(--spacer-half);
+    margin: 0 0 0 auto;
+
+    .grade {
+        font-weight: 400;
+    }
+}
+
 .gradeB {
     color: var(--heading-color);
 }
