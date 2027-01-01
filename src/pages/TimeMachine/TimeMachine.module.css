@@ -34,10 +34,25 @@
     margin-bottom: var(--spacer-quarter);
 }
 
+/* Josh's ranking of the prospect, kept apart from where the old draft puts them */
+.boardRank {
+    margin-bottom: var(--spacer-half);
+    font-size: var(--font-size-base);
+}
+
+.boardRank strong {
+    color: var(--color-dolphins-orange-light);
+}
+
 .resultMeta {
     margin: 0;
     font-size: var(--font-size-sm);
     color: rgba(255, 255, 255, 0.85);
+}
+
+/* One grade per line on phones, side by side from 768px */
+.grades span {
+    display: block;
 }
 
 .stats {
@@ -154,6 +169,14 @@
         grid-template-columns: 1fr auto;
         align-items: center;
         padding: var(--spacer-double);
+    }
+
+    .grades span {
+        display: inline;
+    }
+
+    .grades span + span::before {
+        content: " · ";
     }
 
     .stats {

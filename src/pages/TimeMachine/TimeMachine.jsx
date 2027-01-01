@@ -134,18 +134,29 @@ function TimeMachineTool({ data }) {
                     <section className={styles.result} aria-live='polite'>
                         <GlassEdge />
                         <div>
+                            <p className={styles.boardRank}>
+                                Our 2027 rank:{" "}
+                                <strong>
+                                    #{prospect.rank} overall, {prospect.position}
+                                    {prospect.positionRank}
+                                </strong>
+                            </p>
                             <h2 className={styles.resultTitle}>
                                 {prospect.name} in the {year} draft
                             </h2>
                             <p className={styles.resultMeta}>
-                                {prospect.position} · {prospect.school} · Our #{prospect.rank} for 2027
+                                {[prospect.position, prospect.school].filter(Boolean).join(" · ")}
                             </p>
-                            <p className={styles.resultMeta}>
-                                Prospect Grade {prospect.grade.toFixed(1)}
-                                {prospect.gradeStatus && ` (${prospect.gradeStatus})`}
-                                <FootnoteRef number={1} /> · True Grade{" "}
-                                {prospect.trueGrade.toFixed(1)}
-                                <FootnoteRef number={2} />
+                            <p className={`${styles.resultMeta} ${styles.grades}`}>
+                                <span>
+                                    Prospect Grade {prospect.grade.toFixed(1)}
+                                    {prospect.gradeStatus && ` (${prospect.gradeStatus})`}
+                                    <FootnoteRef number={1} />
+                                </span>
+                                <span>
+                                    True Grade {prospect.trueGrade.toFixed(1)}
+                                    <FootnoteRef number={2} />
+                                </span>
                             </p>
                         </div>
                         <dl className={styles.stats}>
