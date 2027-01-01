@@ -84,3 +84,9 @@
     margin: 0;
     padding: var(--spacer);
 }
+
+[data-theme="dark"] .sidebarCard {
+    background-color: var(--surface-color);
+    border-color: var(--rim-color);
+    box-shadow: none;
+}

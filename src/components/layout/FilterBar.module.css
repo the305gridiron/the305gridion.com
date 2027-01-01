@@ -1,13 +1,37 @@
-/* One dark glass bar for every filter on the page. It overlaps the bottom of
-   the hero; Hero.module.css adds the room for it. */
-.filterBar {
-    --filter-overlap: 2rem;
-    --filter-radius: 1.125rem;
+/* One glass bar for every filter on the page: white in light mode, deep navy in
+   dark mode. It overlaps the bottom of the hero; Hero.module.css adds the room
+   for it. The search suggestions open outside the bar, so they share its colors. */
+.filterBar,
+.suggestions {
+    --filter-text: hsl(197, 100%, 18%);
+    --filter-label: hsl(200, 15%, 33%);
+    --filter-border: hsla(197, 60%, 22%, 0.2);
+    --filter-hover: hsla(187, 86%, 33%, 0.08);
+    --filter-accent: var(--color-dolphins-teal);
+    --filter-solid: var(--white-color);
+    /* See-through on the hero, solid where the bar leaves it */
+    --filter-glass: linear-gradient(rgba(255, 255, 255, 0.88), #fff 2rem);
+}
+
+[data-theme="dark"] .filterBar,
+[data-theme="dark"] .suggestions {
     --filter-text: var(--white-color);
     --filter-label: rgba(255, 255, 255, 0.85);
     --filter-border: rgba(255, 255, 255, 0.25);
     --filter-hover: rgba(255, 255, 255, 0.09);
+    --filter-accent: var(--color-dolphins-teal-lighter);
     --filter-solid: hsl(199, 100%, 14%);
+    /* Light pooling inside the glass next to its two bright edges */
+    --filter-glass:
+        radial-gradient(14rem 4rem at 14% 0, hsla(187, 86%, 60%, 0.28), transparent),
+        radial-gradient(12rem 4.5rem at 100% 100%, hsla(187, 86%, 60%, 0.38), transparent),
+        linear-gradient(hsla(199, 100%, 17%, 0.6), hsla(199, 100%, 12%, 0.96) 2rem);
+}
+
+.filterBar {
+    --filter-overlap: 2rem;
+    --filter-radius: 1.125rem;
+    --edge-radius: var(--filter-radius);
 
     margin-top: calc(var(--filter-overlap) * -1);
     position: relative;
@@ -21,12 +45,7 @@
 }
 
 .box {
-    /* Light pooling inside the glass next to its two bright edges, over a tint
-       that is see-through on the hero and deep where the bar leaves it. */
-    background:
-        radial-gradient(14rem 4rem at 14% 0, hsla(187, 86%, 60%, 0.28), transparent),
-        radial-gradient(12rem 4.5rem at 100% 100%, hsla(187, 86%, 60%, 0.38), transparent),
-        linear-gradient(hsla(199, 100%, 17%, 0.6), hsla(199, 100%, 12%, 0.96) 2rem);
+    background: var(--filter-glass);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     border-radius: var(--filter-radius);
@@ -34,35 +53,6 @@
     flex-wrap: wrap;
     min-height: 4rem;
     position: relative;
-}
-
-/* The rim of the glass. The drop shadows follow how bright each part of the
-   rim is, so the glow is strong at the lit corners and fades in between. */
-.edge {
-    filter: drop-shadow(0 0 3px hsla(187, 86%, 60%, 0.9))
-        drop-shadow(0 0 10px hsla(187, 86%, 50%, 0.7));
-    inset: 0;
-    pointer-events: none;
-    position: absolute;
-    z-index: 2;
-}
-
-.edge::before {
-    background:
-        radial-gradient(13rem 2.5rem at 13% 0, #fff 12%, hsla(187, 100%, 75%, 0.9) 45%, transparent),
-        radial-gradient(5rem 1.75rem at 100% 12%, #fff 20%, hsla(187, 100%, 75%, 0.8) 55%, transparent),
-        radial-gradient(13rem 3rem at 92% 100%, hsl(187, 100%, 45%) 35%, transparent),
-        radial-gradient(7rem 3rem at 0 100%, hsla(33, 90%, 62%, 0.6), transparent),
-        hsla(195, 60%, 75%, 0.28);
-    border-radius: var(--filter-radius);
-    content: "";
-    inset: 0;
-    /* Keeps only a thin ring of the light above. */
-    mask:
-        linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(#000 0 0);
-    padding: 1.5px;
-    position: absolute;
 }
 
 .field {
@@ -107,7 +97,6 @@
     border: 0;
     border-radius: 0;
     color: var(--filter-text);
-    color-scheme: dark;
     cursor: pointer;
     font-family: inherit;
     font-size: 1.0625rem;
@@ -125,18 +114,18 @@
 
     &:focus-visible {
         border-radius: var(--filter-radius);
-        box-shadow: inset 0 0 0 2px var(--white-color);
+        box-shadow: inset 0 0 0 2px var(--filter-accent);
     }
 
     option {
         background-color: var(--filter-solid);
-        color: var(--white-color);
+        color: var(--filter-text);
     }
 }
 
 .arrow {
     bottom: 0.625rem;
-    color: var(--color-dolphins-teal-lighter);
+    color: var(--filter-accent);
     height: 1.25rem;
     pointer-events: none;
     position: absolute;
@@ -144,8 +133,9 @@
     width: 1.25rem;
 }
 
-/* Keeps the hover shade inside the bar's rounded end. */
-.edge + .field .control {
+/* Keeps the hover shade inside the bar's rounded end. The first child is the
+   glass edge, so the first filter is the second. */
+.field:nth-child(2) .control {
     border-bottom-left-radius: var(--filter-radius);
     border-top-left-radius: var(--filter-radius);
 }
@@ -249,11 +239,10 @@
 /* The search filter's suggestion list opens outside the bar. Doubled so it
    wins over Material UI's own styles. */
 .suggestions.suggestions {
-    background-color: hsl(199, 100%, 14%);
-    border: 1px solid hsla(187, 86%, 60%, 0.5);
+    background-color: var(--filter-solid);
+    border: 1px solid var(--filter-accent);
     border-radius: 0.75rem;
-    color: var(--white-color);
-    color-scheme: dark;
+    color: var(--filter-text);
     font-family: inherit;
     margin-top: var(--spacer-quarter);
 

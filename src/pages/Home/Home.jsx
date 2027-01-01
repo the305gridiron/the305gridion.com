@@ -47,7 +47,7 @@ export default function Home() {
                     <HeroVideo
                         key={view.hero.videoId}
                         video={view.hero}
-                        linkTitle
+                        isPreview
                     />
                 ) : (
                     <Hero>

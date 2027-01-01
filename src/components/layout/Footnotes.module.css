@@ -1,5 +1,5 @@
 .footnotes {
-    background-color: var(--off-white-color);
+    background-color: var(--footnotes-background);
     color: var(--slate-600);
     font-size: var(--font-size-sm);
     padding: var(--spacer-double) 0;

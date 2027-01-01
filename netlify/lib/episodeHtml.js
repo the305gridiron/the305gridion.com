@@ -30,11 +30,13 @@ const jsonForScript = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
 // Roughly the React layout, so nothing jumps when it takes over.
 const STYLE = `<style>
 .pre-bar{height:67px;background:var(--color-dolphins-teal)}
+[data-theme="dark"] .pre-bar,[data-theme="dark"] .pre-hero{background:hsl(207,95%,11%)}
 .pre-hero{background:var(--color-soft-black);color:#fff;padding:3rem 0}
 .pre-hero a{color:#fff}.pre-hero .container{display:grid;gap:2rem}
 .pre-grid{display:grid;gap:1.5rem;padding:3rem 0;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
-.pre-card{background:#fff;border-radius:var(--radius-default);padding:1.5rem}
-.pre-card a{color:#333}.pre-card p{color:#555;font-size:.9rem;margin:0}
+.pre-card{background:var(--surface-color);border-radius:var(--radius-default);padding:1.5rem}
+.pre-card a{color:var(--text-strong-color)}.pre-card p{color:var(--text-soft-color);font-size:.9rem;margin:0}
+.pre-card p,.pre-hero h2~p:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 .pre-card img,.pre-hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .pre-pages{display:flex;gap:1rem;justify-content:center;padding-bottom:2rem}
 @media(min-width:992px){.pre-hero .container{grid-template-columns:3fr 2fr;align-items:center}}

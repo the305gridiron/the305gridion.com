@@ -20,7 +20,7 @@
     left: var(--spacer-half);
     padding: var(--spacer-three-quarter) var(--spacer) var(--spacer-half);
     font-size: var(--font-size-xxxl);
-    color: var(--color-dolphins-teal);
+    color: var(--accent-text-color);
     line-height: var(--line-height-xs);
     margin: 0;
     display: flex;
@@ -51,4 +51,8 @@
     .playerImage {
         min-height: 250px;
     }
+}
+
+[data-theme="dark"] .playerName {
+    background-color: hsla(207, 75%, 11%, 0.94);
 }

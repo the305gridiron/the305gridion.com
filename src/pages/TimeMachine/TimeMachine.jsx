@@ -8,6 +8,7 @@ import {
     Hero,
     PageTitle,
 } from "@/components/layout";
+import { GlassEdge } from "@/components/ui";
 import FilterSearch from "@/components/layout/FilterSearch";
 import { useTimeMachineQuery } from "@/hooks/useTimeMachineQuery";
 import { BEYOND_SAMPLE, compare, neighbors } from "./timeMachineModel";
@@ -131,6 +132,7 @@ function TimeMachineTool({ data }) {
 
                 <main className={`container-fluid ${styles.content}`}>
                     <section className={styles.result} aria-live='polite'>
+                        <GlassEdge />
                         <div>
                             <h2 className={styles.resultTitle}>
                                 {prospect.name} in the {year} draft
