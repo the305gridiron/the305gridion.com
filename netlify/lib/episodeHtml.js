@@ -41,12 +41,12 @@ const STYLE = `<style>
 .pre-card img,.pre-hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .pre-pages{display:flex;gap:1rem;justify-content:center;padding-bottom:2rem}
 .pre-hero.pre-bento{padding:1.5rem 1rem 1rem}.pre-bento .container{gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
-.pre-video{background:var(--surface-color);border-radius:var(--radius-large);grid-column:1/-1;overflow:hidden}
-.pre-video h2{font-size:1.5rem;line-height:1.15;margin:1rem}.pre-hero .pre-video a{color:var(--heading-color)}
+.pre-latest{display:flex;flex-direction:column;gap:1rem;grid-column:1/-1}.pre-latest img{border-radius:var(--radius-large)}
+.pre-latest h2{background:var(--surface-color);border-radius:var(--radius-large);font-size:1.5rem;line-height:1.15;margin:0;padding:1rem}.pre-hero .pre-latest a{color:var(--heading-color)}
 .pre-tool{background:var(--color-dolphins-navy);border-radius:var(--radius-large);display:flex;flex-direction:column;justify-content:flex-end;min-height:11rem;padding:1rem}
 .pre-tool h2{font-size:1.5rem;margin:0 0 .4rem}.pre-tool p{font-size:.9rem;margin:0}
 @media(min-width:768px){.pre-hero.pre-bento{padding:3rem 2rem 2rem}}
-@media(min-width:992px){.pre-hero .container{grid-template-columns:3fr 2fr;align-items:center}.pre-bento .container{align-items:stretch;grid-template-columns:2fr 1fr}.pre-video{grid-column:1;grid-row:1/3}}
+@media(min-width:992px){.pre-hero .container{grid-template-columns:3fr 2fr;align-items:center}.pre-bento .container{align-items:stretch;grid-template-columns:2fr 1fr}.pre-latest{grid-column:1;grid-row:1/3}}
 </style>`;
 
 const image = ({ thumbnail, title }, attributes = "") =>
@@ -70,7 +70,7 @@ const hero = (video, heading) =>
 
 // The homepage's: the latest video, and a card for each draft tool.
 const homeHero = (video) =>
-    `<section class="pre-hero pre-bento"><div class="container"><article class="pre-video">${image(video)}<h2>${link(video)}</h2></article>${HOME_TOOLS.map(
+    `<section class="pre-hero pre-bento"><div class="container"><article class="pre-latest"><h2>${link(video)}</h2>${image(video)}</article>${HOME_TOOLS.map(
         ({ path, name, text }) => `<a class="pre-tool" href="${path}"><h2>${name}</h2><p>${text}</p></a>`,
     ).join("")}</div></section>`;
 

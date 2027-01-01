@@ -1,6 +1,6 @@
-/* The homepage hero as a bento box: the video on the left, and two tool cards on
-   the right that share its height. Below 992px the tools sit under the video,
-   side by side. */
+/* The homepage hero as a bento box: the title and video cards on the left, and
+   two tool cards on the right that share their height. Below 992px the tools sit
+   under the video, side by side. */
 .hero {
     background: var(--color-soft-black) url("../../assets/denim.webp");
     border-bottom: 2px solid rgba(255, 255, 255, 0.18);
@@ -15,32 +15,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.card {
-    background-color: var(--surface-color);
-    border-radius: var(--radius-large);
-    position: relative;
-}
-
-.video {
+.latest {
     display: flex;
     flex-direction: column;
+    gap: var(--spacer);
     grid-column: 1 / -1;
-
-    /* The picture fills the card's top, with the card's corners */
-    img,
-    iframe {
-        border-radius: var(--radius-large) var(--radius-large) 0 0;
-    }
 }
 
-.videoBody {
-    align-items: center;
-    display: flex;
-    flex: 1;
+.titleCard {
+    background-color: var(--surface-color);
+    border-radius: var(--radius-large);
     padding: var(--spacer);
 }
 
-.videoTitle {
+.title {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     color: var(--heading-color);
@@ -55,80 +43,13 @@
     }
 }
 
-.tool {
-    --tool-color: var(--color-dolphins-navy);
-    background: linear-gradient(160deg, hsla(0, 0%, 100%, 0.1), transparent 60%), var(--tool-color);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-    color: var(--white-color);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: 11rem;
-    overflow: hidden;
-    padding: var(--spacer);
-    text-decoration: none;
-    transition: box-shadow 0.2s ease;
-
-    p {
-        font-size: var(--font-size-sm);
-        line-height: 1.4;
-        margin: 0;
-        position: relative;
-        text-wrap: balance;
-    }
-
-    &:hover,
-    &:focus-visible {
-        box-shadow: inset 0 0 0 2px var(--color-dolphins-teal-lighter);
-        color: var(--white-color);
-        outline: none;
-        text-decoration: none;
-
-        .toolName svg {
-            transform: translateX(4px);
-        }
-    }
-}
-
-.tool:last-child {
-    --tool-color: hsl(187, 86%, 24%);
-}
-
-.icon {
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.14);
-    border-radius: var(--radius-default);
-    display: inline-flex;
-    flex: none;
-    height: 2.75rem;
-    justify-content: center;
-    margin-bottom: auto;
-    position: relative;
-    width: 2.75rem;
-}
-
-/* The same icon, large and faint behind the words */
-.backdrop {
-    height: 11rem;
-    opacity: 0.09;
-    position: absolute;
-    right: -2rem;
-    top: -1.5rem;
-    width: 11rem;
-}
-
-.toolName {
-    font-size: 1.5rem;
-    line-height: 1;
-    margin: var(--spacer) 0 var(--spacer-third);
+.video {
+    border-radius: var(--radius-large);
     position: relative;
 
-    svg {
-        color: var(--color-dolphins-orange);
-        height: 0.8em;
-        transition: transform 0.2s ease;
-        vertical-align: -0.06em;
-        width: 0.8em;
+    img,
+    iframe {
+        border-radius: var(--radius-large);
     }
 }
 
@@ -137,19 +58,7 @@
         padding: var(--spacer-triple) var(--spacer-double) var(--spacer-double);
     }
 
-    .tool {
-        padding: 1.25rem;
-
-        p {
-            font-size: var(--font-size-base);
-        }
-    }
-
-    .toolName {
-        font-size: 1.875rem;
-    }
-
-    .videoTitle {
+    .title {
         font-size: 1.75rem;
     }
 }
@@ -160,20 +69,9 @@
         grid-template-rows: repeat(2, minmax(0, 1fr));
     }
 
-    .video {
+    .latest {
         grid-column: 1;
         grid-row: 1 / -1;
-    }
-
-    .tool {
-        min-height: 0;
-    }
-
-    .backdrop {
-        height: 16rem;
-        right: -3rem;
-        top: -2rem;
-        width: 16rem;
     }
 }
 
@@ -190,20 +88,5 @@
             url("../../assets/denim.webp");
         border-bottom: 1.5px solid var(--rim-color);
         box-shadow: none;
-    }
-
-    .tool {
-        --tool-color: hsl(200, 90%, 17%);
-    }
-
-    .tool:last-child {
-        --tool-color: hsl(187, 80%, 17%);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tool,
-    .toolName svg {
-        transition: none;
     }
 }

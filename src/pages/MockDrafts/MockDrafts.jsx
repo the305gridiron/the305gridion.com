@@ -100,7 +100,7 @@ export default function MockDrafts() {
                             : []
                     }
                     status='Coming soon'
-                    action={{ label: "Draft your own", to: "/simulator" }}
+                    action={{ label: "Think you can do better?", value: "Make your own", to: "/simulator" }}
                 >
                     <FilterBar.Year
                         label='Draft year'

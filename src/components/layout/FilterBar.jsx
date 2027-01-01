@@ -11,7 +11,7 @@ import styles from "./FilterBar.module.css";
 // stats: [{ label, value, wide }], the numbers behind the current filters.
 // Mark a long value, such as a name, as wide. status is shown when there are
 // no stats, such as "Coming soon".
-// action: { label, to }, a button to another page at the end of the bar.
+// action: { label, value, to }, a link to another page, as the bar's last section.
 function FilterBar({ narrow = false, stats = [], status = "", action, children }) {
     const filterCount = Children.toArray(children).length;
     if (filterCount === 0) return null;
@@ -41,7 +41,10 @@ function FilterBar({ narrow = false, stats = [], status = "", action, children }
                     )}
                     {action && (
                         <Link className={styles.action} to={action.to}>
-                            {action.label} <ChevronRight size={18} aria-hidden='true' />
+                            <span className={styles.actionLabel}>{action.label}</span>
+                            <span className={styles.actionValue}>
+                                {action.value} <ChevronRight size={18} aria-hidden='true' />
+                            </span>
                         </Link>
                     )}
                 </div>

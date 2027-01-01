@@ -1,0 +1,195 @@
+.card {
+    --card-top: hsl(197, 78%, 32%);
+    --card-bottom: hsl(199, 100%, 13%);
+    background:
+        radial-gradient(70% 80% at 85% 0, hsla(187, 90%, 55%, 0.35), transparent),
+        linear-gradient(200deg, var(--card-top), var(--card-bottom) 75%);
+    border-radius: var(--radius-large);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    color: var(--white-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    /* The drawing gets the top to itself on phones */
+    padding: 6.75rem var(--spacer) var(--spacer);
+    position: relative;
+    text-decoration: none;
+
+    p {
+        font-size: var(--font-size-sm);
+        line-height: 1.4;
+        margin: 0;
+        position: relative;
+        text-wrap: balance;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: var(--white-color);
+        outline: none;
+        text-decoration: none;
+
+        .name svg {
+            transform: translateX(4px);
+        }
+    }
+
+    /* Above the drawing, so the ring isn't covered */
+    &::after {
+        border-radius: inherit;
+        content: "";
+        inset: 0;
+        pointer-events: none;
+        position: absolute;
+        transition: box-shadow 0.2s ease;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+        box-shadow: inset 0 0 0 2px var(--color-dolphins-teal-lighter);
+    }
+}
+
+.card[data-tool="time-machine"] {
+    --card-top: hsl(187, 86%, 30%);
+    --card-bottom: hsl(192, 100%, 12%);
+}
+
+.name {
+    font-size: 1.5rem;
+    line-height: 1;
+    margin: 0 0 var(--spacer-third);
+    position: relative;
+
+    svg {
+        color: var(--color-dolphins-orange);
+        height: 0.8em;
+        transition: transform 0.2s ease;
+        vertical-align: -0.06em;
+        width: 0.8em;
+    }
+}
+
+/* The drawing fills the top right and fades out behind the words */
+.art {
+    height: 8rem;
+    mask-image: linear-gradient(#000 45%, transparent 92%);
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+
+.tile {
+    fill: hsla(0, 0%, 100%, 0.1);
+    stroke: hsla(0, 0%, 100%, 0.2);
+}
+
+.bar {
+    fill: hsla(0, 0%, 100%, 0.5);
+}
+
+.barSoft {
+    fill: hsla(0, 0%, 100%, 0.22);
+}
+
+.grade,
+.year,
+.yearLit {
+    fill: hsla(0, 0%, 100%, 0.75);
+    font-family: var(--font-family-header);
+    font-size: 24px;
+}
+
+.lit {
+    .tile {
+        fill: hsla(187, 90%, 55%, 0.3);
+        stroke: var(--color-dolphins-teal-lighter);
+    }
+
+    .bar,
+    .grade {
+        fill: var(--white-color);
+    }
+}
+
+.ring {
+    fill: none;
+    stroke: hsla(0, 0%, 100%, 0.14);
+}
+
+.ringFill {
+    fill: hsla(0, 0%, 100%, 0.06);
+    stroke: hsla(0, 0%, 100%, 0.3);
+}
+
+.tick {
+    stroke: hsla(0, 0%, 100%, 0.3);
+}
+
+.tickMajor {
+    stroke: hsla(0, 0%, 100%, 0.65);
+    stroke-width: 1.5;
+}
+
+.year {
+    fill: hsla(0, 0%, 100%, 0.55);
+    font-size: 17px;
+}
+
+.yearLit {
+    fill: var(--white-color);
+    font-size: 22px;
+}
+
+.hand {
+    stroke: var(--color-dolphins-orange);
+    stroke-linecap: round;
+    stroke-width: 2.5;
+}
+
+.handDot {
+    fill: var(--color-dolphins-orange);
+}
+
+[data-theme="dark"] .card {
+    --card-top: hsl(200, 85%, 22%);
+    --card-bottom: hsl(207, 100%, 9%);
+}
+
+[data-theme="dark"] .card[data-tool="time-machine"] {
+    --card-top: hsl(187, 80%, 20%);
+    --card-bottom: hsl(195, 100%, 8%);
+}
+
+@media (min-width: 768px) {
+    .card {
+        min-height: 13.5rem;
+        padding: 1.25rem;
+
+        p {
+            font-size: var(--font-size-base);
+        }
+    }
+
+    .name {
+        font-size: 1.875rem;
+    }
+
+    .art {
+        height: 60%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .art {
+        height: 78%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card::after,
+    .name svg {
+        transition: none;
+    }
+}
