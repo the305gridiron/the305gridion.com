@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Share2 } from "lucide-react";
+import { Download, ExternalLink, Share2 } from "lucide-react";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { CARD_HEIGHT, CARD_WIDTH, SIMULATOR_ADDRESS, makeShareCard } from "@/simulator/shareCard";
@@ -8,6 +8,7 @@ import styles from "./Simulator.module.css";
 
 const YEAR = FIRST_NEW_DRAFT_YEAR;
 const FILE_NAME = `my-${YEAR}-dolphins-mock-draft.png`;
+const FACEBOOK_PAGE = "https://www.facebook.com/the305gridiron";
 const MESSAGE = `My ${YEAR} Dolphins mock draft. Run yours: https://${SIMULATOR_ADDRESS}`;
 
 // The finished draft as a picture, with the phone's own share menu where there is one.
@@ -70,6 +71,18 @@ export default function ShareCard({ players }) {
                     >
                         <Download size={18} aria-hidden='true' /> Download
                     </a>
+                    <a
+                        className={`${adminStyles.secondaryBtn} ${styles.facebook}`}
+                        href={FACEBOOK_PAGE}
+                        target='_blank'
+                        rel='noreferrer'
+                        aria-describedby='facebook-steps'
+                    >
+                        Post it on our Facebook page <ExternalLink size={16} aria-label='(opens in a new tab)' />
+                    </a>
+                    <p id='facebook-steps'>
+                        Download your card first, then add it in the comments on our pinned post.
+                    </p>
                 </div>
             )}
             {error && <p role='alert' className={adminStyles.error}>{error}</p>}

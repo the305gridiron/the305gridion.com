@@ -732,6 +732,7 @@ main.simulator :is(a, button, h2):focus-visible {
 /* Above the card, so a short screen never hides the buttons */
 .shareActions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--spacer-half);
     order: -1;
 
@@ -739,6 +740,16 @@ main.simulator :is(a, button, h2):focus-visible {
         flex: 1;
         justify-content: center;
         text-decoration: none;
+    }
+
+    .facebook,
+    p {
+        flex-basis: 100%;
+    }
+
+    p {
+        color: var(--text-soft-color);
+        font-size: 0.875rem;
     }
 }
 
