@@ -225,6 +225,7 @@
     &:hover {
         background-color: color-mix(in srgb, var(--filter-accent) 16%, transparent);
         color: var(--filter-text);
+        text-decoration: none;
 
         svg {
             transform: translateX(2px);
