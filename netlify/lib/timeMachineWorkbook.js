@@ -1,4 +1,4 @@
-// Turns Josh's draft workbook into the data the Time Machine page needs.
+// Turns Josh's draft workbook into the data the Time Machine and Big Board need.
 // Read-only: nothing here ever writes to the workbook.
 import { compare } from "../../src/pages/TimeMachine/timeMachineModel.js";
 
@@ -15,10 +15,14 @@ function readTab(sheets, tab, columns) {
 
     const headers = sheet.data[HEADER_ROW - 1] ?? [];
     const indexes = Object.entries(columns).map(([key, label]) => {
-        const index = headers.indexOf(label);
+        // A label ending in * matches any header that starts the same way.
+        const start = label.endsWith("*") ? label.slice(0, -1) : null;
+        const index = start
+            ? headers.findIndex((header) => String(header ?? "").startsWith(start))
+            : headers.indexOf(label);
         if (index === -1) {
             throw new WorkbookError(
-                `The "${tab}" tab has no "${label}" column in row ${HEADER_ROW}.`,
+                `The "${tab}" tab has no "${start ?? label}" column in row ${HEADER_ROW}.`,
             );
         }
         return [key, index];
@@ -60,6 +64,12 @@ function readProspects(sheets) {
         grade: "305 Prospect Grade",
         trueGrade: "305 True Grade",
         gradeStatus: "Grade Status",
+        height: "Height",
+        weight: "Weight (lb)",
+        projection: "2017-26 Typical Round",
+        retiredComp: "NFL Comp (Retired)",
+        currentComp: "NFL Comp (Current)",
+        profile: "Scouting Summary*",
     }).map((row) => {
         requireNumbers(row, {
             rank: "Overall Rank",
@@ -68,6 +78,12 @@ function readProspects(sheets) {
             trueGrade: "305 True Grade",
         });
         if (!row.position) throw new WorkbookError(`${row.where} (${row.name}) has no position.`);
+        // Excel likes to turn a height typed as 6-2 into a date.
+        if (row.height instanceof Date) {
+            throw new WorkbookError(
+                `${row.where} (${row.name}) has a date for Height. Type it like 6'2" instead.`,
+            );
+        }
         const { where: _where, ...prospect } = row;
         return { id: slug(`${row.name} ${row.position}`), ...prospect };
     });
@@ -198,6 +214,37 @@ export function buildTimeMachineData(sheets) {
     return { data, checks: checkAgainstExcel(sheets, data) };
 }
 
+const BOARD_FIELDS = ["height", "weight", "projection", "retiredComp", "currentComp", "profile"];
+
+export const hasBoard = (data) => data?.prospects?.[0]?.projection !== undefined;
+
+// The Time Machine doesn't use the board's long write-ups, so it isn't sent them.
+export const withoutBoard = (data) => ({
+    ...data,
+    prospects: data.prospects.map((prospect) =>
+        Object.fromEntries(
+            Object.entries(prospect).filter(([key]) => !BOARD_FIELDS.includes(key)),
+        ),
+    ),
+});
+
+// The board in the shape the Big Board page already reads from Xano.
+export const toBoard = (data) =>
+    data.prospects.map((p) => ({
+        id: p.id,
+        draft_rank: p.rank,
+        position_rank: p.positionRank,
+        name: p.name,
+        position: p.position,
+        college: p.school,
+        height: p.height,
+        weight: p.weight,
+        base_grade: p.grade.toFixed(1),
+        draft_range: p.projection,
+        nfl_comparison: [p.currentComp, p.retiredComp].filter(Boolean).join(" / "),
+        profile: p.profile,
+    }));
+
 const PROSPECT_LABELS = {
     rank: "Rank",
     positionRank: "Position rank",
@@ -205,10 +252,23 @@ const PROSPECT_LABELS = {
     grade: "Prospect Grade",
     trueGrade: "True Grade",
     gradeStatus: "Grade status",
+    height: "Height",
+    weight: "Weight",
+    projection: "Projection",
+    retiredComp: "Retired comp",
+    currentComp: "Current comp",
+    profile: "Scouting summary",
 };
+// Too long to show in full in a list of changes.
+const LONG_FIELDS = ["profile"];
 
 // What a refresh would change on the live page.
 export function describeChanges(live, next) {
+    // Files published before the board came from the workbook lack its fields, so
+    // comparing them would list every player.
+    const labels = Object.entries(PROSPECT_LABELS).filter(
+        ([key]) => hasBoard(live) || !BOARD_FIELDS.includes(key),
+    );
     const before = new Map((live?.prospects ?? []).map((p) => [p.id, p]));
     const after = new Set(next.prospects.map((p) => p.id));
     const label = (p) => `${p.name} (${p.position})`;
@@ -223,9 +283,13 @@ export function describeChanges(live, next) {
         changed: next.prospects.flatMap((p) => {
             const old = before.get(p.id);
             if (!old) return [];
-            const fields = Object.entries(PROSPECT_LABELS)
+            const fields = labels
                 .filter(([key]) => old[key] !== p[key])
-                .map(([key, name]) => ({ name, from: old[key], to: p[key] }));
+                .map(([key, name]) =>
+                    LONG_FIELDS.includes(key)
+                        ? { name, rewritten: true }
+                        : { name, from: old[key], to: p[key] },
+                );
             return fields.length ? [{ player: label(p), fields }] : [];
         }),
         pastPlayers: {

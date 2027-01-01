@@ -4,19 +4,31 @@ import {
     WorkbookError,
     buildTimeMachineData,
     describeChanges,
+    hasBoard,
+    toBoard,
+    withoutBoard,
 } from "../netlify/lib/timeMachineWorkbook.js";
 import { compare, neighbors, roundRange } from "../src/pages/TimeMachine/timeMachineModel.js";
 
 const ends = [3, 6, 9, 12, 15, 18, 21];
 const tab = (sheet, ...rows) => ({ sheet, data: [[], [], [], [], [], ...rows] });
 
+const boardHeaders = [
+    "Height",
+    "Weight (lb)",
+    "2017-26 Typical Round",
+    "NFL Comp (Retired)",
+    "NFL Comp (Current)",
+    "Scouting Summary (original top 150)",
+];
+
 // A made-up miniature of the workbook: two prospects, one year, four past players.
 const workbook = () => [
     tab(
         "Draft Day Board",
-        [null, "Overall Rank", "Name", "Pos", "Pos Rank", "School", "305 Prospect Grade", "305 True Grade", "Grade Status"],
-        [null, 1, "Top Passer", "QB", 1, "State", 90, 93, "Estimated"],
-        [null, 2, "Low Runner", "RB", 1, null, 50, 49, "Estimated"],
+        [null, "Overall Rank", "Name", "Pos", "Pos Rank", "School", "305 Prospect Grade", "305 True Grade", "Grade Status", ...boardHeaders],
+        [null, 1, "Top Passer", "QB", 1, "State", 90, 93, "Estimated", "6'4\"", 223, "Early R1", "Old Pro", "New Pro", "Throws it far."],
+        [null, 2, "Low Runner", "RB", 1, null, 50, 49, "Estimated", null, null, "Mid R6", "Old Back", null, null],
     ),
     tab(
         "Benchmark Sample",
@@ -80,6 +92,8 @@ test("rejects a file with a problem and says where it is", () => {
     rejects((s) => s.shift(), /"Draft Day Board" tab is missing/);
     rejects((s) => { s[0].data[5][6] = "Grade"; }, /no "305 Prospect Grade" column/);
     rejects((s) => { s[0].data[6][6] = null; }, /row 7 \(Top Passer\) has no number for 305 Prospect Grade/);
+    rejects((s) => { s[0].data[6][9] = new Date(); }, /row 7 \(Top Passer\) has a date for Height/);
+    rejects((s) => { s[0].data[5][14] = "Notes"; }, /no "Scouting Summary" column/);
     rejects((s) => { s[1].data.pop(); }, /says 4 graded players for 2020/);
     rejects((s) => { s[3].data[6][3] = 1; }, /Top Passer in 2020: the file says #1/);
 });
@@ -96,4 +110,40 @@ test("lists what a refresh would change", () => {
         changed: [{ player: "Top Passer (QB)", fields: [{ name: "School", from: "State", to: "Tech" }] }],
         pastPlayers: { added: 1, removed: 1 },
     });
+});
+
+test("turns the same file into the Big Board", () => {
+    const { data } = buildTimeMachineData(workbook());
+    assert.equal(hasBoard(data), true);
+    const [first, second] = toBoard(data);
+    assert.deepEqual(first, {
+        id: "top-passer-qb",
+        draft_rank: 1,
+        position_rank: 1,
+        name: "Top Passer",
+        position: "QB",
+        college: "State",
+        height: "6'4\"",
+        weight: 223,
+        base_grade: "90.0",
+        draft_range: "Early R1",
+        nfl_comparison: "New Pro / Old Pro",
+        profile: "Throws it far.",
+    });
+    assert.equal(second.nfl_comparison, "Old Back");
+    assert.equal(withoutBoard(data).prospects[0].profile, undefined);
+    assert.equal(withoutBoard(data).prospects[0].grade, 90);
+});
+
+test("the first publish with the board doesn't list every player as changed", () => {
+    const { data: next } = buildTimeMachineData(workbook());
+    const live = withoutBoard(next);
+    assert.equal(hasBoard(live), false);
+    assert.deepEqual(describeChanges(live, next).changed, []);
+
+    const rewritten = structuredClone(next);
+    rewritten.prospects[0].profile = "Throws it farther.";
+    assert.deepEqual(describeChanges(next, rewritten).changed, [
+        { player: "Top Passer (QB)", fields: [{ name: "Scouting summary", rewritten: true }] },
+    ]);
 });

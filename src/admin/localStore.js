@@ -125,3 +125,15 @@ export function getLocalStatus(entity, id) {
     if (getOverrides(entity)[id]) return "edited";
     return null;
 }
+
+// How many edits in this browser were never sent to Xano.
+export function countLocalEdits(entities) {
+    return entities.reduce(
+        (sum, entity) =>
+            sum +
+            Object.keys(getOverrides(entity)).length +
+            getCreated(entity).length +
+            getDeleted(entity).length,
+        0,
+    );
+}

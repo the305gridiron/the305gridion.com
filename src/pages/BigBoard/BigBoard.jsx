@@ -1,12 +1,16 @@
 import { useMemo } from "react";
 import ProspectTable from "./ProspectTable/ProspectTable";
-import { FilterBar, Hero, PageTitle } from "@/components/layout";
+import { FilterBar, Footnotes, Hero, PageTitle } from "@/components/layout";
 import { ComingSoon } from "@/components/draft";
 import { ClipLoader } from "react-spinners";
 
 // Data
 import { useFilterParams } from "@/hooks/useFilterParams";
-import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
+import {
+    DEFAULT_DRAFT_YEAR,
+    DRAFT_YEARS,
+    FIRST_NEW_DRAFT_YEAR,
+} from "@/constants/years";
 import { useProspectsQuery } from "../../hooks/useProspectsQuery";
 import { getDeepestPosition } from "@/utils/filterStats";
 
@@ -23,7 +27,9 @@ export default function BigBoard() {
     const { searchParams, setFilters, getYear } = useFilterParams();
     const year = getYear(DRAFT_YEARS, DEFAULT_DRAFT_YEAR);
     const { data: prospects = [], isLoading } = useProspectsQuery(year);
-    const isUpcoming = year > DEFAULT_DRAFT_YEAR;
+    const isUpcoming = year > DEFAULT_DRAFT_YEAR && prospects.length === 0;
+    const hasFits = prospects.length === 0 || prospects.some((p) => p.fit_score);
+    const count = prospects.length || 150;
 
     const positionKeys = useMemo(() => {
         const positionOrder = [
@@ -86,20 +92,22 @@ export default function BigBoard() {
 
     return (
         <>
-            <PageTitle title='Top 150 Prospects - The 305 Gridiron' />
+            <PageTitle title={`Top ${count} Prospects - The 305 Gridiron`} />
             <div className='draft-page'>
                 <Hero>
                     <Hero.Title>Miami Dolphins Draft Board</Hero.Title>
                     <Hero.Promo>
-                        Dive into our top 150 prospects and see who we believe
-                        fits best in Miami as we track every potential Dolphins
-                        target in real time.
-                        <ul className={styles.tierKey}>
-                            <li>Core Target</li>
-                            <li>Strong Fit</li>
-                            <li>Conditional</li>
-                            <li>Avoid/Depth</li>
-                        </ul>
+                        {hasFits
+                            ? `Dive into our top ${count} prospects and see who we believe fits best in Miami as we track every potential Dolphins target in real time.`
+                            : `Dive into our top ${count} prospects for the ${year} draft, with our grades, projections and player comps.`}
+                        {hasFits && (
+                            <ul className={styles.tierKey}>
+                                <li>Core Target</li>
+                                <li>Strong Fit</li>
+                                <li>Conditional</li>
+                                <li>Avoid/Depth</li>
+                            </ul>
+                        )}
                     </Hero.Promo>
                 </Hero>
                 <FilterBar
@@ -164,6 +172,13 @@ export default function BigBoard() {
                     )}
                 </main>
             </div>
+            {year >= FIRST_NEW_DRAFT_YEAR && prospects.length > 0 && (
+                <Footnotes
+                    notes={[
+                        "Grades are our own, set against past prospects' pre-draft grades from ESPN.com and NFL.com. Projection is the round a grade like this has usually gone in since 2017.",
+                    ]}
+                />
+            )}
         </>
     );
 }

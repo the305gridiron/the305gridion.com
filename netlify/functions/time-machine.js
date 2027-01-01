@@ -1,6 +1,7 @@
-// Draft Time Machine data.
+// Everything that comes from Josh's workbook: the Draft Time Machine and the Big Board.
 //
-// GET                                public: the published data
+// GET                                public: the published Time Machine data
+// GET ?page=board                    public: the published Big Board
 // POST { action: "check" }           admin: read Josh's file, validate it and list what would change
 // POST { action: "publish", version } admin: put the version that was just checked live
 //
@@ -14,24 +15,11 @@ import {
     WorkbookError,
     buildTimeMachineData,
     describeChanges,
+    hasBoard,
+    toBoard,
+    withoutBoard,
 } from "../lib/timeMachineWorkbook.js";
-
-const AUTH_ME_URL = "https://x8ki-letl-twmt.n7.xano.io/api:MguiAuHX/auth/me";
-
-const json = (body, status = 200, headers = {}) =>
-    Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
-
-async function isAdmin(request) {
-    const authorization = request.headers.get("authorization");
-    if (!authorization?.startsWith("Bearer ")) return false;
-    const response = await fetch(AUTH_ME_URL, {
-        headers: { Authorization: authorization },
-        signal: AbortSignal.timeout(5000),
-    });
-    if (response.ok) return true;
-    if ([401, 403].includes(response.status)) return false;
-    throw new Error(`Xano auth check failed (${response.status})`);
-}
+import { PUBLIC_CACHE, isAdmin, json } from "../lib/http.js";
 
 function driveFileId() {
     const value = process.env.DRAFT_FILE?.trim() ?? "";
@@ -89,6 +77,7 @@ async function check(store) {
         pastPlayers: data.benchmark.length,
         live: live && { fileName: live.fileName, publishedAt: live.publishedAt },
         upToDate: live?.version === version,
+        boardIsLive: hasBoard(live?.data),
         changes: live ? describeChanges(live.data, data) : null,
     };
 }
@@ -114,10 +103,14 @@ export default async function handler(request, context) {
         if (request.method === "GET") {
             const live = await store.get("live", { type: "json" });
             if (!live) return json({ error: "Nothing published yet." }, 404);
-            return json({ ...live.data, publishedAt: live.publishedAt }, 200, {
-                "Cache-Control": "public, max-age=0, must-revalidate",
-                "Netlify-CDN-Cache-Control": "public, max-age=60",
-            });
+
+            const board = new URL(request.url).searchParams.get("page") === "board";
+            // Files published before the board came from the workbook don't have it.
+            if (board && !hasBoard(live.data)) return json({ error: "Nothing published yet." }, 404);
+            const body = board
+                ? { prospects: toBoard(live.data) }
+                : withoutBoard(live.data);
+            return json({ ...body, publishedAt: live.publishedAt }, 200, PUBLIC_CACHE);
         }
         if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
         if (!(await isAdmin(request))) return json({ error: "Please log in again." }, 401);

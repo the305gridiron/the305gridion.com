@@ -27,7 +27,7 @@ export default function DraftCard(props) {
             <PlayerDetails {...details} />
 
             <PlayerAnalysis
-                id={`${props.round}${props.round_pick}${props.overall_pick}`}
+                id={props.id}
                 analysis={props.analysis}
             />
 
