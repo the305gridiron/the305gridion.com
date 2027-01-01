@@ -145,9 +145,9 @@ function TimeMachineTool({ data }) {
                                 {prospect.name} in the {year} draft
                             </h2>
                             <p className={styles.resultMeta}>
-                                {[prospect.position, prospect.school].filter(Boolean).join(" · ")}
-                            </p>
-                            <p className={`${styles.resultMeta} ${styles.grades}`}>
+                                <span>
+                                    {[prospect.position, prospect.school].filter(Boolean).join(" · ")}
+                                </span>
                                 <span>
                                     Prospect Grade {prospect.grade.toFixed(1)}
                                     {prospect.gradeStatus && ` (${prospect.gradeStatus})`}

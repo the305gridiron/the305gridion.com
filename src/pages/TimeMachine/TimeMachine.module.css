@@ -50,8 +50,8 @@
     color: rgba(255, 255, 255, 0.85);
 }
 
-/* One grade per line on phones, side by side from 768px */
-.grades span {
+/* One fact per line, until there's room for them all on one (992px) */
+.resultMeta > span {
     display: block;
 }
 
@@ -171,16 +171,13 @@
         padding: var(--spacer-double);
     }
 
-    .grades span {
-        display: inline;
-    }
-
-    .grades span + span::before {
-        content: " · ";
-    }
-
     .stats {
-        gap: var(--spacer-triple);
+        grid-template-columns: repeat(3, auto);
+        gap: var(--spacer-double);
+    }
+
+    .stats .statNote {
+        max-width: 8rem;
     }
 
     .stats dd {
@@ -188,7 +185,21 @@
     }
 }
 
+@media (min-width: 992px) {
+    .resultMeta > span {
+        display: inline;
+    }
+
+    .resultMeta > span + span::before {
+        content: " · ";
+    }
+}
+
 @media (min-width: 1100px) {
+    .stats {
+        gap: var(--spacer-triple);
+    }
+
     .panels {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
