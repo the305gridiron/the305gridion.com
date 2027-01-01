@@ -71,9 +71,9 @@ test("Gemini's list is tidied to fit the rules, and its errors make sense", asyn
     assert.match(partsSent()[0].text, /\[00:00\] hi/);
 
     reply = answer("MAX_TOKENS");
-    await assert.rejects(writeTimestamps(show), /didn't finish/);
+    await assert.rejects(writeTimestamps(show), /didn't finish.*MAX_TOKENS/);
     reply = Response.json({ error: { message: "Quota exceeded" } }, { status: 429 });
-    await assert.rejects(writeTimestamps(show), /free limit/);
+    await assert.rejects(writeTimestamps(show), /free limit.*429, Quota exceeded/);
     reply = Response.json({ error: { message: "API key not valid." } }, { status: 400 });
     await assert.rejects(writeTimestamps(show), /GEMINI_API_KEY/);
 });

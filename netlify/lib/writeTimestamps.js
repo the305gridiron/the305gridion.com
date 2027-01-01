@@ -6,6 +6,8 @@ import { TimestampError, formatTime, toSeconds } from "./timestamps.js";
 const MODEL = "gemini-3.8-flash";
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
+const TIMEOUT_MS = 4.5 * 60_000; // Node gives up on a silent reply after five
+
 const SYSTEM = `You write YouTube timestamps for The 305 Gridiron, a live Miami Dolphins fan show hosted by Josh and Anthony.
 
 You get a show's title, length and description, and either the video itself or its automatic transcript, where each line starts with its time. Return the timestamps for the whole show, start to finish.
@@ -75,15 +77,17 @@ const showVideo = (videoId) => ({
     videoMetadata: { fps: 0.1 },
 });
 
-// What a person can do about each way Gemini says no.
-function explain(status, message = "") {
+// What a person can do about each way Gemini says no, then its own words.
+function explain({ status, message = "no reason given" }) {
+    let advice = "Gemini didn't finish writing the timestamps. Try again in a minute, or paste the transcript instead.";
     if (status === 429) {
-        return "Gemini's free limit won't take this right now. Wait a minute and try again. If it still says this, paste the transcript instead.";
+        advice = "Gemini's free limit won't take this right now. Wait a minute and try again. If it still says this, paste the transcript instead.";
+    } else if ([401, 403].includes(status) || /api key/i.test(message)) {
+        advice = "Gemini didn't accept the site's key. Check GEMINI_API_KEY in Netlify.";
     }
-    if ([401, 403].includes(status) || /api key/i.test(message)) {
-        return "Gemini didn't accept the site's key. Check GEMINI_API_KEY in Netlify.";
-    }
-    return "Gemini didn't finish writing the timestamps. Try again in a minute, or paste the transcript instead.";
+    const detail = `${status ? `${status}, ` : ""}${message.replace(/\s+/g, " ").slice(0, 300)}`;
+    console.error("Gemini problem:", detail);
+    return new TimestampError(`${advice} (Details: ${detail})`);
 }
 
 export async function writeTimestamps({ key, videoId, title, description, duration, transcript }) {
@@ -107,16 +111,14 @@ export async function writeTimestamps({ key, videoId, title, description, durati
                     thinkingConfig: { thinkingLevel: "LOW" },
                 },
             }),
-            signal: AbortSignal.timeout(5 * 60_000),
+            signal: AbortSignal.timeout(TIMEOUT_MS),
         });
-        data = await response.json();
+        data = await response.json().catch(() => ({}));
     } catch (error) {
-        console.error("Gemini request failed:", error.message);
-        throw new TimestampError(explain());
+        throw explain({ message: error.message });
     }
     if (!response.ok) {
-        console.error("Gemini said no:", response.status, data.error?.message);
-        throw new TimestampError(explain(response.status, data.error?.message));
+        throw explain({ status: response.status, message: data.error?.message });
     }
 
     const candidate = data.candidates?.[0];
@@ -126,8 +128,7 @@ export async function writeTimestamps({ key, videoId, title, description, durati
         .join("");
     console.log("Gemini used", data.usageMetadata?.promptTokenCount, "tokens for", videoId);
     if (candidate?.finishReason !== "STOP" || !text) {
-        console.error("Gemini stopped early:", candidate?.finishReason ?? data.promptFeedback?.blockReason);
-        throw new TimestampError(explain());
+        throw explain({ message: `stopped early, ${candidate?.finishReason ?? data.promptFeedback?.blockReason}` });
     }
     return tidy(JSON.parse(text).timestamps, duration);
 }

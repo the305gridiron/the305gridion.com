@@ -32,6 +32,14 @@ export function durationSeconds(iso = "") {
         Number(minutes ?? 0) * 60 + Number(seconds ?? 0);
 }
 
+// Where a draft in progress is kept, for the two functions that share it. Deploy
+// previews have their own.
+export const jobStore = (context) => ({
+    name: `timestamp-jobs-${context.deploy?.context ?? "dev"}`,
+    consistency: "strong",
+});
+export const isJob = (job) => /^[\da-f-]{36}$/.test(job ?? "");
+
 // Typed text to a checked list. Throws a message a person can act on.
 export function parseChapters(text, duration = 0) {
     const lines = text.split(/\r?\n/).filter((line) => line.trim() && !HEADING_LINE.test(line));

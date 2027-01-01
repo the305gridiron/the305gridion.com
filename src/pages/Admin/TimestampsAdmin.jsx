@@ -32,7 +32,7 @@ function ShowEditor({ video }) {
         setError("");
         setMessage("");
         try {
-            setText((await writeTimestamps(video.videoId, transcript.trim() || undefined)).text);
+            setText(await writeTimestamps(video.videoId, transcript.trim() || undefined));
             setMessage("Check a few times and names, then copy.");
         } catch (err) {
             setError(err.message);
