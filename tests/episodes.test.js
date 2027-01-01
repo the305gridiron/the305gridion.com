@@ -90,9 +90,21 @@ test("reads every playlist page, skipping non-public videos", async () => {
         },
         second: { items: [item("new", "2026-06-01")] },
     };
-    const get = async (_, { params }) => ({
-        data: pages[params.pageToken ?? "first"],
+    const aired = {
+        items: [
+            { id: "old", liveStreamingDetails: { actualStartTime: "2024-12-31" } },
+            { id: "new" },
+        ],
+    };
+    const get = async (address, { params }) => ({
+        data: address.endsWith("/videos")
+            ? aired
+            : pages[params.pageToken ?? "first"],
     });
     const result = await fetchAllVideos({ key: "k", playlistId: "p", get });
     assert.deepEqual(result.map((v) => v.videoId), ["new", "old"]);
+    assert.deepEqual(
+        result.map((v) => v.publishedAt),
+        ["2026-06-01", "2024-12-31"],
+    );
 });

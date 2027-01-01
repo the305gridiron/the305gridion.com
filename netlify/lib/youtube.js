@@ -34,6 +34,31 @@ export function toVideo({ snippet, contentDetails, status }) {
     };
 }
 
+// When each live show actually aired. YouTube's publish date is when the replay
+// went up, usually the next morning. Without these the publish date is used.
+async function fetchStartTimes({ key, ids, get }) {
+    const startTimes = new Map();
+    try {
+        for (let i = 0; i < ids.length; i += 50) {
+            const { data } = await get(`${API}/videos`, {
+                params: {
+                    part: "liveStreamingDetails",
+                    id: ids.slice(i, i + 50).join(","),
+                    maxResults: 50,
+                    key,
+                },
+            });
+            data.items?.forEach(({ id, liveStreamingDetails }) => {
+                const start = liveStreamingDetails?.actualStartTime;
+                if (start) startTimes.set(id, start);
+            });
+        }
+    } catch (error) {
+        console.error("Show start times failed:", error.message);
+    }
+    return startTimes;
+}
+
 export async function fetchAllVideos({ key, playlistId, get = axios.get }) {
     const items = [];
     let pageToken;
@@ -58,9 +83,15 @@ export async function fetchAllVideos({ key, playlistId, get = axios.get }) {
         .map(toVideo)
         .filter(Boolean)
         .forEach((video) => byId.set(video.videoId, video));
-    return [...byId.values()].sort(
-        (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt),
-    );
+    const startTimes = await fetchStartTimes({ key, ids: [...byId.keys()], get });
+    return [...byId.values()]
+        .map((video) => ({
+            ...video,
+            publishedAt: startTimes.get(video.videoId) ?? video.publishedAt,
+        }))
+        .sort(
+            (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt),
+        );
 }
 
 export async function fetchLiveStream({ key, channelId, get = axios.get }) {
