@@ -6,16 +6,20 @@ export default function YoutubeEmbed({
     thumbnail,
     title,
     thumbnailStyles = {},
-    autoplay = false
+    autoplay = false,
+    // Loads the player straight away instead of after a click. Google only
+    // counts a video it can see without clicking.
+    showPlayer = false,
 }) {
-    const [play, setPlay] = useState(autoplay);
+    const [clicked, setClicked] = useState(false);
+    const play = clicked || autoplay || showPlayer;
 
-    const src = `https://www.youtube.com/embed/${videoId}?autoplay=${play ? 1 : 0}&mute=${autoplay ? 1 : 0}&rel=0&modestbranding=1&playsinline=1`;
+    const src = `https://www.youtube.com/embed/${videoId}?autoplay=${clicked || autoplay ? 1 : 0}&mute=${autoplay ? 1 : 0}&rel=0&modestbranding=1&playsinline=1`;
 
     return (
         <div
             className={styles.ytEmbed}
-            onClick={!play ? () => setPlay(true) : undefined}
+            onClick={!play ? () => setClicked(true) : undefined}
         >
             {play ? (
                 <iframe
@@ -26,7 +30,7 @@ export default function YoutubeEmbed({
                 />
             ) : (
                 <div className={styles.ytThumbnail} style={thumbnailStyles}>
-                    <img src={thumbnail} alt={title} />
+                    <img src={thumbnail} alt={title} loading="lazy" />
                     <div className={styles.playButton}>▶</div>
                 </div>
             )}

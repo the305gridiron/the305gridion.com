@@ -1,79 +1,67 @@
-import React, { useEffect, useState } from "react";
-import { PageTitle } from "@/components/layout";
-import { fetchYoutubeVideos } from "@/services/YoutubeService";
-import { HeroVideo, YoutubeEmbed } from "@/components/media";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { ClipLoader } from "react-spinners";
+import { Hero, PageTitle } from "@/components/layout";
+import { HeroVideo, VideoGrid } from "@/components/media";
+import { Pagination } from "@/components/ui";
+import { useEpisodesQuery } from "@/hooks/useEpisodesQuery";
+import { useScrollTopOnNavigate } from "@/hooks/useScrollTopOnNavigate";
+import { getHomeView, homePath, homeTitle, parsePage } from "@/utils/episodes";
+import { getInitialView } from "@/utils/initialView";
 
 import styles from "./Home.module.css";
 
 export default function Home() {
-    const [heroVideo, setHeroVideo] = useState(null);
-    const [youtubeVideos, setYoutubeVideos] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const location = useLocation();
+    const [searchParams] = useSearchParams();
+    const requestedPage = parsePage(searchParams.get("page"));
+    const { data, isError } = useEpisodesQuery();
 
-    useEffect(() => {
-        const loadData = async () => {
-            setLoading(true);
-            try {
-                const youtubeData = await fetchYoutubeVideos();
-                const videos = youtubeData?.videos || [];
-                const liveStream = youtubeData?.liveStream || null;
+    const view = data
+        ? getHomeView(data, requestedPage)
+        : getInitialView(location);
 
-                setHeroVideo(liveStream ?? videos[0] ?? null);
+    useScrollTopOnNavigate(requestedPage);
 
-                setYoutubeVideos(
-                    liveStream
-                        ? videos
-                        : videos.slice(1),
-                );
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        loadData();
-    }, []);
-
-    if (loading) {
+    if (!view) {
         return (
             <>
-                <PageTitle title='The 305 Gridiron' />
-                <div className='loading'>
-                    <ClipLoader color='#007bff' loading={loading} size={50} />
-                </div>
+                <PageTitle title={homeTitle(requestedPage)} />
+                {isError ? (
+                    <div className='no-results'>
+                        Episodes couldn't be loaded. Please try again shortly.
+                    </div>
+                ) : (
+                    <div className='loading'>
+                        <ClipLoader color='#007bff' size={50} />
+                    </div>
+                )}
             </>
         );
     }
 
     return (
         <>
-            <PageTitle title='The 305 Gridiron' />
+            <PageTitle title={homeTitle(view.page)} />
             <div className={styles.homePage}>
-                <HeroVideo video={heroVideo} />
+                {view.hero ? (
+                    <HeroVideo
+                        key={view.hero.videoId}
+                        video={view.hero}
+                        linkTitle
+                    />
+                ) : (
+                    <Hero>
+                        <Hero.Title>All Episodes</Hero.Title>
+                    </Hero>
+                )}
 
                 <main className='container'>
-                    <div className={styles.videoGrid}>
-                        {youtubeVideos?.map((video) => (
-                            <div
-                                className={styles.videoCard}
-                                key={video.videoId}
-                            >
-                                <YoutubeEmbed
-                                    videoId={video.videoId}
-                                    title={video.title}
-                                    thumbnail={video.thumbnail}
-                                />
-                                <h3 className={styles.videoTitle}>
-                                    {video.title.replace("|", "•")}
-                                </h3>
-                                <p className={styles.videoDescription}>
-                                    {video.description.split("📢")[0]}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
+                    <VideoGrid videos={view.videos} />
+                    <Pagination
+                        currentPage={view.page}
+                        totalPages={view.totalPages}
+                        getHref={homePath}
+                    />
                 </main>
             </div>
         </>

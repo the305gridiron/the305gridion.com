@@ -21,6 +21,7 @@
     color: var(--gray-700);
     cursor: pointer;
     font-size: var(--font-size-sm);
+    text-decoration: none;
 }
 
 .navBtn:hover,

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import styles from "./Pagination.module.css";
@@ -35,20 +36,43 @@ function getPageNumbers(currentPage, totalPages) {
     return withDots;
 }
 
-export default function Pagination({ currentPage, totalPages, onPageChange }) {
+// Pass getHref when each page has its own URL: the controls become real links,
+// which search engines can follow. Otherwise pass onPageChange.
+function PageControl({ page, disabled, getHref, onPageChange, ...props }) {
+    if (getHref && !disabled) {
+        return <Link to={getHref(page)} {...props} />;
+    }
+    return (
+        <button
+            type='button'
+            onClick={() => onPageChange?.(page)}
+            disabled={disabled}
+            {...props}
+        />
+    );
+}
+
+export default function Pagination({
+    currentPage,
+    totalPages,
+    onPageChange,
+    getHref,
+}) {
     if (totalPages <= 1) return null;
+
+    const control = { getHref, onPageChange };
 
     return (
         <nav className={styles.pagination} aria-label='Pagination'>
-            <button
-                type='button'
+            <PageControl
+                {...control}
+                page={currentPage - 1}
                 className={styles.navBtn}
-                onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1}
                 aria-label='Previous page'
             >
                 <ChevronLeftIcon />
-            </button>
+            </PageControl>
 
             {getPageNumbers(currentPage, totalPages).map((page, index) =>
                 page === "…" ? (
@@ -56,29 +80,29 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
                         …
                     </span>
                 ) : (
-                    <button
+                    <PageControl
+                        {...control}
                         key={page}
-                        type='button'
+                        page={page}
                         className={`${styles.pageBtn} ${
                             page === currentPage ? styles.pageBtnActive : ""
                         }`}
-                        onClick={() => onPageChange(page)}
                         aria-current={page === currentPage ? "page" : undefined}
                     >
                         {page}
-                    </button>
+                    </PageControl>
                 ),
             )}
 
-            <button
-                type='button'
+            <PageControl
+                {...control}
+                page={currentPage + 1}
                 className={styles.navBtn}
-                onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
                 aria-label='Next page'
             >
                 <ChevronRightIcon />
-            </button>
+            </PageControl>
         </nav>
     );
 }

@@ -1,88 +1,59 @@
-// netlify/functions/youtube.js
-import axios from "axios";
+// Every public episode, newest first, plus the live show when one is on.
+import { fetchAllVideos, fetchLiveStream } from "../lib/youtube.js";
 
-const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
-const YOUTUBE_PLAYLIST_ID = process.env.YOUTUBE_PLAYLIST_ID;
-const YOUTUBE_CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID;
+const key = process.env.YOUTUBE_API_KEY;
+const playlistId = process.env.YOUTUBE_PLAYLIST_ID;
+const channelId = process.env.YOUTUBE_CHANNEL_ID;
 
-const PLAYLIST_URL = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=20&playlistId=${YOUTUBE_PLAYLIST_ID}&key=${YOUTUBE_API_KEY}`;
-const LIVE_URL = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${YOUTUBE_CHANNEL_ID}&eventType=live&type=video&key=${YOUTUBE_API_KEY}`;
-
-const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
+const CACHE_SECONDS = 30 * 60;
 let cachedData = null;
 let cachedAt = 0;
 
+const respond = (data, headers = {}) => ({
+    statusCode: 200,
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(data),
+});
+
+// Netlify keeps one shared copy for half an hour, and hands out the old one while
+// it fetches the next. That keeps us far inside YouTube's daily request limit.
+const CDN_CACHE = {
+    "Cache-Control": "public, max-age=0, must-revalidate",
+    "Netlify-CDN-Cache-Control": `public, durable, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=3600`,
+};
+
 export async function handler(event) {
     const forceRefresh = event.queryStringParameters?.force === "true";
+    const cacheHeaders = forceRefresh ? {} : CDN_CACHE;
 
-    const isCacheValid = cachedData && Date.now() - cachedAt < CACHE_TTL;
-
-    if (!forceRefresh && isCacheValid) {
-        return {
-            statusCode: 200,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(cachedData),
-        };
+    if (
+        !forceRefresh &&
+        cachedData &&
+        Date.now() - cachedAt < CACHE_SECONDS * 1000
+    ) {
+        return respond(cachedData, cacheHeaders);
     }
 
     try {
-        // fetch uploads + live status in parallel
-        const [playlistResponse, liveResponse] = await Promise.all([
-            axios.get(PLAYLIST_URL),
-            axios.get(LIVE_URL)
+        const [allVideos, liveStream] = await Promise.all([
+            fetchAllVideos({ key, playlistId }),
+            // The episode list still works when the live check doesn't.
+            fetchLiveStream({ key, channelId }).catch((error) => {
+                console.error("Live check failed:", error.message);
+                return null;
+            }),
         ]);
 
-        const liveItem = liveResponse.data.items?.[0];
-        const liveVideoId = liveItem?.id?.videoId;
-        const liveStream = liveItem
-            ? {
-                videoId: liveVideoId,
-                title: liveItem.snippet.title,
-                description: liveItem.snippet.description,
-                thumbnail: liveItem.snippet.thumbnails?.maxres?.url ||
-                    liveItem.snippet.thumbnails?.high?.url ||
-                    liveItem.snippet.thumbnails?.medium?.url,
-                isLive: true
-            }
-            : null;
-
-        const videos = playlistResponse.data.items
-            ?.filter(v => {
-                const videoId = v?.snippet?.resourceId?.videoId;
-                return (
-                    videoId &&
-                    v?.snippet?.title !== "Private video" &&
-                    v?.snippet?.title !== "Deleted video" &&
-                    v?.snippet?.liveBroadcastContent !== "upcoming" &&
-                    (!liveVideoId || videoId !== liveVideoId)
-                )
-            })
-            .map(video => ({
-                videoId: video.snippet.resourceId.videoId,
-                title: video.snippet.title,
-                description: video.snippet.description,
-                thumbnail: video.snippet.thumbnails?.maxres?.url ||
-                    video.snippet.thumbnails?.high?.url ||
-                    video.snippet.thumbnails?.medium?.url,
-                publishedAt: video.snippet.publishedAt
-            }))
-            .slice(0, 10);
-
-        const responsePayload = {
+        cachedData = {
             liveStream,
-            videos
+            videos: allVideos.filter((v) => v.videoId !== liveStream?.videoId),
         };
-
-        cachedData = responsePayload;
         cachedAt = Date.now();
-
-        return {
-            statusCode: 200,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(responsePayload),
-        };
+        return respond(cachedData, cacheHeaders);
     } catch (error) {
-        console.error(error);
+        // error.message only: the full axios error includes the API key.
+        console.error("Failed to fetch videos:", error.message);
+        if (cachedData) return respond(cachedData);
         return {
             statusCode: 500,
             headers: { "Content-Type": "application/json" },
