@@ -11,56 +11,71 @@ import {
 import { GlassEdge } from "@/components/ui";
 import FilterSearch from "@/components/layout/FilterSearch";
 import { useTimeMachineQuery } from "@/hooks/useTimeMachineQuery";
-import { BEYOND_SAMPLE, compare, neighbors, spotsApart } from "./timeMachineModel";
+import { BEYOND_SAMPLE, compare, compareToBoard, neighbors } from "./timeMachineModel";
 import styles from "./TimeMachine.module.css";
 
 const tied = (isTied) => (isTied ? " (tied)" : "");
 
-// Like numbers share a column, so 2027 and the past draft compare at a glance.
-function RankComparison({ prospect, result }) {
+// Our 2027 rank and the past draft on one line, a tick for each spot at the position.
+function PositionLine({ prospect, result }) {
     const { position } = prospect;
-    const beyondSample = result.round === BEYOND_SAMPLE;
+    const lastSpot = Math.max(
+        result.positionGraded,
+        prospect.positionRank,
+        result.positionRank,
+        2,
+    );
+    const along = (spot) => (spot - 1) / (lastSpot - 1);
 
     return (
-        <table className={styles.comparison}>
-            <thead>
-                <tr>
-                    <td />
-                    <th scope='col'>Overall</th>
-                    <th scope='col'>Position</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr className={styles.boardRow}>
-                    <th scope='row'>Our 2027 rank</th>
-                    <td>#{prospect.rank}</td>
-                    <td>{position}{prospect.positionRank}</td>
-                </tr>
-                <tr className={styles.draftRow}>
-                    <th scope='row'>
-                        {result.year} draft{" "}
-                        <span>{beyondSample ? "Below every graded pick" : result.round}</span>
-                    </th>
-                    <td>
-                        {beyondSample ? "Late" : `#${result.overallRank}`}
-                        {result.overallTied && <small> tied</small>}
-                    </td>
-                    <td>
-                        {position}{result.positionRank}
-                        {result.positionTied && <small> tied</small>}
-                    </td>
-                </tr>
-                <tr className={styles.differenceRow}>
-                    <th scope='row'>Difference</th>
-                    <td>
-                        {beyondSample
-                            ? "Later"
-                            : spotsApart(prospect.rank, result.overallRank)}
-                    </td>
-                    <td>{spotsApart(prospect.positionRank, result.positionRank)}</td>
-                </tr>
-            </tbody>
-        </table>
+        <div
+            className={styles.line}
+            style={{
+                "--board-spot": along(prospect.positionRank),
+                "--draft-spot": along(result.positionRank),
+            }}
+        >
+            <div className={`${styles.lane} ${styles.boardLane}`}>
+                <div className={styles.spot}>
+                    <p className={styles.figures}>
+                        <strong>{position}{prospect.positionRank}</strong>{" "}
+                        <span>#{prospect.rank} overall</span>
+                    </p>
+                    <p className={styles.spotLabel}>Our 2027 rank</p>
+                </div>
+            </div>
+            <div className={styles.track} aria-hidden='true'>
+                <span className={styles.firstSpot}>{position}1</span>
+                {Array.from({ length: lastSpot }, (_, i) => (
+                    <i
+                        key={i}
+                        className={styles.tick}
+                        style={{ left: `${along(i + 1) * 100}%` }}
+                    />
+                ))}
+                <i className={styles.gap} />
+                <i className={styles.boardMark} />
+                <i className={styles.draftMark} />
+                <span className={styles.lastSpot}>{position}{lastSpot}</span>
+            </div>
+            <div className={`${styles.lane} ${styles.draftLane}`}>
+                <div className={styles.spot}>
+                    <p className={styles.figures}>
+                        <strong>{position}{result.positionRank}</strong>{" "}
+                        {result.positionTied && <small>tied </small>}
+                        <span>
+                            {result.round === BEYOND_SAMPLE
+                                ? "Below every graded pick"
+                                : `#${result.overallRank} overall, ${result.round}`}
+                        </span>
+                    </p>
+                    <p className={styles.spotLabel}>{result.year} draft</p>
+                    <p className={styles.spotNote}>
+                        {compareToBoard(prospect.positionRank, result.positionRank)}
+                    </p>
+                </div>
+            </div>
+        </div>
     );
 }
 
@@ -199,7 +214,7 @@ function TimeMachineTool({ data }) {
                                 </span>
                             </p>
                         </div>
-                        <RankComparison prospect={prospect} result={result} />
+                        <PositionLine prospect={prospect} result={result} />
                     </section>
 
                     <div className={styles.panels}>

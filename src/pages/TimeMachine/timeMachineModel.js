@@ -55,10 +55,10 @@ export function compare(data, prospect, year) {
 
 // Says "earlier" or "later" because a lower number is better, which makes
 // plus, minus, up and down easy to misread.
-export function spotsApart(from, to) {
-    const spots = Math.abs(from - to);
-    if (spots === 0) return "Same spot";
-    return `${spots} ${to < from ? "earlier" : "later"}`;
+export function compareToBoard(boardRank, draftRank) {
+    const spots = Math.abs(boardRank - draftRank);
+    if (spots === 0) return "The same spot as their 2027 rank";
+    return `${spots} ${spots === 1 ? "spot" : "spots"} ${draftRank < boardRank ? "earlier" : "later"} than their 2027 rank`;
 }
 
 // The real players either side of the prospect, with the prospect slotted in.
