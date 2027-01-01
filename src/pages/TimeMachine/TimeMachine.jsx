@@ -11,10 +11,73 @@ import {
 import { GlassEdge } from "@/components/ui";
 import FilterSearch from "@/components/layout/FilterSearch";
 import { useTimeMachineQuery } from "@/hooks/useTimeMachineQuery";
-import { BEYOND_SAMPLE, compare, neighbors } from "./timeMachineModel";
+import { BEYOND_SAMPLE, compare, compareToBoard, neighbors } from "./timeMachineModel";
 import styles from "./TimeMachine.module.css";
 
 const tied = (isTied) => (isTied ? " (tied)" : "");
+
+// Our 2027 rank and the past draft on one line, a tick for each spot at the position.
+function PositionLine({ prospect, result }) {
+    const { position } = prospect;
+    const lastSpot = Math.max(
+        result.positionGraded,
+        prospect.positionRank,
+        result.positionRank,
+        2,
+    );
+    const along = (spot) => (spot - 1) / (lastSpot - 1);
+
+    return (
+        <div
+            className={styles.line}
+            style={{
+                "--board-spot": along(prospect.positionRank),
+                "--draft-spot": along(result.positionRank),
+            }}
+        >
+            <div className={`${styles.lane} ${styles.boardLane}`}>
+                <div className={styles.spot}>
+                    <p className={styles.figures}>
+                        <strong>{position}{prospect.positionRank}</strong>{" "}
+                        <span>#{prospect.rank} overall</span>
+                    </p>
+                    <p className={styles.spotLabel}>Our 2027 rank</p>
+                </div>
+            </div>
+            <div className={styles.track} aria-hidden='true'>
+                <span className={styles.firstSpot}>{position}1</span>
+                {Array.from({ length: lastSpot }, (_, i) => (
+                    <i
+                        key={i}
+                        className={styles.tick}
+                        style={{ left: `${along(i + 1) * 100}%` }}
+                    />
+                ))}
+                <i className={styles.gap} />
+                <i className={styles.boardMark} />
+                <i className={styles.draftMark} />
+                <span className={styles.lastSpot}>{position}{lastSpot}</span>
+            </div>
+            <div className={`${styles.lane} ${styles.draftLane}`}>
+                <div className={styles.spot}>
+                    <p className={styles.figures}>
+                        <strong>{position}{result.positionRank}</strong>{" "}
+                        {result.positionTied && <small>tied </small>}
+                        <span>
+                            {result.round === BEYOND_SAMPLE
+                                ? "Below every graded pick"
+                                : `#${result.overallRank} overall, ${result.round}`}
+                        </span>
+                    </p>
+                    <p className={styles.spotLabel}>{result.year} draft</p>
+                    <p className={styles.spotNote}>
+                        {compareToBoard(prospect.positionRank, result.positionRank)}
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 function NeighborTable({ title, note, rows }) {
     return (
@@ -105,7 +168,6 @@ function TimeMachineTool({ data }) {
         { label: "Earliest", value: `#${Math.min(...picks)}` },
         { label: "Latest", value: `#${Math.max(...picks)}` },
     ];
-    const beyondSample = result.round === BEYOND_SAMPLE;
 
     return (
         <>
@@ -135,41 +197,24 @@ function TimeMachineTool({ data }) {
                         <GlassEdge />
                         <div>
                             <h2 className={styles.resultTitle}>
-                                {prospect.name} in the {year} draft
+                                {prospect.name} <span>in the {year} draft</span>
                             </h2>
                             <p className={styles.resultMeta}>
-                                {prospect.position} · {prospect.school} · Our #{prospect.rank} for 2027
-                            </p>
-                            <p className={styles.resultMeta}>
-                                Prospect Grade {prospect.grade.toFixed(1)}
-                                {prospect.gradeStatus && ` (${prospect.gradeStatus})`}
-                                <FootnoteRef number={1} /> · True Grade{" "}
-                                {prospect.trueGrade.toFixed(1)}
-                                <FootnoteRef number={2} />
+                                <span>
+                                    {[prospect.position, prospect.school].filter(Boolean).join(" · ")}
+                                </span>
+                                <span>
+                                    Prospect Grade {prospect.grade.toFixed(1)}
+                                    {prospect.gradeStatus && ` (${prospect.gradeStatus})`}
+                                    <FootnoteRef number={1} />
+                                </span>
+                                <span>
+                                    True Grade {prospect.trueGrade.toFixed(1)}
+                                    <FootnoteRef number={2} />
+                                </span>
                             </p>
                         </div>
-                        <dl className={styles.stats}>
-                            <div>
-                                <dt>Overall</dt>
-                                <dd>#{result.overallRank}</dd>
-                                <dd className={styles.statNote}>{result.overallTied ? "Tied" : ""}</dd>
-                            </div>
-                            <div>
-                                <dt>Position</dt>
-                                <dd>
-                                    {prospect.position}
-                                    {result.positionRank}
-                                </dd>
-                                <dd className={styles.statNote}>{result.positionTied ? "Tied" : ""}</dd>
-                            </div>
-                            <div>
-                                <dt>Round</dt>
-                                <dd>{beyondSample ? "Late" : result.round}</dd>
-                                <dd className={styles.statNote}>
-                                    {beyondSample ? `Below every graded ${year} pick` : ""}
-                                </dd>
-                            </div>
-                        </dl>
+                        <PositionLine prospect={prospect} result={result} />
                     </section>
 
                     <div className={styles.panels}>
