@@ -42,3 +42,7 @@
         max-width: unset;
     }
 }
+
+.board {
+    padding: var(--spacer-double) 0;
+}

@@ -5,3 +5,5 @@ export { default as Layout } from "./Layout";
 export { default as MobileNav } from "./MobileNav";
 export { default as Sidebar } from "./Sidebar";
 export { default as PageTitle } from "./PageTitle";
+export { default as FilterBar } from "./FilterBar";
+export { default as Footnotes, FootnoteRef } from "./Footnotes";

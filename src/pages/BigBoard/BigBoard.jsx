@@ -1,20 +1,26 @@
 import { useMemo } from "react";
 import ProspectTable from "./ProspectTable/ProspectTable";
-import { Hero, PageTitle } from "@/components/layout";
-import { Tab, Tabs } from "@/components/ui";
-import { ComingSoon, YearSwitcher } from "@/components/draft";
+import { FilterBar, Hero, PageTitle } from "@/components/layout";
+import { ComingSoon } from "@/components/draft";
 import { ClipLoader } from "react-spinners";
 
 // Data
-import { useDraftYear } from "@/hooks/useDraftYear";
-import { DEFAULT_DRAFT_YEAR } from "@/constants/draftYears";
+import { useFilterParams } from "@/hooks/useFilterParams";
+import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
 import { useProspectsQuery } from "../../hooks/useProspectsQuery";
 
 // Styles
 import styles from "./BigBoard.module.css";
 
+const POSITION_LABELS = {
+    ALL: "All positions",
+    OFFENSE: "Offense",
+    DEFENSE: "Defense",
+};
+
 export default function BigBoard() {
-    const year = useDraftYear();
+    const { searchParams, setFilters, getYear } = useFilterParams();
+    const year = getYear(DRAFT_YEARS, DEFAULT_DRAFT_YEAR);
     const { data: prospects = [], isLoading } = useProspectsQuery(year);
     const isUpcoming = year > DEFAULT_DRAFT_YEAR;
 
@@ -35,12 +41,17 @@ export default function BigBoard() {
         const positions = positionOrder.filter((pos) =>
             prospects.some((p) => p.position === pos),
         );
-        return ["OFFENSE", "DEFENSE", ...positions];
+        return ["ALL", "OFFENSE", "DEFENSE", ...positions];
     }, [prospects]);
 
     const prospectsByPosition = useMemo(() => {
-        const grouped = { OFFENSE: [], DEFENSE: [] };
-        prospects.forEach((p) => {
+        const grouped = { ALL: [], OFFENSE: [], DEFENSE: [] };
+        const ranked = [...prospects].sort(
+            (a, b) => a.draft_rank - b.draft_rank,
+        );
+        ranked.forEach((p) => {
+            grouped["ALL"].push(p);
+
             if (["QB", "RB", "WR", "TE", "OT", "IOL"].includes(p.position)) {
                 grouped["OFFENSE"].push(p);
             }
@@ -54,6 +65,11 @@ export default function BigBoard() {
         });
         return grouped;
     }, [prospects]);
+
+    const requestedPosition = searchParams.get("position");
+    const position = positionKeys.includes(requestedPosition)
+        ? requestedPosition
+        : "ALL";
 
     return (
         <>
@@ -73,7 +89,30 @@ export default function BigBoard() {
                         </ul>
                     </Hero.Promo>
                 </Hero>
-                <YearSwitcher year={year} />
+                <FilterBar>
+                    <FilterBar.Year
+                        label='Draft year'
+                        value={year}
+                        years={DRAFT_YEARS}
+                        onChange={(next) => setFilters({ year: next })}
+                    />
+                    {prospects.length > 0 && (
+                        <FilterBar.Select
+                            id='filter-position'
+                            label='Position'
+                            value={position}
+                            options={positionKeys.map((key) => ({
+                                value: key,
+                                label: POSITION_LABELS[key] ?? key,
+                            }))}
+                            onChange={(next) =>
+                                setFilters({
+                                    position: next === "ALL" ? null : next,
+                                })
+                            }
+                        />
+                    )}
+                </FilterBar>
                 <main className='container-fluid'>
                     {isLoading && (
                         <div className='loading'>
@@ -101,25 +140,11 @@ export default function BigBoard() {
                         </div>
                     )}
                     {!isLoading && prospects.length > 0 && (
-                        <Tabs key={year} defaultActiveKey='ALL'>
-                            <Tab key='ALL' tab='ALL'>
-                                <ProspectTable
-                                    prospects={prospects.sort(
-                                        (a, b) => a.draft_rank - b.draft_rank,
-                                    )}
-                                />
-                            </Tab>
-
-                            {positionKeys.map((position) => (
-                                <Tab key={position} tab={position}>
-                                    <ProspectTable
-                                        prospects={
-                                            prospectsByPosition[position]
-                                        }
-                                    />
-                                </Tab>
-                            ))}
-                        </Tabs>
+                        <div className={styles.board}>
+                            <ProspectTable
+                                prospects={prospectsByPosition[position]}
+                            />
+                        </div>
                     )}
                 </main>
             </div>
