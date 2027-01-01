@@ -29,6 +29,7 @@ const STORAGE_KEY = `admin:simulator:${YEAR}`;
 const PAGE_SIZE = 25;
 const PICK_DELAY = 110;
 const POSITIONS = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S"];
+const ROUNDS = [...new Set(SLOTS.map((slot) => slot.round))];
 const TEAMS = Object.entries(TEAM_NAMES).sort((a, b) => a[1].localeCompare(b[1]));
 
 const fromTeam = (slot) => (slot.from ? `, from the ${TEAM_NAMES[slot.from]}` : "");
@@ -200,26 +201,31 @@ function Board({ players, picks, onDraft }) {
     );
 }
 
-// Every pick so far, newest first, or one team's picks from first to last.
+// Every pick in a round, filling in as teams choose, or all of one team's picks.
 function PickFeed({ picks, byKey }) {
     const [team, setTeam] = useState("");
+    const [chosen, setChosen] = useState(null);
     const listRef = useRef(null);
 
-    const choose = (next) => {
-        setTeam(next);
-        listRef.current.scrollTop = 0;
-    };
+    // The list follows the draft. A round you choose stays up until the next one starts.
+    const currentRound = (SLOTS[picks.length] ?? SLOTS.at(-1)).round;
+    const round = chosen?.during === currentRound ? chosen.round : currentRound;
+    const rows = SLOTS.filter((slot) => (team ? slot.team === team : slot.round === round));
 
-    const rows = team
-        ? SLOTS.filter((slot) => slot.team === team)
-        : SLOTS.slice(0, picks.length).toReversed();
+    // Keeps the team on the clock in sight where the list scrolls on its own.
+    useEffect(() => {
+        const list = listRef.current;
+        const item = list.querySelector("[data-now]");
+        const middle = item ? item.offsetTop - list.offsetTop - list.clientHeight / 2 : 0;
+        list.scrollTop = Math.max(0, middle);
+    }, [picks.length, round, team]);
 
     return (
         <>
             <div className={styles.feedHead}>
                 <h2 className={styles.heading}>{team ? TEAM_NAMES[team] : "Picks so far"}</h2>
                 <FormField label='Team' htmlFor='sim-team' isSelect className={styles.teamFilter}>
-                    <select id='sim-team' value={team} onChange={(event) => choose(event.target.value)}>
+                    <select id='sim-team' value={team} onChange={(event) => setTeam(event.target.value)}>
                         <option value=''>All teams</option>
                         {TEAMS.map(([abbr, name]) => (
                             <option key={abbr} value={abbr}>{name}</option>
@@ -227,23 +233,43 @@ function PickFeed({ picks, byKey }) {
                     </select>
                 </FormField>
             </div>
-            {team && (
+            {team ? (
                 <p className={styles.soft}>Needs, most urgent first: {TEAM_NEEDS[team].join(", ")}</p>
+            ) : (
+                <div className={styles.rounds} role='group' aria-label='Round'>
+                    {ROUNDS.map((number) => (
+                        <button
+                            key={number}
+                            type='button'
+                            aria-label={`Round ${number}`}
+                            aria-pressed={number === round}
+                            onClick={() => setChosen({ round: number, during: currentRound })}
+                        >
+                            R{number}
+                        </button>
+                    ))}
+                </div>
             )}
-            {rows.length === 0 && <p className={styles.soft}>No picks yet. Miami goes first.</p>}
             <ol className={styles.feed} ref={listRef}>
-                {rows.map((slot, index) => {
+                {rows.map((slot) => {
                     const player = byKey.get(picks[slot.overall - 1]);
-                    const startsRound = !team && slot.round !== rows[index - 1]?.round;
+                    const isNow = slot.overall === picks.length + 1;
+                    const emptyText = [
+                        team && `Round ${slot.round}`,
+                        isNow ? "On the clock" : "No pick yet",
+                    ].filter(Boolean).join(", ");
                     return (
-                        <li key={slot.overall} className={slot.team === US ? styles.ours : ""}>
-                            {startsRound && <h3 className={styles.round}>Round {slot.round}</h3>}
+                        <li
+                            key={slot.overall}
+                            className={`${slot.team === US ? styles.ours : ""} ${isNow ? styles.now : ""}`}
+                            data-now={isNow || undefined}
+                        >
                             <span className={styles.overall}>{slot.overall}</span>
                             <button
                                 type='button'
                                 className={styles.team}
                                 aria-label={`See every ${TEAM_NAMES[slot.team]} pick`}
-                                onClick={() => choose(slot.team)}
+                                onClick={() => setTeam(slot.team)}
                             >
                                 {slot.team}
                             </button>
@@ -256,7 +282,7 @@ function PickFeed({ picks, byKey }) {
                                     </span>
                                 </span>
                             ) : (
-                                <span className={styles.soft}>Round {slot.round}{fromTeam(slot)}</span>
+                                <span className={styles.soft}>{emptyText}{fromTeam(slot)}</span>
                             )}
                         </li>
                     );

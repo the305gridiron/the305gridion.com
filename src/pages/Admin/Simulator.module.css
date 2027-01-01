@@ -128,7 +128,8 @@
 }
 
 .tabs button,
-.positions button {
+.positions button,
+.rounds button {
     background-color: var(--surface-color);
     border: 1px solid var(--slate-300);
     border-radius: var(--control-radius);
@@ -252,6 +253,19 @@
     flex: 0 1 11rem;
 }
 
+.rounds {
+    display: grid;
+    gap: var(--spacer-third);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-top: 1.25rem;
+
+    button {
+        font-size: var(--font-size-sm);
+        min-width: 0;
+        padding: 0;
+    }
+}
+
 .feed {
     border-top: 1px solid var(--slate-300);
     list-style: none;
@@ -272,14 +286,10 @@
     .ours {
         background-color: var(--selected-row-color);
     }
-}
 
-.round {
-    color: var(--heading-color);
-    font-size: 1.25rem;
-    grid-column: 1 / -1;
-    line-height: 1;
-    margin: var(--spacer-half) 0;
+    .now {
+        box-shadow: inset 3px 0 0 var(--color-dolphins-orange);
+    }
 }
 
 .overall {
@@ -383,7 +393,7 @@
     }
 
     .feed {
-        max-height: calc(100vh - 13rem);
+        max-height: calc(100vh - 16rem);
         overflow-y: auto;
         scrollbar-gutter: stable;
     }
