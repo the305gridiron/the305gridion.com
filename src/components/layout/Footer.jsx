@@ -20,10 +20,10 @@ export default function Footer() {
 
         <div className={styles.schedule}>
           <h4>In-Season Schedule</h4>
-          <p>Live-stream every Monday and Wednesday at 7 PM EST</p>
+          <p>Live-stream every Monday and Wednesday at 7:30 PM EST</p>
 
           <h4>Off-Season Schedule</h4>
-          <p>New videos every Tuesday and Thursday at 7 PM EST</p>
+          <p>New videos every Tuesday and Thursday at 7:30 PM EST</p>
         </div>
 
         <nav className={styles.footerNav}>
