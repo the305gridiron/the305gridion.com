@@ -729,7 +729,7 @@ main.simulator :is(a, button, h2):focus-visible {
     text-align: center;
 }
 
-/* Above the card on phones, where it fills the screen */
+/* Above the card, so a short screen never hides the buttons */
 .shareActions {
     display: flex;
     gap: var(--spacer-half);
@@ -977,10 +977,6 @@ main.simulator :is(a, button, h2):focus-visible {
         gap: 1.5rem;
         grid-template-columns: min(24rem, 42%, (100dvh - 22rem) * 0.8) minmax(0, 1fr);
         padding-right: 1.5rem;
-    }
-
-    .shareActions {
-        order: 0;
     }
 }
 
