@@ -27,12 +27,19 @@
     padding-top: var(--spacer-triple);
 }
 
+/* The site's page title style, kept a step above the screen headings. */
 .siteTitle {
-    color: var(--text-soft-color);
-    font-family: var(--font-family-body);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
+    color: var(--heading-color);
+    font-size: 2.5rem;
+    line-height: var(--line-height-xs);
     margin-bottom: var(--spacer-half);
+    text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+    .siteTitle {
+        font-size: var(--font-size-h1);
+    }
 }
 
 .tabs {
