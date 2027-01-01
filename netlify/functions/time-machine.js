@@ -1,7 +1,7 @@
 // Everything that comes from Josh's workbook: the Draft Time Machine and the Big Board.
 //
 // GET                                public: the published Time Machine data
-// GET ?page=board                    public: the published Big Board
+// GET ?page=board                    public: nothing until the Big Board is released
 // POST { action: "check" }           admin: read Josh's file, validate it and list what would change
 // POST { action: "publish", version } admin: put the version that was just checked live
 //
@@ -16,7 +16,6 @@ import {
     buildTimeMachineData,
     describeChanges,
     hasBoard,
-    toBoard,
     withoutBoard,
 } from "../lib/timeMachineWorkbook.js";
 import { PUBLIC_CACHE, isAdmin, json } from "../lib/http.js";
@@ -77,7 +76,6 @@ async function check(store) {
         pastPlayers: data.benchmark.length,
         live: live && { fileName: live.fileName, publishedAt: live.publishedAt },
         upToDate: live?.version === version,
-        boardIsLive: hasBoard(live?.data),
         changes: live ? describeChanges(live.data, data) : null,
     };
 }
@@ -88,8 +86,17 @@ async function publish(store, version) {
         return json({ error: "The file was checked again since then. Press Refresh and review it once more." }, 409);
     }
     const publishedAt = new Date().toISOString();
-    await store.setJSON("live", { ...checked, publishedAt });
+    await store.setJSON("live", { ...checked, data: withoutBoard(checked.data), publishedAt });
     return json({ fileName: checked.fileName, publishedAt });
+}
+
+// Publishing used to put the Big Board live along with the Time Machine. This
+// takes the board out of what is public and keeps it under its own key.
+async function withholdBoard(store, live) {
+    await store.setJSON("board-held", live);
+    const withheld = { ...live, data: withoutBoard(live.data) };
+    await store.setJSON("live", withheld);
+    return withheld;
 }
 
 export default async function handler(request, context) {
@@ -101,16 +108,13 @@ export default async function handler(request, context) {
 
     try {
         if (request.method === "GET") {
-            const live = await store.get("live", { type: "json" });
-            if (!live) return json({ error: "Nothing published yet." }, 404);
+            let live = await store.get("live", { type: "json" });
+            if (hasBoard(live?.data)) live = await withholdBoard(store, live);
 
-            const board = new URL(request.url).searchParams.get("page") === "board";
-            // Files published before the board came from the workbook don't have it.
-            if (board && !hasBoard(live.data)) return json({ error: "Nothing published yet." }, 404);
-            const body = board
-                ? { prospects: toBoard(live.data) }
-                : withoutBoard(live.data);
-            return json({ ...body, publishedAt: live.publishedAt }, 200, PUBLIC_CACHE);
+            // The Big Board isn't public until someone releases it on purpose.
+            const isBoard = new URL(request.url).searchParams.get("page") === "board";
+            if (isBoard || !live) return json({ error: "Nothing published yet." }, 404);
+            return json({ ...live.data, publishedAt: live.publishedAt }, 200, PUBLIC_CACHE);
         }
         if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
         if (!(await isAdmin(request))) return json({ error: "Please log in again." }, 401);
