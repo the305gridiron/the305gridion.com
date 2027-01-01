@@ -1,5 +1,6 @@
 // Reads the show's episodes from the YouTube Data API.
 import axios from "axios";
+import { durationSeconds } from "./timestamps.js";
 
 const API = "https://www.googleapis.com/youtube/v3";
 const HIDDEN_TITLES = ["Private video", "Deleted video"];
@@ -92,6 +93,42 @@ export async function fetchAllVideos({ key, playlistId, get = axios.get }) {
         .sort(
             (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt),
         );
+}
+
+const SHORTEST_SHOW_SECONDS = 4 * 60; // leaves out Shorts
+
+// The channel's newest finished shows, whether or not they're in the playlist yet.
+export async function fetchRecentUploads({ key, channelId, get = axios.get }) {
+    const { data: uploads } = await get(`${API}/playlistItems`, {
+        params: {
+            part: "contentDetails",
+            maxResults: 50,
+            playlistId: channelId.replace(/^UC/, "UU"), // every channel's uploads playlist
+            key,
+        },
+    });
+    const ids = (uploads.items ?? []).map((item) => item.contentDetails.videoId);
+    if (!ids.length) return [];
+    const { data } = await get(`${API}/videos`, {
+        params: {
+            part: "snippet,contentDetails,status,liveStreamingDetails",
+            id: ids.join(","),
+            maxResults: 50,
+            key,
+        },
+    });
+    return (data.items ?? [])
+        .filter(({ snippet, contentDetails, status }) =>
+            snippet.liveBroadcastContent === "none" &&
+            status.privacyStatus === "public" &&
+            durationSeconds(contentDetails.duration) >= SHORTEST_SHOW_SECONDS)
+        .map(({ id, snippet, liveStreamingDetails }) => ({
+            videoId: id,
+            title: snippet.title,
+            description: snippet.description ?? "",
+            thumbnail: bestThumbnail(snippet.thumbnails),
+            publishedAt: liveStreamingDetails?.actualStartTime ?? snippet.publishedAt,
+        }));
 }
 
 export async function fetchLiveStream({ key, channelId, get = axios.get }) {

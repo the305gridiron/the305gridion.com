@@ -401,3 +401,11 @@
     min-height: 44px;
     padding: 0 var(--spacer-half);
 }
+
+/* A video's description, with its line breaks */
+.descriptionPreview {
+    font-size: var(--font-size-sm);
+    margin-top: var(--spacer-half);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
