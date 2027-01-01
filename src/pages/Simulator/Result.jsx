@@ -1,0 +1,101 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { loadDraftRoom, saveMock } from "@/admin/draftRoomAdmin";
+import { today } from "@/admin/today";
+import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
+import { OUR_SLOTS, fromTeam, toMock } from "@/simulator/engine";
+import { Difference } from "./Difference";
+import ShareCard from "./ShareCard";
+import adminStyles from "../Admin/FrontOffice.module.css";
+import styles from "./Simulator.module.css";
+
+const YEAR = FIRST_NEW_DRAFT_YEAR;
+
+// Keeps a draft as an unpublished mock. The server checks the login as well.
+function useSaveMock({ picks, players }) {
+    const queryClient = useQueryClient();
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+    const [savedVersion, setSavedVersion] = useState(null);
+
+    const save = async () => {
+        setBusy(true);
+        setError("");
+        try {
+            // Read again now, so the mock gets the next free version number.
+            const { results, mocks } = await loadDraftRoom(YEAR);
+            const version = Math.max(0, ...mocks.map((mock) => mock.version)) + 1;
+            await saveMock(
+                YEAR,
+                toMock({ picks, players, held: results.picks, version, date: today() }),
+            );
+            queryClient.invalidateQueries({ queryKey: ["draft_room_admin", YEAR] });
+            setSavedVersion(version);
+        } catch (err) {
+            setError(err.message);
+        }
+        setBusy(false);
+    };
+
+    return { save, busy, error, savedVersion };
+}
+
+function SaveButton({ save, busy, savedVersion }) {
+    return (
+        <button
+            type='button'
+            className={adminStyles.primaryBtn}
+            onClick={save}
+            disabled={busy || savedVersion !== null}
+        >
+            {busy ? "Saving…" : savedVersion !== null ? "Saved" : "Save as a mock draft"}
+        </button>
+    );
+}
+
+// The finished draft: a card to share, and every pick next to our rank.
+export default function Result({ picks, players, byKey, isAdmin }) {
+    const mock = useSaveMock({ picks, players });
+    const { error, savedVersion } = mock;
+    const drafted = useMemo(
+        () => OUR_SLOTS.map((slot) => byKey.get(picks[slot.overall - 1])),
+        [picks, byKey],
+    );
+
+    return (
+        <section className={`${styles.panel} ${styles.result}`}>
+            <div className={`${styles.panelHead} ${styles.headRow}`}>
+                <h2 className={styles.heading}>Your Dolphins draft</h2>
+                {isAdmin && <SaveButton {...mock} />}
+            </div>
+            {error && <p role='alert' className={`${adminStyles.error} ${styles.message}`}>Not saved. {error}</p>}
+            {savedVersion !== null && (
+                <p role='status' className={`${styles.saved} ${styles.message}`}>
+                    Saved as version {savedVersion}. Visitors can't see it until you publish it.{" "}
+                    <Link to='/admin/mocks'>Add your analysis in Mock drafts</Link>
+                </p>
+            )}
+            <div className={`${styles.scroller} ${styles.resultBody}`}>
+                <ShareCard players={drafted} />
+                <ol className={styles.resultList}>
+                    {OUR_SLOTS.map((slot) => {
+                        const player = byKey.get(picks[slot.overall - 1]);
+                        return (
+                            <li key={slot.overall}>
+                                <span className={styles.resultNumber}>{slot.overall}</span>
+                                <div>
+                                    <strong>{player.name}</strong>
+                                    <p className={styles.soft}>
+                                        {player.position}, {player.school}. Round {slot.round}{fromTeam(slot)}.
+                                    </p>
+                                </div>
+                                <Difference player={player} overall={slot.overall} />
+                            </li>
+                        );
+                    })}
+                </ol>
+            </div>
+        </section>
+    );
+}

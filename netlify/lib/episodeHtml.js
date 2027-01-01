@@ -170,6 +170,7 @@ const MAIN_PAGES = [
     "/schedule",
     "/prospects",
     "/mocks",
+    "/simulator",
     "/drafts",
     "/time-machine",
 ];

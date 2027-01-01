@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Play, Plus } from "lucide-react";
 import { deleteMock, saveMock } from "@/admin/draftRoomAdmin";
+import { today } from "@/admin/today";
 import { useUnsaved } from "@/admin/useUnsaved";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { useDraftRoomAdminQuery } from "@/hooks/useDraftRoomAdminQuery";
@@ -11,12 +12,6 @@ import { FormField } from "@/components/ui";
 import styles from "./FrontOffice.module.css";
 
 const YEAR = FIRST_NEW_DRAFT_YEAR;
-
-const today = () => {
-    const now = new Date();
-    const pad = (number) => String(number).padStart(2, "0");
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
 
 // Dates have no time, so they parse as midnight UTC.
 const formatDate = (date) =>
@@ -118,10 +113,13 @@ export default function MockDraftsAdmin() {
                         </li>
                     ))}
                 </ul>
-                <div>
+                <div className={styles.actions}>
                     <button type='button' className={styles.primaryBtn} onClick={() => open(newMock(data))}>
                         <Plus size={16} aria-hidden='true' /> New mock draft
                     </button>
+                    <Link to='/admin/simulator' className={styles.secondaryBtn}>
+                        <Play size={16} aria-hidden='true' /> Run the draft simulator
+                    </Link>
                 </div>
             </div>
         );

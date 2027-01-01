@@ -1,0 +1,1011 @@
+/* The draft simulator, a full-screen page of its own: a navy bar with the
+   site's hanging logo, who's on the clock, Miami's picks, then panels on a tinted canvas. Gray tint holds controls,
+   plain surface holds content, and orange means on the clock. From 850px wide the
+   page fits the window and each list scrolls on its own; below that it scrolls
+   like any page. Colors come from the site's variables, buttons from the admin. */
+main.simulator {
+    --early-color: hsl(354, 70%, 42%);
+    --late-color: hsl(140, 65%, 26%);
+    --sim-canvas: var(--slate-200);
+    --sim-border: var(--slate-300);
+    --sim-radius: var(--radius-small);
+    --sim-focus: var(--color-dolphins-navy);
+    --sim-top: var(--color-dolphins-navy);
+    --sim-top-edge: transparent;
+    --sim-logo: 65px;
+    --sim-inset: max(0.75rem, calc((100% - 1600px) / 2));
+    background-color: var(--sim-canvas);
+    min-height: 100dvh;
+    padding-bottom: 0;
+}
+
+[data-theme="dark"] main.simulator {
+    --early-color: hsl(354, 95%, 78%);
+    --late-color: hsl(140, 60%, 66%);
+    --sim-canvas: var(--page-background);
+    --sim-border: var(--rim-color);
+    --sim-radius: var(--radius-default);
+    --sim-focus: var(--color-dolphins-orange);
+    --sim-top: linear-gradient(hsl(207, 90%, 10%), hsl(207, 95%, 13%));
+    --sim-top-edge: var(--rim-color);
+}
+
+main.simulator :is(a, button, h2):focus-visible {
+    outline: 3px solid var(--sim-focus);
+}
+
+.heading {
+    color: var(--heading-color);
+    white-space: nowrap;
+    font-size: 1.5rem;
+    line-height: 1;
+    margin: 0;
+}
+
+.soft {
+    color: var(--text-soft-color);
+    font-size: var(--font-size-sm);
+    margin: 0;
+}
+
+/* The top bar */
+.topBar {
+    --sim-focus: var(--white-color);
+    align-items: center;
+    background: var(--sim-top);
+    border-bottom: 1px solid var(--sim-top-edge);
+    color: var(--white-color);
+    display: flex;
+    height: 3rem;
+    padding: 0 0.25rem 0 calc(1.5rem + var(--sim-logo));
+    position: relative;
+    z-index: 6;
+
+    h1 {
+        color: inherit;
+        flex: 1;
+        font-size: 1.125rem;
+        line-height: 1;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.topLink {
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: var(--control-radius);
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    gap: var(--spacer-quarter);
+    height: 44px;
+    justify-content: center;
+    min-width: 44px;
+    padding: 0;
+    white-space: nowrap;
+
+    &:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+        color: inherit;
+        text-decoration: none;
+    }
+}
+
+/* Always last: the site's theme switch moves itself to the end */
+.close {
+    order: 10;
+}
+
+/* The site header's logo, hanging over the bar below */
+.logo {
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-default);
+    height: var(--sim-logo);
+    left: 0.75rem;
+    overflow: hidden;
+    position: absolute;
+    top: 0.5rem;
+    width: var(--sim-logo);
+
+    img {
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+}
+
+[data-theme="dark"] .logo {
+    border: 1px solid hsla(187, 100%, 75%, 0.55);
+    box-shadow: 0 0 14px hsla(187, 86%, 50%, 0.35);
+}
+
+/* Notes and sources */
+.notes {
+    --footnotes-background: var(--surface-color);
+    --sim-focus: var(--heading-color);
+    background-color: var(--surface-color);
+    border: 1px solid var(--sim-border);
+    border-radius: var(--sim-radius);
+    color: var(--text-color);
+    margin: auto;
+    max-height: 80dvh;
+    overflow-y: auto;
+    padding: 0;
+    width: min(40rem, 100vw - 24px);
+
+    &::backdrop {
+        background-color: rgba(0, 0, 0, 0.45);
+    }
+
+    aside {
+        padding: var(--spacer);
+    }
+
+    a {
+        color: var(--admin-button);
+        text-decoration: underline;
+    }
+
+    ol {
+        margin: 0;
+        padding: 0;
+    }
+}
+
+.notesHead {
+    align-items: center;
+    background-color: var(--slate-100);
+    border-bottom: 1px solid var(--sim-border);
+    display: flex;
+    justify-content: space-between;
+    padding: 0.625rem var(--spacer);
+    position: sticky;
+    top: 0;
+}
+
+/* Miami's picks, in a full-width bar like a scores ticker */
+.picksBar {
+    background-color: var(--slate-100);
+    border-bottom: 1px solid var(--slate-300);
+    display: flex;
+}
+
+.ourPicks {
+    display: grid;
+    flex: 1;
+    grid-auto-columns: minmax(10.5rem, 1fr);
+    grid-auto-flow: column;
+    list-style: none;
+    margin: 0;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 0;
+    position: relative;
+    scrollbar-width: none;
+
+    li {
+        box-shadow: inset 0 3px 0 var(--pick-accent, transparent);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    li + li {
+        border-left: 1px solid var(--slate-300);
+    }
+}
+
+.pickMain {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    padding: 0.3rem 0.75rem 0.15rem;
+}
+
+.pickNumber {
+    color: var(--heading-color);
+    font-family: var(--font-family-header);
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.pickText {
+    color: var(--text-soft-color);
+    display: grid;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    min-width: 0;
+
+    > * {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    strong {
+        color: inherit;
+        font-size: 0.8125rem;
+        font-weight: var(--font-weight-normal);
+    }
+}
+
+.made .pickText strong,
+.next .pickText strong {
+    color: var(--text-strong-color);
+    font-weight: var(--font-weight-bold);
+}
+
+.pickFoot {
+    background-color: var(--slate-200);
+    color: var(--text-soft-color);
+    display: flex;
+    font-size: 0.75rem;
+    gap: var(--spacer-half);
+    justify-content: space-between;
+    line-height: 1.3;
+    padding: 0.15rem 0.75rem;
+    white-space: nowrap;
+}
+
+.ourPicks .made {
+    --pick-accent: var(--color-dolphins-teal);
+}
+
+.ourPicks .next {
+    --pick-accent: var(--color-dolphins-orange);
+    background-color: var(--surface-color);
+}
+
+.arrow {
+    align-items: center;
+    background-color: var(--surface-color);
+    border: 0;
+    color: var(--text-strong-color);
+    cursor: pointer;
+    display: flex;
+    flex: 0 0 2.25rem;
+    justify-content: center;
+
+    &:first-child {
+        border-right: 1px solid var(--slate-300);
+    }
+
+    &:last-child {
+        border-left: 1px solid var(--slate-300);
+    }
+
+    &:disabled {
+        color: var(--slate-400);
+        cursor: default;
+    }
+}
+
+/* Phones swipe */
+@media (max-width: 767.98px) {
+    .arrow {
+        display: none;
+    }
+}
+
+/* Who's picking */
+.clock {
+    align-items: center;
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--slate-300);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacer-three-quarter) var(--spacer);
+    /* Room for the logo, which scrolls out of sight once this sticks */
+    padding: 2.25rem var(--sim-inset) var(--spacer-three-quarter);
+    position: sticky;
+    top: -1.5rem;
+    z-index: 5;
+}
+
+.ourClock {
+    box-shadow: inset 3px 0 0 var(--color-dolphins-orange);
+}
+
+.overClock {
+    position: static;
+}
+
+.clockText {
+    flex: 1 1 16rem;
+
+    h2 {
+        color: var(--heading-color);
+        font-size: 1.5rem;
+        line-height: 1.1;
+        margin: 0 0 var(--spacer-quarter);
+    }
+
+    p {
+        font-size: 0.8125rem;
+        line-height: 1.3;
+    }
+}
+
+.clockActions {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--spacer-half);
+
+    button {
+        flex: 1 1 auto;
+        font-size: var(--font-size-sm);
+        justify-content: center;
+        padding-inline: var(--spacer-quarter);
+    }
+}
+
+/* The panels */
+.workspace {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+.panel {
+    background-color: var(--surface-color);
+    border: solid var(--sim-border);
+    border-width: 1px 0;
+}
+
+.panelHead {
+    background-color: var(--slate-100);
+    border-bottom: 1px solid var(--sim-border);
+    padding: 0.625rem 0.75rem;
+}
+
+.headRow {
+    align-items: center;
+    display: flex;
+    gap: var(--spacer);
+    justify-content: space-between;
+}
+
+.notice {
+    margin: 2.5rem auto 0;
+    max-width: 640px;
+    padding: 1.5rem;
+
+    p {
+        margin: 0;
+    }
+}
+
+/* On phones, one panel at a time */
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: var(--spacer-half) 0.75rem;
+
+    button:first-child {
+        border-radius: var(--control-radius) 0 0 var(--control-radius);
+    }
+
+    button:last-child {
+        border-radius: 0 var(--control-radius) var(--control-radius) 0;
+    }
+}
+
+.tabs button,
+.positions button,
+.rounds button {
+    background-color: var(--surface-color);
+    border: 1px solid var(--slate-300);
+    border-radius: var(--control-radius);
+    color: var(--text-strong-color);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    min-height: 44px;
+    padding: 0;
+
+    &[aria-pressed="true"] {
+        background-color: var(--admin-button);
+        border-color: transparent;
+        color: var(--admin-button-text);
+    }
+}
+
+.columns[data-tab="board"] .feedColumn,
+.columns[data-tab="picks"] .boardColumn {
+    display: none;
+}
+
+/* The board */
+.search,
+.teamFilter {
+    flex: 1;
+}
+
+.positions {
+    display: flex;
+    gap: var(--spacer-quarter);
+    margin-top: var(--spacer-half);
+
+    button {
+        flex: none;
+        min-width: 44px;
+        padding: 0 0.55rem;
+    }
+}
+
+.board {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+        align-items: center;
+        border-bottom: 1px solid var(--sim-border);
+        display: grid;
+        gap: 0 var(--spacer-three-quarter);
+        grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+        padding: var(--spacer-third) 0.75rem;
+    }
+}
+
+.more {
+    margin: 0.75rem;
+}
+
+.noMatch {
+    color: var(--text-soft-color);
+    margin: 0;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.rank {
+    color: var(--heading-color);
+    font-family: var(--font-family-header);
+    font-size: 1.6rem;
+    line-height: 1;
+    text-align: right;
+}
+
+.player {
+    background: none;
+    border: 0;
+    color: var(--text-soft-color);
+    cursor: pointer;
+    display: grid;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    line-height: 1.35;
+    min-height: 44px;
+    padding: 0;
+    text-align: left;
+
+    strong {
+        color: var(--heading-color);
+        font-size: var(--font-size-base);
+    }
+}
+
+.position {
+    background-color: var(--slate-100);
+    border-radius: var(--radius-small);
+    color: var(--text-strong-color);
+    display: inline-block;
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-bold);
+    min-width: 2.9rem;
+    padding: 0.05rem 0.35rem;
+    text-align: center;
+}
+
+.details {
+    display: grid;
+    gap: var(--spacer-half);
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: var(--spacer-half) 0;
+
+    p {
+        margin: 0;
+        max-width: 65ch;
+    }
+}
+
+/* College seasons. Wide ones scroll inside the player's row. */
+.seasons {
+    max-width: 44rem;
+    overflow-x: auto;
+
+    table {
+        border-collapse: collapse;
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.3;
+        width: 100%;
+    }
+
+    th,
+    td {
+        border-bottom: 1px solid var(--sim-border);
+        padding: 0.3rem 0.4rem;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    :is(th, td):is(:first-child, :nth-child(2)) {
+        text-align: left;
+    }
+
+    td:nth-child(2) {
+        white-space: normal;
+    }
+
+    thead th {
+        background-color: var(--slate-100);
+        color: var(--text-soft-color);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    abbr {
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--sim-focus);
+        outline-offset: -3px;
+    }
+}
+
+.transfer {
+    background-color: var(--selected-row-color);
+    border-radius: var(--radius-small);
+    color: var(--text-strong-color);
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-semibold);
+    margin-left: 0.4rem;
+    padding: 0 0.3rem;
+}
+
+.seasons .noStats {
+    color: var(--text-soft-color);
+    text-align: left;
+}
+
+.statsStatus {
+    border-top: 1px solid var(--sim-border);
+    display: grid;
+    font-size: var(--font-size-sm);
+    gap: var(--spacer-half);
+    justify-items: start;
+    padding: var(--spacer);
+
+    p {
+        margin: 0;
+    }
+
+    summary {
+        cursor: pointer;
+        min-height: 1.75rem;
+    }
+}
+
+/* The picks */
+.rounds {
+    display: grid;
+    gap: var(--spacer-quarter);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-top: var(--spacer-half);
+}
+
+/* As tall as the round buttons it stands in for */
+.needs {
+    align-items: center;
+    color: var(--text-soft-color);
+    display: flex;
+    font-size: var(--font-size-sm);
+    line-height: 1.2;
+    margin: var(--spacer-half) 0 0;
+    min-height: 44px;
+}
+
+.feed {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+        align-items: center;
+        border-bottom: 1px solid var(--sim-border);
+        display: grid;
+        font-size: 0.9375rem;
+        gap: 0 0.6rem;
+        grid-template-columns: 2.1rem 3.25rem minmax(0, 1fr) auto;
+        line-height: 1.3;
+        padding: var(--spacer-third) 0.75rem;
+    }
+
+    .ours {
+        background-color: var(--selected-row-color);
+    }
+
+    .now {
+        box-shadow: inset 3px 0 0 var(--color-dolphins-orange);
+    }
+}
+
+.difference {
+    color: var(--text-soft-color);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-bold);
+    min-width: 2.5rem;
+    position: relative;
+    text-align: right;
+}
+
+.early {
+    color: var(--early-color);
+}
+
+.late {
+    color: var(--late-color);
+}
+
+.overall {
+    color: var(--text-soft-color);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.team {
+    background-color: var(--slate-100);
+    border: 0;
+    border-radius: var(--radius-small);
+    color: var(--text-strong-color);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-bold);
+    min-height: 32px;
+    padding: 0;
+}
+
+.ours .team {
+    background-color: hsl(187, 86%, 27%);
+    color: var(--white-color);
+}
+
+/* The finished draft: the card to share beside the picks */
+.result {
+    margin: 0.75rem auto 0;
+    max-width: 1000px;
+}
+
+.resultBody {
+    display: grid;
+    gap: var(--spacer);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.75rem;
+}
+
+.share {
+    align-self: start;
+    display: grid;
+    gap: var(--spacer-three-quarter);
+    justify-self: center;
+    max-width: 24rem;
+    width: 100%;
+
+    img,
+    .cardSpace {
+        aspect-ratio: 4 / 5;
+        border-radius: var(--sim-radius);
+        display: block;
+        height: auto;
+        width: 100%;
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.cardSpace {
+    align-content: center;
+    background-color: var(--slate-100);
+    color: var(--text-soft-color);
+    text-align: center;
+}
+
+/* Above the card, so a short screen never hides the buttons */
+.shareActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacer-half);
+    order: -1;
+
+    > * {
+        flex: 1;
+        justify-content: center;
+        text-decoration: none;
+    }
+
+    .facebook,
+    p {
+        flex-basis: 100%;
+    }
+
+    p {
+        color: var(--text-soft-color);
+        font-size: 0.875rem;
+    }
+}
+
+.resultList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+        border-bottom: 1px solid var(--sim-border);
+        display: grid;
+        gap: var(--spacer-three-quarter);
+        grid-template-columns: 3.6rem minmax(0, 1fr) auto;
+        padding: 0.55rem 0;
+    }
+
+    li:last-child {
+        border-bottom: 0;
+    }
+
+    strong {
+        color: var(--heading-color);
+        font-size: 1.0625rem;
+    }
+}
+
+.resultNumber {
+    color: var(--accent-text-color);
+    font-family: var(--font-family-header);
+    font-size: 2.1rem;
+    line-height: 1;
+    text-align: right;
+}
+
+.message {
+    border-bottom: 1px solid var(--sim-border);
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+}
+
+.saved {
+    background-color: var(--selected-row-color);
+
+    a {
+        color: var(--heading-color);
+        text-decoration: underline;
+    }
+}
+
+@media (max-width: 849.98px) {
+    /* The switch above already names the panel */
+    .columns .heading,
+    .topLinkText {
+        clip-path: inset(50%);
+        height: 1px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+        width: 1px;
+    }
+
+    .headRow {
+        position: relative;
+    }
+
+    /* One row that swipes, out to the panel's edges */
+    .positions {
+        margin-inline: -0.75rem;
+        overflow-x: auto;
+        padding-inline: 0.75rem;
+        scrollbar-width: none;
+    }
+}
+
+@media (min-width: 850px) {
+    main.simulator {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        min-height: 600px;
+        --sim-logo: 85px;
+        --sim-text-start: calc(var(--sim-inset) + var(--sim-logo) + 1.75rem);
+    }
+
+    .topBar {
+        flex: none;
+        gap: var(--spacer-half);
+        height: 3.25rem;
+        padding: 0 var(--sim-inset) 0 var(--sim-text-start);
+
+        h1 {
+            font-size: 1.5rem;
+        }
+    }
+
+    .topLink {
+        height: 36px;
+        padding: 0 0.625rem;
+    }
+
+    .logo {
+        left: calc(var(--sim-inset) + 0.75rem);
+        top: 0.75rem;
+    }
+
+    .picksBar {
+        flex: none;
+    }
+
+    .clock {
+        flex: none;
+        min-height: 4.5rem;
+        padding-block: var(--spacer-three-quarter);
+        padding-left: var(--sim-text-start);
+        position: static;
+    }
+
+    .clockActions {
+        flex: 0 0 auto;
+
+        button {
+            flex: none;
+            padding-inline: var(--spacer);
+        }
+    }
+
+    .clock button,
+    .panel .headRow button,
+    .board button:not(.player),
+    .more {
+        font-size: var(--font-size-sm);
+        min-height: 36px;
+    }
+
+    .tabs {
+        display: none;
+    }
+
+    /* Each list scrolls inside its panel */
+    .workspace {
+        display: grid;
+        flex: 1;
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+        min-height: 0;
+        padding: 0.75rem var(--sim-inset);
+    }
+
+    .columns {
+        display: grid;
+        gap: 0.75rem;
+        grid-template: minmax(0, 1fr) / minmax(0, 1.6fr) minmax(24rem, 1fr);
+        min-height: 0;
+    }
+
+    .panel,
+    .columns[data-tab] .panel {
+        border-radius: var(--sim-radius);
+        border-width: 1px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .panelHead {
+        flex: none;
+    }
+
+    .scroller {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    /* Mac scrollbars float over the lists, so what's on the right keeps clear */
+    :is(.board, .feed) li {
+        padding-right: 1.5rem;
+    }
+
+    /* Rings drawn outside would be cut off by the list */
+    main.simulator .scroller :is(a, button):focus-visible {
+        outline-offset: -3px;
+    }
+
+    .details {
+        grid-column: 2 / -1;
+    }
+
+    .search {
+        flex: 0 1 20rem;
+    }
+
+    .teamFilter {
+        flex: 0 1 11rem;
+    }
+
+    .positions {
+        flex-wrap: wrap;
+    }
+
+    .positions button,
+    .rounds button {
+        min-height: 32px;
+        min-width: 36px;
+    }
+
+    .needs {
+        min-height: 32px;
+    }
+
+    .notice,
+    .result {
+        width: 100%;
+    }
+
+    .result {
+        margin-top: 0;
+    }
+
+    .notice {
+        align-self: start;
+        margin-top: 4rem;
+    }
+
+    .resultWrap {
+        min-height: 0;
+    }
+
+    .result {
+        max-height: 100%;
+    }
+
+    /* As tall as the window allows, with the buttons still showing */
+    .resultBody {
+        gap: 1.5rem;
+        grid-template-columns: min(24rem, 42%, (100dvh - 22rem) * 0.8) minmax(0, 1fr);
+        padding-right: 1.5rem;
+    }
+}
+
+@media (min-width: 992px) {
+    main.simulator {
+        --sim-logo: 100px;
+    }
+}
+
+/* Fingers need bigger buttons, whatever the width */
+@media (min-width: 850px) and (pointer: coarse) {
+    .topLink,
+    .clock button,
+    .panel .headRow button,
+    .board button:not(.player),
+    .positions button,
+    .rounds button,
+    .needs {
+        min-height: 44px;
+    }
+}
