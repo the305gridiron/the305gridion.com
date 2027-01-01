@@ -26,7 +26,7 @@
 
 .compactHero h1 {
     font-size: var(--font-size-h2);
-    margin-bottom: var(--spacer-three-quarter);
+    margin-bottom: 0;
 }
 
 .heading {
@@ -42,63 +42,130 @@
     margin: 0;
 }
 
-/* Miami's picks, in the hero */
+/* Miami's picks, in a full-width bar like a scores ticker */
+.picksBar {
+    background-color: var(--slate-100);
+    border-bottom: 1px solid var(--slate-300);
+    display: flex;
+}
+
 .ourPicks {
     display: grid;
-    gap: var(--spacer-half);
-    grid-auto-columns: 9rem;
+    flex: 1;
+    grid-auto-columns: minmax(10.5rem, 1fr);
     grid-auto-flow: column;
     list-style: none;
     margin: 0;
+    min-width: 0;
     overflow-x: auto;
-    padding: 2px var(--spacer);
+    padding: 0;
+    position: relative;
+    scrollbar-width: none;
 
     li {
-        background-color: hsla(200, 92%, 10%, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: var(--radius-default);
-        color: hsl(196, 30%, 86%);
+        box-shadow: inset 0 3px 0 var(--pick-accent, transparent);
         display: flex;
         flex-direction: column;
-        font-size: 0.8125rem;
-        line-height: var(--line-height-sm);
-        gap: 0.2rem;
-        min-height: 3.75rem;
-        padding: 0.45rem 0.6rem;
+        min-width: 0;
     }
 
-    strong {
-        color: var(--white-color);
-        font-size: 0.8125rem;
+    li + li {
+        border-left: 1px solid var(--slate-300);
+    }
+}
+
+.pickMain {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    padding: 0.3rem 0.75rem 0.15rem;
+}
+
+.pickNumber {
+    color: var(--heading-color);
+    font-family: var(--font-family-header);
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.pickText {
+    color: var(--text-soft-color);
+    display: grid;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    min-width: 0;
+
+    > * {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+
+    strong {
+        color: inherit;
+        font-size: 0.8125rem;
+        font-weight: var(--font-weight-normal);
+    }
 }
 
-.slotLine {
-    align-items: baseline;
+.made .pickText strong,
+.next .pickText strong {
+    color: var(--text-strong-color);
+    font-weight: var(--font-weight-bold);
+}
+
+.pickFoot {
+    background-color: var(--slate-200);
+    color: var(--text-soft-color);
     display: flex;
+    font-size: 0.75rem;
     gap: var(--spacer-half);
     justify-content: space-between;
+    line-height: 1.3;
+    padding: 0.15rem 0.75rem;
     white-space: nowrap;
 }
 
-.pickNumber {
-    color: var(--white-color);
-    font-family: var(--font-family-header);
-    font-size: 1.4rem;
-    line-height: 1;
+.ourPicks .made {
+    --pick-accent: var(--color-dolphins-teal);
 }
 
 .ourPicks .next {
-    border-color: var(--color-dolphins-orange);
-    box-shadow: 0 0 0 1px var(--color-dolphins-orange);
+    --pick-accent: var(--color-dolphins-orange);
+    background-color: var(--surface-color);
 }
 
-.ourPicks .made {
-    background-color: hsla(187, 86%, 24%, 0.92);
-    border-color: var(--color-dolphins-teal-lighter);
+.arrow {
+    align-items: center;
+    background-color: var(--surface-color);
+    border: 0;
+    color: var(--text-strong-color);
+    cursor: pointer;
+    display: flex;
+    flex: 0 0 2.25rem;
+    justify-content: center;
+
+    &:first-child {
+        border-right: 1px solid var(--slate-300);
+    }
+
+    &:last-child {
+        border-left: 1px solid var(--slate-300);
+    }
+
+    &:disabled {
+        color: var(--slate-400);
+        cursor: default;
+    }
+}
+
+/* Phones swipe */
+@media (max-width: 767.98px) {
+    .arrow {
+        display: none;
+    }
 }
 
 /* Who's picking */
@@ -451,13 +518,12 @@
         scrollbar-gutter: stable;
     }
 
+    /* Mac scrollbars float over the list, so the numbers keep clear of them */
+    .feed li {
+        padding-right: 1.5rem;
+    }
+
     .result ol {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (min-width: 992px) {
-    .ourPicks {
-        grid-auto-columns: minmax(0, 1fr);
     }
 }

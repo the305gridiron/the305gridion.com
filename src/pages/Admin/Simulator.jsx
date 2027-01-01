@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { loadDraftRoom, saveMock } from "@/admin/draftRoomAdmin";
 import { today } from "@/admin/today";
 import { Footnotes, Hero, PageTitle } from "@/components/layout";
@@ -71,41 +72,85 @@ function Difference({ player, overall }) {
     );
 }
 
-// Miami's picks, filling in as the draft goes.
+// Miami's picks in a scores-style bar, filling in as the draft goes.
 function OurPicks({ picks, byKey }) {
     const listRef = useRef(null);
+    const [canScroll, setCanScroll] = useState({ back: false, on: false });
     const nextSlot = OUR_SLOTS.find((slot) => slot.overall > picks.length);
     const nextOverall = nextSlot?.overall;
 
-    // On phones the row scrolls sideways, so keep the next pick in sight.
+    const checkScroll = () => {
+        const { scrollLeft, clientWidth, scrollWidth } = listRef.current;
+        const back = scrollLeft > 1;
+        const on = scrollLeft + clientWidth < scrollWidth - 1;
+        setCanScroll((was) => (was.back === back && was.on === on ? was : { back, on }));
+    };
+
+    useEffect(() => {
+        const observer = new ResizeObserver(checkScroll);
+        observer.observe(listRef.current);
+        return () => observer.disconnect();
+    }, []);
+
+    // Where the bar scrolls sideways, keep the next pick in sight.
     useEffect(() => {
         const list = listRef.current;
         const item = list.querySelector("[data-next]") ?? list.lastElementChild;
         list.scrollLeft = item.offsetLeft - list.firstElementChild.offsetLeft;
     }, [nextOverall]);
 
+    const scroll = (direction) => {
+        const list = listRef.current;
+        list.scrollBy({ left: direction * list.clientWidth * 0.75, behavior: "smooth" });
+    };
+
+    const arrow = (direction, label, Icon, isEnabled) =>
+        (canScroll.back || canScroll.on) && (
+            <button
+                type='button'
+                className={styles.arrow}
+                aria-label={label}
+                disabled={!isEnabled}
+                onClick={() => scroll(direction)}
+            >
+                <Icon size={18} aria-hidden='true' />
+            </button>
+        );
+
     return (
-        <ol className={styles.ourPicks} ref={listRef} aria-label="Miami's picks">
-            {OUR_SLOTS.map((slot) => {
-                const player = byKey.get(picks[slot.overall - 1]);
-                const isNext = slot === nextSlot;
-                return (
-                    <li
-                        key={slot.overall}
-                        className={player ? styles.made : isNext ? styles.next : ""}
-                        data-next={isNext || undefined}
-                    >
-                        <span className={styles.slotLine}>
-                            <span className={styles.pickNumber}>No. {slot.overall}</span>
-                            <span>Round {slot.round}</span>
-                        </span>
-                        {player && <strong>{player.name}, {player.position}</strong>}
-                        {isNext && <strong>{isOurTurn(picks) ? "On the clock" : "Up next"}</strong>}
-                        {!player && !isNext && slot.from && <span>From the {TEAM_NAMES[slot.from]}</span>}
-                    </li>
-                );
-            })}
-        </ol>
+        <div className={styles.picksBar}>
+            {arrow(-1, "Earlier Miami picks", ChevronLeft, canScroll.back)}
+            <ol className={styles.ourPicks} ref={listRef} onScroll={checkScroll} aria-label="Miami's picks">
+                {OUR_SLOTS.map((slot) => {
+                    const player = byKey.get(picks[slot.overall - 1]);
+                    const isNext = slot === nextSlot;
+                    const status = isOurTurn(picks) ? "On the clock" : "Up next";
+                    return (
+                        <li
+                            key={slot.overall}
+                            className={player ? styles.made : isNext ? styles.next : ""}
+                            data-next={isNext || undefined}
+                        >
+                            <div className={styles.pickMain}>
+                                <span className={styles.pickNumber}>
+                                    <span className={adminStyles.srOnly}>No. </span>
+                                    {slot.overall}
+                                </span>
+                                <span className={styles.pickText}>
+                                    <strong>{player ? player.name : isNext ? status : "No pick yet"}</strong>
+                                    {player && <span>{player.position}, {player.school}</span>}
+                                </span>
+                            </div>
+                            <div className={styles.pickFoot}>
+                                <span>Round {slot.round}</span>
+                                {slot.from && <span>From {TEAM_NAMES[slot.from]}</span>}
+                            </div>
+                        </li>
+                    );
+                })}
+            </ol>
+            {arrow(1, "Later Miami picks", ChevronRight, canScroll.on)}
+        </div>
     );
 }
 
@@ -445,9 +490,9 @@ function DraftRoom({ players }) {
             <div ref={topRef} className={styles.compactHero}>
                 <Hero>
                     <Hero.Title>{YEAR} Draft Simulator</Hero.Title>
-                    <OurPicks picks={picks} byKey={byKey} />
                 </Hero>
             </div>
+            <OurPicks picks={picks} byKey={byKey} />
 
             <div className={styles.clock}>
                 <div className={styles.clockInner}>
