@@ -8,18 +8,21 @@ import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
 
 import styles from "./MockDrafts.module.css";
 
+// Dates have no time, so they parse as midnight UTC. Reading them in local time
+// would show the day before in the US.
 const formatDate = (date) =>
     new Date(date).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
+        timeZone: "UTC",
     });
 
 // Mocks carry a publish date but no draft year. The draft is in late April, so
 // anything from May on is about the following year's draft.
 const getDraftYear = (date) => {
     const published = new Date(date);
-    const isAfterDraft = published.getMonth() >= 4;
-    return published.getFullYear() + (isAfterDraft ? 1 : 0);
+    const isAfterDraft = published.getUTCMonth() >= 4;
+    return published.getUTCFullYear() + (isAfterDraft ? 1 : 0);
 };
 
 export default function MockDrafts() {
@@ -84,6 +87,10 @@ export default function MockDrafts() {
                         currentDraft
                             ? [
                                   {
+                                      label: "Published",
+                                      value: formatDate(currentDraft.date),
+                                  },
+                                  {
                                       label: "Dolphins picks",
                                       value: currentDraftData.length,
                                   },
@@ -105,7 +112,7 @@ export default function MockDrafts() {
                             value={currentDraft.id}
                             options={draftVersions.map((v) => ({
                                 value: v.id,
-                                label: `Version ${v.id} • ${formatDate(v.date)}`,
+                                label: `Version ${v.id}`,
                             }))}
                             onChange={(next) =>
                                 setFilters({ year, version: next })
