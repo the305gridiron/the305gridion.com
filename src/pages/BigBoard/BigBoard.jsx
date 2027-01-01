@@ -71,6 +71,14 @@ export default function BigBoard() {
         ? requestedPosition
         : "ALL";
 
+    const shown = prospectsByPosition[position];
+    let result = null;
+    if (shown.length > 0) {
+        result = <FilterBar.Count value={shown.length} unit='prospect' />;
+    } else if (!isLoading && isUpcoming) {
+        result = "Coming soon";
+    }
+
     return (
         <>
             <PageTitle title='Top 150 Prospects - The 305 Gridiron' />
@@ -89,7 +97,7 @@ export default function BigBoard() {
                         </ul>
                     </Hero.Promo>
                 </Hero>
-                <FilterBar>
+                <FilterBar result={result}>
                     <FilterBar.Year
                         label='Draft year'
                         value={year}
@@ -142,7 +150,7 @@ export default function BigBoard() {
                     {!isLoading && prospects.length > 0 && (
                         <div className={styles.board}>
                             <ProspectTable
-                                prospects={prospectsByPosition[position]}
+                                prospects={shown}
                             />
                         </div>
                     )}

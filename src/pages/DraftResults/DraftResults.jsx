@@ -18,6 +18,13 @@ export default function DraftResults() {
     const { data: udfa = [] } = useTransactionQuery("udfa");
     const isUpcoming = year > DEFAULT_DRAFT_YEAR && draftPicks.length === 0;
 
+    let result = null;
+    if (draftPicks.length > 0) {
+        result = <FilterBar.Count value={draftPicks.length} unit='pick' />;
+    } else if (isUpcoming) {
+        result = "Coming soon";
+    }
+
     return (
         <>
             <PageTitle title='NFL Draft Results - The 305 Gridiron' />
@@ -31,7 +38,7 @@ export default function DraftResults() {
                     </Hero.Promo>
                 </Hero>
 
-                <FilterBar>
+                <FilterBar result={result}>
                     <FilterBar.Year
                         label='Draft year'
                         value={year}

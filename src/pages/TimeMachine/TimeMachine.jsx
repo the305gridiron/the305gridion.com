@@ -103,7 +103,7 @@ function TimeMachineTool({ data }) {
         <>
             <div className={styles.page}>
                 <TimeMachineHero />
-                <FilterBar>
+                <FilterBar result={`#${result.overallRank} overall`}>
                     <FilterSearch
                         id='filter-player'
                         label='2027 prospect'

@@ -20,7 +20,15 @@ export default function Schedule() {
             .sort((a, b) => a.week - b.week);
     const preseasonGames = gamesFor("PRE");
     const regularSeasonGames = gamesFor("REGULAR");
-    const hasGames = preseasonGames.length > 0 || regularSeasonGames.length > 0;
+    const gameCount = preseasonGames.length + regularSeasonGames.length;
+    const hasGames = gameCount > 0;
+
+    let result = null;
+    if (hasGames) {
+        result = <FilterBar.Count value={gameCount} unit='game' />;
+    } else if (schedule) {
+        result = "Coming soon";
+    }
 
     return (
         <>
@@ -35,7 +43,7 @@ export default function Schedule() {
                     </Hero.Promo>
                 </Hero>
 
-                <FilterBar narrow>
+                <FilterBar narrow result={result}>
                     <FilterBar.Year
                         label='Season'
                         value={year}
