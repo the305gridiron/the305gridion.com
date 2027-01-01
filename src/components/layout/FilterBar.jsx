@@ -1,4 +1,6 @@
 import { Children } from "react";
+import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { GlassEdge } from "@/components/ui";
 import styles from "./FilterBar.module.css";
@@ -9,7 +11,8 @@ import styles from "./FilterBar.module.css";
 // stats: [{ label, value, wide }], the numbers behind the current filters.
 // Mark a long value, such as a name, as wide. status is shown when there are
 // no stats, such as "Coming soon".
-function FilterBar({ narrow = false, stats = [], status = "", children }) {
+// action: { label, value, to }, a link to another page, as the bar's last section.
+function FilterBar({ narrow = false, stats = [], status = "", action, children }) {
     const filterCount = Children.toArray(children).length;
     if (filterCount === 0) return null;
 
@@ -35,6 +38,14 @@ function FilterBar({ narrow = false, stats = [], status = "", children }) {
                         </dl>
                     ) : (
                         status && <p className={styles.status}>{status}</p>
+                    )}
+                    {action && (
+                        <Link className={styles.action} to={action.to}>
+                            <span className={styles.actionLabel}>{action.label}</span>
+                            <span className={styles.actionValue}>
+                                {action.value} <ChevronRight size={18} aria-hidden='true' />
+                            </span>
+                        </Link>
                     )}
                 </div>
             </div>

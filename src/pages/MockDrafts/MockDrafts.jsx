@@ -1,13 +1,11 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
-import { Play } from "lucide-react";
 
 import { FilterBar, Hero, PageTitle } from "@/components/layout";
 import { ComingSoon, DraftList } from "@/components/draft";
 import { useFilterParams } from "@/hooks/useFilterParams";
 import { useMockDraftsQuery } from "@/hooks/useMockDraftsQuery";
 import { byDraftOrder } from "@/utils/draftOrder";
-import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS, FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
+import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
 
 import styles from "./MockDrafts.module.css";
 
@@ -102,6 +100,7 @@ export default function MockDrafts() {
                             : []
                     }
                     status='Coming soon'
+                    action={{ label: "Think you can do better?", value: "Make your own", to: "/simulator" }}
                 >
                     <FilterBar.Year
                         label='Draft year'
@@ -124,15 +123,6 @@ export default function MockDrafts() {
                         />
                     )}
                 </FilterBar>
-
-                <p className={styles.simulator}>
-                    <span>
-                        Think you can do better? Make Miami's {FIRST_NEW_DRAFT_YEAR} picks yourself.
-                    </span>
-                    <Link to='/simulator'>
-                        <Play size={16} aria-hidden='true' /> Run your own mock draft
-                    </Link>
-                </p>
 
                 {currentDraft ? (
                     <main className='container-fluid'>
