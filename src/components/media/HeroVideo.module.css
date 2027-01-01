@@ -48,10 +48,21 @@
     text-transform: uppercase;
 }
 
+.title a {
+    color: inherit;
+}
+
+.date {
+    color: var(--color-light-gray);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--spacer-half);
+}
+
 .description {
     font-size: 1rem;
     font-weight: 300;
     line-height: 1.6;
+    white-space: pre-line;
 }
 
 .heroCTA {

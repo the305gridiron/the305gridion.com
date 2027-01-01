@@ -1,0 +1,24 @@
+.more {
+    padding-top: var(--spacer-double);
+}
+
+.moreHeader {
+    align-items: baseline;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 var(--spacer-double);
+
+    h2 {
+        margin: 0;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .moreHeader {
+        padding: 0;
+    }
+
+    .more > :last-child {
+        padding-top: var(--spacer);
+    }
+}

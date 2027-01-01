@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import {
     Home,
+    Episode,
     BigBoard,
     MockDrafts,
     DraftResults,
@@ -25,6 +26,11 @@ function App() {
                 <Routes>
                     <Route path='/' element={<Layout />}>
                         <Route index element={<Home />} />
+                        <Route path='/episodes/:episode' element={<Episode />} />
+                        <Route
+                            path='/episodes'
+                            element={<Navigate to='/' replace />}
+                        />
                         <Route path='/prospects/*' element={<BigBoard />} />
                         <Route path='/mocks/*' element={<MockDrafts />} />
                         <Route path='/drafts/*' element={<DraftResults />} />
