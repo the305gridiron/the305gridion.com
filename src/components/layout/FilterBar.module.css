@@ -199,32 +199,32 @@
     }
 }
 
-/* A way to another page. Tinted, so it reads as a button and not a filter.
+/* A way to another page: a solid button, so it can't be taken for a filter.
    On phones it's the bar's bottom row. */
 .action {
     align-items: center;
-    background-color: var(--filter-hover);
-    border-radius: 0 0 var(--filter-radius) var(--filter-radius);
-    border-top: 1px solid var(--filter-border);
-    color: var(--filter-text);
+    background-color: var(--color-dolphins-orange);
+    border-radius: 0.75rem;
+    color: var(--color-dolphins-navy-deep);
     display: flex;
-    flex: 1 0 100%;
-    gap: var(--spacer-half);
-    justify-content: space-between;
-    min-height: 3rem;
-    padding: 0 var(--spacer);
+    flex: 1 0 auto;
+    font-weight: var(--font-weight-bold);
+    gap: var(--spacer-quarter);
+    justify-content: center;
+    margin: var(--spacer-half);
+    min-height: 2.75rem;
+    padding: 0 var(--spacer-three-quarter) 0 var(--spacer);
     text-decoration: none;
     transition: background-color 0.2s ease;
     white-space: nowrap;
 
     svg {
-        color: var(--filter-accent);
         transition: transform 0.2s ease;
     }
 
     &:hover {
-        background-color: color-mix(in srgb, var(--filter-accent) 16%, transparent);
-        color: var(--filter-text);
+        background-color: var(--color-dolphins-orange-light);
+        color: var(--color-dolphins-navy-deep);
         text-decoration: none;
 
         svg {
@@ -233,29 +233,8 @@
     }
 
     &:focus-visible {
-        box-shadow: inset 0 0 0 2px var(--filter-accent);
+        box-shadow: inset 0 0 0 2px var(--color-dolphins-navy-deep);
         outline: none;
-    }
-}
-
-.actionLabel {
-    color: var(--filter-label);
-    font-size: 0.8125rem;
-    line-height: 1.3;
-}
-
-.actionValue {
-    align-items: center;
-    display: flex;
-    font-size: 1.0625rem;
-    font-weight: var(--font-weight-semibold);
-    gap: var(--spacer-quarter);
-}
-
-/* Both halves stay on one line on the smallest phones */
-@media screen and (max-width: 379.98px) {
-    .actionValue {
-        font-size: 0.9375rem;
     }
 }
 
@@ -350,14 +329,7 @@
     }
 
     .action {
-        align-items: flex-start;
-        border-left: 1px solid var(--filter-border);
-        border-radius: 0 var(--filter-radius) var(--filter-radius) 0;
-        border-top: 0;
         flex: 0 0 auto;
-        flex-direction: column;
-        gap: 0.125rem;
-        justify-content: center;
     }
 
     /* Makes room for the action */

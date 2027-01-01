@@ -40,13 +40,7 @@ export default function Episode() {
     return (
         <>
             <PageTitle title={episodeTitle(view.episode)} />
-            <HeroVideo
-                key={view.episode.videoId}
-                video={view.episode}
-                titleAs='h1'
-                showDate
-                showPlayer
-            />
+            <HeroVideo key={view.episode.videoId} video={view.episode} />
             <main className={`container ${styles.more}`}>
                 <div className={styles.moreHeader}>
                     <h2>More Episodes</h2>

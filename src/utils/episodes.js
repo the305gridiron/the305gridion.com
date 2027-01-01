@@ -21,6 +21,20 @@ export const slugify = (text) =>
         .slice(0, 80)
         .replace(/-+$/, "");
 
+// The draft tools beside the latest video on the homepage.
+export const HOME_TOOLS = [
+    {
+        path: "/simulator",
+        name: "Mock Draft Simulator",
+        text: "Make Miami's 2027 picks and get a grade on every one.",
+    },
+    {
+        path: "/time-machine",
+        name: "Draft Time Machine",
+        text: "See where a 2027 prospect would have gone in any of the last ten drafts.",
+    },
+];
+
 // The YouTube ID at the end is what finds the episode, so links keep working
 // when a title is edited on YouTube.
 export const episodePath = ({ title, videoId }) => {
