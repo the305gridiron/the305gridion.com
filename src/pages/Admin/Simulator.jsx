@@ -10,6 +10,7 @@ import { Footnotes, PageTitle, ThemeToggle } from "@/components/layout";
 import { FormField } from "@/components/ui";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";
+import { useCollegeStats } from "@/hooks/useCollegeStats";
 import { TEAM_NAMES, TEAM_NEEDS } from "@/simulator/draft2027";
 import {
     OUR_SLOTS,
@@ -25,6 +26,7 @@ import {
     toMock,
     undoOurPick,
 } from "@/simulator/engine";
+import { SeasonTable, StatsStatus } from "./CollegeStats";
 import adminStyles from "./FrontOffice.module.css";
 import styles from "./Simulator.module.css";
 
@@ -97,7 +99,7 @@ function Difference({ player, overall }) {
 }
 
 // Where the numbers come from, out of the draft's way.
-function Notes() {
+function Notes({ players, college }) {
     const dialogRef = useRef(null);
     const close = () => dialogRef.current.close();
 
@@ -118,19 +120,20 @@ function Notes() {
                     <button type='button' className={adminStyles.secondaryBtn} onClick={close}>Close</button>
                 </div>
                 <Footnotes notes={NOTES} />
+                <StatsStatus players={players} college={college} />
             </dialog>
         </>
     );
 }
 
-function TopBar() {
+function TopBar(props) {
     return (
         <header className={styles.topBar}>
             <Link to='/' className={styles.logo}>
                 <img src={Logo} alt='The 305 Gridiron Logo' />
             </Link>
             <h1>{YEAR} Draft Simulator</h1>
-            <Notes />
+            <Notes {...props} />
             <ThemeToggle />
             <Tooltip title='Back to Mock drafts'>
                 <Link to='/admin/mocks' className={`${styles.topLink} ${styles.close}`}>
@@ -223,7 +226,7 @@ function OurPicks({ picks, byKey }) {
     );
 }
 
-function Board({ players, picks, onDraft }) {
+function Board({ players, picks, college, onDraft }) {
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState("");
     const [limit, setLimit] = useState(PAGE_SIZE);
@@ -318,6 +321,7 @@ function Board({ players, picks, onDraft }) {
                                     <div className={styles.details}>
                                         <p className={styles.soft}>{facts.join(". ")}.</p>
                                         {player.profile && <p>{player.profile}</p>}
+                                        <SeasonTable player={player} college={college} />
                                     </div>
                                 )}
                             </li>
@@ -504,7 +508,7 @@ function Result({ picks, players, byKey }) {
     );
 }
 
-function DraftRoom({ players }) {
+function DraftRoom({ players, college }) {
     const byKey = useMemo(() => new Map(players.map((player) => [player.key, player])), [players]);
     const othersBoard = useMemo(() => rankForOthers(players), [players]);
     const [picks, setPicks] = useState(() => readPicks(byKey));
@@ -628,7 +632,7 @@ function DraftRoom({ players }) {
                         </div>
                         <div className={styles.columns} data-tab={tab}>
                             <section className={`${styles.panel} ${styles.boardColumn}`}>
-                                <Board players={players} picks={picks} onDraft={draft} />
+                                <Board players={players} picks={picks} college={college} onDraft={draft} />
                             </section>
                             <section className={`${styles.panel} ${styles.feedColumn}`}>
                                 <PickFeed picks={picks} byKey={byKey} />
@@ -647,13 +651,14 @@ export default function Simulator() {
     // background can't change a draft that's under way.
     const [players, setPlayers] = useState(null);
     if (!players && data?.prospects.length) setPlayers(buildPlayers(data.prospects));
+    const college = useCollegeStats(players);
 
     return (
         <main className={`${adminStyles.frontOffice} ${styles.simulator}`}>
             <PageTitle title='Draft Simulator - The 305 Gridiron' />
-            <TopBar />
+            <TopBar players={players} college={college} />
             {players ? (
-                <DraftRoom players={players} />
+                <DraftRoom players={players} college={college} />
             ) : (
                 <div className={styles.workspace}>
                     <div className={`${styles.panel} ${styles.notice}`}>

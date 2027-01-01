@@ -511,12 +511,92 @@ main.simulator :is(a, button, h2):focus-visible {
 .details {
     display: grid;
     gap: var(--spacer-half);
-    grid-column: 2 / -1;
-    max-width: 65ch;
+    grid-column: 1 / -1;
+    min-width: 0;
     padding: var(--spacer-half) 0;
 
     p {
         margin: 0;
+        max-width: 65ch;
+    }
+}
+
+/* College seasons. Wide ones scroll inside the player's row. */
+.seasons {
+    max-width: 44rem;
+    overflow-x: auto;
+
+    table {
+        border-collapse: collapse;
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.3;
+        width: 100%;
+    }
+
+    th,
+    td {
+        border-bottom: 1px solid var(--sim-border);
+        padding: 0.3rem 0.4rem;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    :is(th, td):is(:first-child, :nth-child(2)) {
+        text-align: left;
+    }
+
+    td:nth-child(2) {
+        white-space: normal;
+    }
+
+    thead th {
+        background-color: var(--slate-100);
+        color: var(--text-soft-color);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    abbr {
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--sim-focus);
+        outline-offset: -3px;
+    }
+}
+
+.transfer {
+    background-color: var(--selected-row-color);
+    border-radius: var(--radius-small);
+    color: var(--text-strong-color);
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-semibold);
+    margin-left: 0.4rem;
+    padding: 0 0.3rem;
+}
+
+.seasons .noStats {
+    color: var(--text-soft-color);
+    text-align: left;
+}
+
+.statsStatus {
+    border-top: 1px solid var(--sim-border);
+    display: grid;
+    font-size: var(--font-size-sm);
+    gap: var(--spacer-half);
+    justify-items: start;
+    padding: var(--spacer);
+
+    p {
+        margin: 0;
+    }
+
+    summary {
+        cursor: pointer;
+        min-height: 1.75rem;
     }
 }
 
@@ -796,6 +876,10 @@ main.simulator :is(a, button, h2):focus-visible {
     /* Rings drawn outside would be cut off by the list */
     main.simulator .scroller :is(a, button):focus-visible {
         outline-offset: -3px;
+    }
+
+    .details {
+        grid-column: 2 / -1;
     }
 
     .search {
