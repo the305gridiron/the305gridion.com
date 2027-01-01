@@ -40,7 +40,7 @@ function VideoField({ label, url, onChange, game, episodes }) {
 
     return (
         <>
-            <FormField label={label} htmlFor={id} kind='select'>
+            <FormField label={label} htmlFor={id} isSelect>
                 <select
                     id={id}
                     value={pasting ? PASTE : (currentId ?? "")}
@@ -153,7 +153,7 @@ export default function GameEditor({ game, fields = ALL_FIELDS, onSave, onCancel
             {has("score") && (
                 <fieldset className={styles.scoreFields}>
                     <legend className={styles.srOnly}>Final score</legend>
-                    <FormField label='Dolphins' htmlFor={`${scoreId}-us`} kind='score'>
+                    <FormField label='Dolphins' htmlFor={`${scoreId}-us`}>
                         <input
                             id={`${scoreId}-us`}
                             inputMode='numeric'
@@ -162,7 +162,7 @@ export default function GameEditor({ game, fields = ALL_FIELDS, onSave, onCancel
                             onChange={(event) => setDolphins(digits(event.target.value))}
                         />
                     </FormField>
-                    <FormField label={opponent} htmlFor={`${scoreId}-them`} kind='score'>
+                    <FormField label={opponent} htmlFor={`${scoreId}-them`}>
                         <input
                             id={`${scoreId}-them`}
                             inputMode='numeric'

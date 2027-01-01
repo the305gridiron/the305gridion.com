@@ -293,7 +293,7 @@
     gap: var(--spacer-half) var(--spacer);
     grid-template-columns: 1fr 1fr;
     margin: 0;
-    max-width: 22rem;
+    max-width: 16rem;
     padding: 0;
 }
 
@@ -346,10 +346,14 @@
 }
 
 .photoField {
-    align-items: center;
+    align-items: end;
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacer-half);
+}
+
+.photoField .secondaryBtn {
+    min-height: 2.5rem;
 }
 
 .photoField .photoLink {

@@ -27,7 +27,6 @@ function Field({ label, wide, className = "", ...props }) {
         <FormField
             label={label}
             htmlFor={id}
-            kind={props.rows ? "text" : ""}
             className={`${wide ? styles.wide : ""} ${className}`}
         >
             <Tag id={id} {...props} />
