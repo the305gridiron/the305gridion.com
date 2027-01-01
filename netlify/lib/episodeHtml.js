@@ -164,7 +164,13 @@ export const fillShell = (shell, { title, head, body, view }) =>
                 `<div id="root"><div class="pre-bar"></div>${body}</div>\n<script type="application/json" id="initial-view">${jsonForScript(view)}</script>`,
         );
 
-const MAIN_PAGES = ["/schedule", "/prospects", "/mocks", "/drafts"];
+const MAIN_PAGES = [
+    "/schedule",
+    "/prospects",
+    "/mocks",
+    "/drafts",
+    "/time-machine",
+];
 
 export function buildSitemap(data) {
     const { totalPages } = getHomeView(data, 1);
