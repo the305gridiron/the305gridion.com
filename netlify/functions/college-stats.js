@@ -115,9 +115,10 @@ export default async function handler(request, context) {
             consistency: "strong",
         });
         if (isGet) {
-            const { updatedAt, players } = await load(store);
-            // Nothing to keep until the first load.
-            return json({ updatedAt, players: onlyShown(players) }, 200, updatedAt ? CACHE : {});
+            const { updatedAt, missingSeasons, players } = await load(store);
+            // Not kept until every season is in, so a load in progress isn't shown for an hour.
+            const isComplete = Boolean(updatedAt) && missingSeasons.length === 0;
+            return json({ updatedAt, players: onlyShown(players) }, 200, isComplete ? CACHE : {});
         }
         const { action, year, players } = await request.json().catch(() => ({}));
         if (action === "load") return json(await load(store));
