@@ -21,5 +21,6 @@ Log in at `/login`. `/admin` opens on **This week**: what needs a person, Josh's
 
 - **Setup:** set `DRAFT_FILE` in Netlify's environment variables to the workbook's Google Drive link, shared as "Anyone with the link". Netlify only picks up a new or changed variable on the next deploy: push a commit, or open Deploys in Netlify and trigger one.
 - **Updating:** Josh saves over the same Drive file (Manage versions, then Upload new version). The admin checks the file when it opens; review the changes and publish. A file with a problem is rejected and the live version stays up.
+- **The 2027 Big Board is hidden** until someone presses "Show it to visitors" in the admin. Publishing the file never makes it public; once it is public, publishing updates it.
 - **Deploy previews** keep their own published copy, so testing there never changes the live site.
 - `npm test` checks the workbook reader and the comparison rules.

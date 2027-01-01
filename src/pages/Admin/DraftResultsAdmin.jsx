@@ -50,7 +50,6 @@ export default function DraftResultsAdmin() {
                 </p>
             </div>
             <PickList
-                year={YEAR}
                 picks={results.picks}
                 withGrades
                 onChange={(picks) => {
