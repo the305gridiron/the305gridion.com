@@ -61,39 +61,42 @@ export default function Admin() {
                 </Hero.Promo>
             </Hero>
 
-            <div className={styles.adminContainer}>
-                <div className={styles.tabRow}>
-                    <div className={styles.tabSelectWrap}>
-                        <select
-                            className={styles.tabSelect}
-                            value={activeTab}
-                            onChange={(e) => setActiveTab(e.target.value)}
-                        >
-                            {TABS.map((tab) => (
-                                <option key={tab.key} value={tab.key}>
-                                    {tab.label}
-                                </option>
-                            ))}
-                        </select>
-                        <ChevronDown size={16} className={styles.tabSelectCaret} />
-                    </div>
-
-                    <div className={styles.headerActions}>
-                        <button className={styles.logoutBtn} onClick={handleLogout}>
-                            Log out
-                        </button>
-                        {!noLocalEdits && (
-                            <button
-                                className={styles.resetBtn}
-                                onClick={handleResetLocal}
+            {/* The admin has no dark styles, so it stays light in both modes. */}
+            <div className={styles.lightPage} data-theme='light'>
+                <div className={styles.adminContainer}>
+                    <div className={styles.tabRow}>
+                        <div className={styles.tabSelectWrap}>
+                            <select
+                                className={styles.tabSelect}
+                                value={activeTab}
+                                onChange={(e) => setActiveTab(e.target.value)}
                             >
-                                <Trash2 size={14} /> Clear Edits
-                            </button>
-                        )}
-                    </div>
-                </div>
+                                {TABS.map((tab) => (
+                                    <option key={tab.key} value={tab.key}>
+                                        {tab.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <ChevronDown size={16} className={styles.tabSelectCaret} />
+                        </div>
 
-                <ActiveComponent />
+                        <div className={styles.headerActions}>
+                            <button className={styles.logoutBtn} onClick={handleLogout}>
+                                Log out
+                            </button>
+                            {!noLocalEdits && (
+                                <button
+                                    className={styles.resetBtn}
+                                    onClick={handleResetLocal}
+                                >
+                                    <Trash2 size={14} /> Clear Edits
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <ActiveComponent />
+                </div>
             </div>
         </>
     );

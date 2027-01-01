@@ -11,9 +11,9 @@
     li {
         background-color: var(--card-bg-light);
         border: 1px solid var(--card-border-light);
-        box-shadow: inset 0 0 0 1px var(--white-color);
+        box-shadow: inset 0 0 0 1px var(--surface-color);
         border-radius: var(--radius-default);
-        color: var(--color-dolphins-teal);
+        color: var(--accent-text-color);
         display: flex;
         flex-direction: column;
         align-items: center;

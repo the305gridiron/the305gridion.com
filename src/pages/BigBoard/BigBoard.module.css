@@ -46,3 +46,7 @@
 .board {
     padding: var(--spacer-double) 0;
 }
+
+[data-theme="dark"] .tierKey li {
+    color: var(--on-accent-color);
+}

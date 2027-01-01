@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { GlassEdge } from "@/components/ui";
 import styles from "./ProspectTable.module.css";
 
 const ProspectTable = ({ prospects }) => {
@@ -107,12 +108,13 @@ const ProspectTable = ({ prospects }) => {
             </div>
             {/* prospectTableHeader */}
 
-            {prospects.map((prospect) => (
+            {prospects.map((prospect, index) => (
                 <React.Fragment key={prospect.id}>
                     <div
-                        className={`${styles.prospectTableRow} ${!prospect.profile ? styles.noProfile : ""}`}
+                        className={`${styles.prospectTableRow} ${!prospect.profile ? styles.noProfile : ""} ${index === 0 ? styles.topProspect : ""}`}
                         onClick={() => toggleProspectDetails(prospect.id)}
                     >
+                        {index === 0 && <GlassEdge />}
                         <div
                             className={`${styles.prospectTableCell} ${styles.prospectTableCellRank}`}
                         >

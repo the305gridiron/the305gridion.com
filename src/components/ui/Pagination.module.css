@@ -14,7 +14,7 @@
     min-width: 36px;
     height: 36px;
     padding: 0 var(--spacer-half);
-    background-color: var(--white-color);
+    background-color: var(--surface-color);
     border: 1px solid var(--gray-300);
     border-radius: var(--radius-default);
     box-shadow: var(--box-shadow-sm);
@@ -32,7 +32,7 @@
 .navBtn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-    background-color: var(--white-color);
+    background-color: var(--surface-color);
 }
 
 .pageBtnActive,
@@ -46,4 +46,9 @@
 .dots {
     padding: 0 4px;
     color: var(--gray-700);
+}
+
+[data-theme="dark"] .pageBtnActive {
+    background-color: hsl(207, 100%, 13%);
+    border-color: var(--link-color);
 }

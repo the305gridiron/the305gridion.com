@@ -1,4 +1,21 @@
-:root {
+:root,
+[data-theme="light"] {
+    color-scheme: light;
+
+    /*  Theme Colors: these change in dark mode, at the end of this list  */
+    --page-background: linear-gradient(to bottom, #ffffff, #f8fafb, #f3f6f8);
+    --surface-color: #ffffff;
+    --text-color: #343a40;
+    --text-strong-color: #333333;
+    --text-soft-color: #555555;
+    --heading-color: hsl(197, 100%, 22%);
+    --accent-text-color: hsl(187, 86%, 33%);
+    --link-color: #008e97;
+    --footnotes-background: #f5f1e8;
+    --selected-row-color: hsl(187, 55%, 86%);
+    /* Subscribe, the theme switch and the active menu item share one corner */
+    --control-radius: 0.25rem;
+
     /*  Base Colors  */
     --white-color: #ffffff;
     --off-white-color: #f5f1e8;
@@ -172,6 +189,56 @@
     --z-index-drawer: 60;
 }
 
+/* Dark mode: deep navy, aqua for anything you can click. The gray scales run
+   the other way, so their low numbers are backgrounds and high ones are text. */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --page-background: hsl(207, 100%, 7%);
+    --surface-color: hsl(207, 75%, 11%);
+    --surface-hover-color: hsl(207, 70%, 15%);
+    --rim-color: hsla(195, 60%, 75%, 0.16);
+    --text-color: hsl(197, 40%, 92%);
+    --text-strong-color: #ffffff;
+    --text-soft-color: hsl(197, 24%, 72%);
+    --heading-color: #ffffff;
+    --accent-text-color: hsl(187, 86%, 60%);
+    --link-color: hsl(187, 86%, 60%);
+    --footnotes-background: hsl(207, 80%, 9%);
+    --selected-row-color: hsl(195, 70%, 19%);
+    --on-accent-color: hsl(207, 100%, 9%);
+    --control-radius: 0.625rem;
+
+    --light-color: var(--surface-hover-color);
+    --gray-100: hsl(207, 80%, 9%);
+    --gray-200: var(--rim-color);
+    --gray-300: var(--rim-color);
+    --gray-600: hsl(197, 24%, 72%);
+    --gray-700: hsl(197, 24%, 72%);
+    --gray-800: hsl(197, 40%, 92%);
+    --gray-900: #ffffff;
+    --color-gray: hsl(197, 24%, 72%);
+
+    --slate-50: hsl(207, 100%, 7%);
+    --slate-100: hsl(207, 80%, 9%);
+    --slate-200: var(--rim-color);
+    --slate-300: hsla(195, 60%, 75%, 0.3);
+    --slate-400: hsl(197, 24%, 66%);
+    --slate-500: hsl(197, 24%, 72%);
+    --slate-600: hsl(197, 24%, 72%);
+    --slate-900: #ffffff;
+
+    --card-bg-light: hsl(207, 70%, 14%);
+    --card-border-light: transparent;
+    --subtle-primary-color: hsla(187, 86%, 60%, 0.12);
+    --subtle-warning-color: hsl(45, 50%, 20%);
+    --subtle-danger-color: hsl(354, 50%, 18%);
+    --danger-color: hsl(354, 90%, 76%);
+
+    /* Cards get a thin edge in place of a shadow */
+    --box-shadow-sm: 0 0 0 1px var(--rim-color);
+}
+
 * {
     box-sizing: border-box;
 }
@@ -179,7 +246,7 @@
 html,
 body,
 #root {
-    color: var(--gray-800);
+    color: var(--text-color);
     margin: 0;
     padding: 0;
     height: 100%;
@@ -192,7 +259,7 @@ body,
 }
 
 body {
-    background: linear-gradient(to bottom, #ffffff, #f8fafb, #f3f6f8);
+    background: var(--page-background);
     background-attachment: fixed;
 
     &.noScroll {
@@ -245,7 +312,7 @@ p {
 }
 
 a {
-    color: var(--primary-color);
+    color: var(--link-color);
     text-decoration: none;
 
     &:hover {
@@ -315,7 +382,7 @@ figure {
 }
 
 .card {
-    background-color: var(--white-color);
+    background-color: var(--surface-color);
     border-radius: var(--radius-default);
     box-shadow: var(--box-shadow-sm);
     padding: var(--spacer-half);

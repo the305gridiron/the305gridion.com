@@ -16,8 +16,7 @@
     align-items: center;
     display: flex;
     flex-direction: row;
-    gap: 1.5rem;
-    justify-content: space-between;
+    gap: 0.25rem;
     padding: 0.5rem 1rem;
     width: 100%;
 }
@@ -42,6 +41,34 @@
         height: 100%;
         width: 100%;
         object-fit: cover;
+    }
+}
+
+/* =========================
+   LIGHT AND DARK SWITCH
+========================= */
+.themeToggle {
+    align-items: center;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--control-radius);
+    color: white;
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 44px;
+    justify-content: center;
+    margin-left: auto;
+    padding: 0;
+    width: 44px;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
     }
 }
 
@@ -118,6 +145,14 @@
             animation: iconShake 0.35s ease 1;
         }
     }
+
+    /* The page you're on: a quiet glass pill */
+    &[aria-current="page"] {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: var(--control-radius);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+        color: white;
+    }
 }
 
 /* =========================
@@ -131,7 +166,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    border-radius: var(--radius-small);
+    border-radius: var(--control-radius);
     font-size: 0.75rem;
     font-weight: 600;
     text-decoration: none;
@@ -216,7 +251,14 @@
 
 @media screen and (min-width: 768px) {
     .pageHeaderContainer {
+        gap: 1rem;
         padding: 1.5rem;
+    }
+
+    .themeToggle {
+        border-color: rgba(255, 255, 255, 0.3);
+        margin-left: 0;
+        order: 1;
     }
 
     .logo {
@@ -243,6 +285,7 @@
         background: transparent;
         gap: 0;
         padding: 0;
+        margin-left: auto;
         transition: none;
         max-width: none;
     }
@@ -271,8 +314,20 @@
     }
 }
 
+/* The switch needs the room that the menu had to spare on small tablets */
+@media screen and (min-width: 768px) and (max-width: 849px) {
+    .pageHeaderContainer {
+        gap: 0.5rem;
+        padding-inline: 1rem;
+    }
+
+    .subscribeBtn {
+        margin-left: 0.25rem;
+    }
+}
+
 /* Five links only fit on one line at this width without their icons */
-@media screen and (min-width: 768px) and (max-width: 899px) {
+@media screen and (min-width: 768px) and (max-width: 1099px) {
     .navLink svg {
         display: none;
     }
@@ -305,5 +360,82 @@
 @media screen and (min-width: 1400px) {
     .navLink {
         padding: 0.75rem 1.25rem;
+    }
+}
+
+/* =========================
+   DARK MODE
+========================= */
+[data-theme="dark"] {
+    .pageHeader {
+        background:
+            radial-gradient(26rem 5rem at 8% 100%, hsla(187, 86%, 50%, 0.2), transparent),
+            linear-gradient(hsl(207, 90%, 10%), hsl(207, 95%, 13%));
+        border-bottom: 0;
+        box-shadow: none;
+        position: relative;
+    }
+
+    /* The lit lower edge: bright by the logo, faint in the middle */
+    .pageHeader::after {
+        background:
+            radial-gradient(22rem 2px at 9% 50%, #fff 8%, hsl(187, 100%, 75%) 40%, transparent),
+            radial-gradient(14rem 2px at 90% 50%, hsla(187, 100%, 65%, 0.9), transparent),
+            linear-gradient(var(--rim-color) 0 0);
+        bottom: 0;
+        content: "";
+        filter: drop-shadow(0 0 3px hsla(187, 86%, 60%, 0.9))
+            drop-shadow(0 0 9px hsla(187, 86%, 50%, 0.7));
+        height: 1.5px;
+        left: 0;
+        pointer-events: none;
+        position: absolute;
+        right: 0;
+    }
+
+    .logo {
+        border: 1px solid hsla(187, 100%, 75%, 0.55);
+        box-shadow: 0 0 14px hsla(187, 86%, 50%, 0.35);
+        z-index: 1;
+    }
+
+    .navLink {
+        text-shadow: none;
+    }
+
+    .navLink[aria-current="page"] {
+        background: rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+
+        svg {
+            color: var(--link-color);
+        }
+    }
+
+    .themeToggle {
+        border-color: var(--rim-color);
+    }
+
+    .subscribeBtn {
+        background: hsl(187, 86%, 60%);
+        color: var(--on-accent-color);
+
+        &:hover,
+        &:focus-visible {
+            background: hsl(187, 100%, 75%);
+        }
+    }
+}
+
+@media screen and (max-width: 767.98px) {
+    [data-theme="dark"] {
+        .pageNav {
+            background: hsl(207, 95%, 10%);
+            border-left: 1px solid var(--rim-color);
+        }
+
+        .themeToggle {
+            border-color: transparent;
+        }
     }
 }

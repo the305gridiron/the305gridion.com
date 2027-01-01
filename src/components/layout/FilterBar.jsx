@@ -1,5 +1,6 @@
 import { Children } from "react";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { GlassEdge } from "@/components/ui";
 import styles from "./FilterBar.module.css";
 
 // Sits directly under a page's Hero and holds every filter for that page.
@@ -18,7 +19,7 @@ function FilterBar({ narrow = false, stats = [], status = "", children }) {
         <section className={styles.filterBar} aria-label='Page filters' data-filter-bar>
             <div className={narrow ? styles.narrow : "container-fluid"}>
                 <div className={`${styles.box} ${isSplit ? styles.split : ""}`}>
-                    <span className={styles.edge} aria-hidden='true' />
+                    <GlassEdge always />
                     {children}
                     {stats.length > 0 ? (
                         <dl className={styles.stats} aria-live='polite'>

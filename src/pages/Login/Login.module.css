@@ -9,7 +9,7 @@
 .loginForm {
     width: 100%;
     max-width: 360px;
-    background: var(--white-color);
+    background: var(--surface-color);
     border: 1px solid var(--slate-200);
     border-radius: var(--radius-default);
     padding: var(--spacer-double);
@@ -41,7 +41,7 @@
     font-size: var(--font-size-sm);
     font-family: inherit;
     color: var(--slate-900);
-    background: var(--white-color);
+    background: var(--surface-color);
 }
 
 .submitBtn {
@@ -61,7 +61,7 @@
 }
 
 .error {
-    background: #fbe9eb;
+    background: var(--subtle-danger-color);
     color: var(--danger-color);
     font-size: var(--font-size-sm);
     padding: 8px 12px;

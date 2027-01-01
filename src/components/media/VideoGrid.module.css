@@ -13,7 +13,7 @@
 }
 
 .videoCard {
-    background-color: #fff;
+    background-color: var(--surface-color);
     border-radius: var(--radius-default);
     box-shadow: var(--box-shadow-sm);
     padding: 1.5rem;
@@ -22,7 +22,7 @@
 }
 
 .videoTitle {
-    color: #333;
+    color: var(--text-strong-color);
     font-optical-sizing: auto;
     font-size: 1.5rem;
     font-style: normal;
@@ -34,8 +34,13 @@
 .videoDescription {
     overflow-wrap: anywhere;
     font-size: 0.9rem;
-    color: #555;
+    color: var(--text-soft-color);
     margin: 0;
+    /* Keeps every card in a row about the same height */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
 }
 
 .videoTitle a {

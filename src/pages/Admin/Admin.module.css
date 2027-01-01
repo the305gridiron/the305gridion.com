@@ -1,3 +1,8 @@
+.lightPage {
+    background: var(--page-background);
+    color: var(--text-color);
+}
+
 .adminContainer {
     max-width: 1400px;
     margin: 0 auto;

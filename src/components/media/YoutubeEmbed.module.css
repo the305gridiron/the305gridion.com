@@ -32,6 +32,10 @@
     }
 }
 
+[data-theme="dark"] .ytThumbnail {
+    border-color: transparent;
+}
+
 .playButton {
     position: absolute;
     top: 50%;

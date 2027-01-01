@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import Logo from "@/assets/the-305-gridiron-logo.jpeg";
 import styles from "./Header.module.css";
 import { PlaySquare, X, Menu } from "lucide-react";
 import navItems from "@/constants/navItems";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -30,6 +31,8 @@ export default function Header() {
                         </Link>
                     </figure>
 
+                    <ThemeToggle />
+
                     <button
                         className={styles.pageNavToggle}
                         onClick={() => setDrawerOpen((prev) => !prev)}
@@ -43,13 +46,13 @@ export default function Header() {
                         onClick={() => setDrawerOpen(false)}
                     >
                         {navItems.map((item) => (
-                            <Link
+                            <NavLink
                                 to={item.href}
                                 className={styles.navLink}
                                 key={item.href}
                             >
                                 <item.icon size={20} /> {item.label}
-                            </Link>
+                            </NavLink>
                         ))}
 
                         <a

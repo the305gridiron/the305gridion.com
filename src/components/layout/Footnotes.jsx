@@ -1,6 +1,6 @@
 import styles from "./Footnotes.module.css";
 
-// Off-white strip just above the site footer for a page's fine print. Render it
+// Tinted strip just above the site footer for a page's fine print. Render it
 // as the last thing on the page, after the page's own wrapper. Takes a list of
 // notes, numbered in order, and renders nothing when there are none.
 export default function Footnotes({ notes = [] }) {
