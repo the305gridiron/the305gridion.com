@@ -1,0 +1,513 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { loadDraftRoom, saveMock } from "@/admin/draftRoomAdmin";
+import { today } from "@/admin/today";
+import { Footnotes, Hero, PageTitle } from "@/components/layout";
+import { FormField } from "@/components/ui";
+import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
+import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";
+import { TEAM_NAMES, TEAM_NEEDS } from "@/simulator/draft2027";
+import {
+    OUR_SLOTS,
+    SLOTS,
+    US,
+    buildPlayers,
+    isOurTurn,
+    isOver,
+    pickForTeam,
+    rankForOthers,
+    skipToUs,
+    toMock,
+    undoOurPick,
+} from "@/simulator/engine";
+import adminStyles from "./FrontOffice.module.css";
+import styles from "./Simulator.module.css";
+
+const YEAR = FIRST_NEW_DRAFT_YEAR;
+const STORAGE_KEY = `admin:simulator:${YEAR}`;
+const PAGE_SIZE = 25;
+const PICK_DELAY = 110;
+const POSITIONS = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S"];
+const TEAMS = Object.entries(TEAM_NAMES).sort((a, b) => a[1].localeCompare(b[1]));
+
+const fromTeam = (slot) => (slot.from ? `, from the ${TEAM_NAMES[slot.from]}` : "");
+
+// The draft in progress, kept in this browser. A new file from Josh can rename or
+// drop a player, and then the draft can't be picked up again.
+function readPicks(byKey) {
+    try {
+        const picks = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        const isUsable =
+            Array.isArray(picks) &&
+            picks.length <= SLOTS.length &&
+            new Set(picks).size === picks.length &&
+            picks.every((key) => byKey.has(key));
+        return isUsable ? picks : [];
+    } catch {
+        return [];
+    }
+}
+
+function describeValue({ rank }, overall) {
+    if (rank === null) return "Not ranked on our board";
+    const spots = overall - rank;
+    if (Math.abs(spots) < 4) return `Our No. ${rank}, right about where we rank them`;
+    return `Our No. ${rank}, ${Math.abs(spots)} spots ${spots > 0 ? "later" : "earlier"} than our rank`;
+}
+
+// Miami's picks, filling in as the draft goes.
+function OurPicks({ picks, byKey }) {
+    const listRef = useRef(null);
+    const nextSlot = OUR_SLOTS.find((slot) => slot.overall > picks.length);
+    const nextOverall = nextSlot?.overall;
+
+    // On phones the row scrolls sideways, so keep the next pick in sight.
+    useEffect(() => {
+        const list = listRef.current;
+        const item = list.querySelector("[data-next]") ?? list.lastElementChild;
+        list.scrollLeft = item.offsetLeft - list.firstElementChild.offsetLeft;
+    }, [nextOverall]);
+
+    return (
+        <ol className={styles.ourPicks} ref={listRef} aria-label="Miami's picks">
+            {OUR_SLOTS.map((slot) => {
+                const player = byKey.get(picks[slot.overall - 1]);
+                const isNext = slot === nextSlot;
+                return (
+                    <li
+                        key={slot.overall}
+                        className={player ? styles.made : isNext ? styles.next : ""}
+                        data-next={isNext || undefined}
+                    >
+                        <span className={styles.pickNumber}>No. {slot.overall}</span>
+                        <span>Round {slot.round}{fromTeam(slot)}</span>
+                        {player && <strong>{player.name}, {player.position}</strong>}
+                        {isNext && <strong>{isOurTurn(picks) ? "On the clock" : "Up next"}</strong>}
+                    </li>
+                );
+            })}
+        </ol>
+    );
+}
+
+function Board({ players, picks, onDraft }) {
+    const [query, setQuery] = useState("");
+    const [filter, setFilter] = useState("");
+    const [limit, setLimit] = useState(PAGE_SIZE);
+    const [openKey, setOpenKey] = useState(null);
+    const canDraft = isOurTurn(picks);
+
+    const taken = new Set(picks);
+    const words = query.trim().toLowerCase();
+    const left = players.filter(
+        (player) =>
+            !taken.has(player.key) &&
+            (!filter || (filter === "NR" ? player.rank === null : player.position === filter)) &&
+            (!words || `${player.name} ${player.school}`.toLowerCase().includes(words)),
+    );
+
+    const draft = (key) => {
+        setQuery("");
+        setFilter("");
+        setLimit(PAGE_SIZE);
+        setOpenKey(null);
+        onDraft(key);
+    };
+
+    return (
+        <>
+            <h2 className={styles.heading}>Our Big Board</h2>
+            <FormField label='Find a player or school' htmlFor='sim-search' className={styles.search}>
+                <input
+                    id='sim-search'
+                    type='search'
+                    value={query}
+                    onChange={(event) => {
+                        setQuery(event.target.value);
+                        setLimit(PAGE_SIZE);
+                    }}
+                />
+            </FormField>
+            <div className={styles.positions} role='group' aria-label='Position'>
+                {["", ...POSITIONS, "NR"].map((position) => (
+                    <button
+                        key={position}
+                        type='button'
+                        aria-pressed={filter === position}
+                        onClick={() => {
+                            setFilter(position);
+                            setLimit(PAGE_SIZE);
+                        }}
+                    >
+                        {position || "All"}
+                    </button>
+                ))}
+            </div>
+            <ul className={styles.board}>
+                {left.slice(0, limit).map((player) => {
+                    const isOpen = openKey === player.key;
+                    const facts = [
+                        [player.height, player.weight && `${player.weight} lb`].filter(Boolean).join(", "),
+                        player.range && `Projected ${player.range}`,
+                        player.comparison && `Plays like ${player.comparison}`,
+                        player.rank === null && "Not ranked on our board",
+                    ].filter(Boolean);
+                    return (
+                        <li key={player.key}>
+                            <span className={styles.rank}>{player.rank ?? "NR"}</span>
+                            <button
+                                type='button'
+                                className={styles.player}
+                                aria-expanded={isOpen}
+                                onClick={() => setOpenKey(isOpen ? null : player.key)}
+                            >
+                                <strong>{player.name}</strong>
+                                <span>
+                                    <span className={styles.position}>{player.position}</span> {player.school}
+                                </span>
+                            </button>
+                            <button
+                                type='button'
+                                className={canDraft ? adminStyles.primaryBtn : adminStyles.secondaryBtn}
+                                disabled={!canDraft}
+                                aria-label={`Draft ${player.name}`}
+                                onClick={() => draft(player.key)}
+                            >
+                                Draft
+                            </button>
+                            {isOpen && (
+                                <div className={styles.details}>
+                                    <p className={styles.soft}>{facts.join(". ")}.</p>
+                                    {player.profile && <p>{player.profile}</p>}
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+            {left.length === 0 && <p className={styles.soft}>Nobody left matches that.</p>}
+            {left.length > limit && (
+                <button
+                    type='button'
+                    className={adminStyles.secondaryBtn}
+                    onClick={() => setLimit(limit + PAGE_SIZE)}
+                >
+                    Show more players
+                </button>
+            )}
+        </>
+    );
+}
+
+// Every pick so far, newest first, or one team's picks from first to last.
+function PickFeed({ picks, byKey }) {
+    const [team, setTeam] = useState("");
+    const listRef = useRef(null);
+
+    const choose = (next) => {
+        setTeam(next);
+        listRef.current.scrollTop = 0;
+    };
+
+    const rows = team
+        ? SLOTS.filter((slot) => slot.team === team)
+        : SLOTS.slice(0, picks.length).toReversed();
+
+    return (
+        <>
+            <div className={styles.feedHead}>
+                <h2 className={styles.heading}>{team ? TEAM_NAMES[team] : "Picks so far"}</h2>
+                <FormField label='Team' htmlFor='sim-team' isSelect className={styles.teamFilter}>
+                    <select id='sim-team' value={team} onChange={(event) => choose(event.target.value)}>
+                        <option value=''>All teams</option>
+                        {TEAMS.map(([abbr, name]) => (
+                            <option key={abbr} value={abbr}>{name}</option>
+                        ))}
+                    </select>
+                </FormField>
+            </div>
+            {team && (
+                <p className={styles.soft}>Needs, most urgent first: {TEAM_NEEDS[team].join(", ")}</p>
+            )}
+            {rows.length === 0 && <p className={styles.soft}>No picks yet. Miami goes first.</p>}
+            <ol className={styles.feed} ref={listRef}>
+                {rows.map((slot, index) => {
+                    const player = byKey.get(picks[slot.overall - 1]);
+                    const startsRound = !team && slot.round !== rows[index - 1]?.round;
+                    return (
+                        <li key={slot.overall} className={slot.team === US ? styles.ours : ""}>
+                            {startsRound && <h3 className={styles.round}>Round {slot.round}</h3>}
+                            <span className={styles.overall}>{slot.overall}</span>
+                            <button
+                                type='button'
+                                className={styles.team}
+                                aria-label={`See every ${TEAM_NAMES[slot.team]} pick`}
+                                onClick={() => choose(slot.team)}
+                            >
+                                {slot.team}
+                            </button>
+                            {player ? (
+                                <span>
+                                    <strong>{player.name}</strong>{" "}
+                                    <span className={styles.soft}>
+                                        {player.position}, {player.school} (
+                                        {player.rank === null ? "NR" : `our No. ${player.rank}`})
+                                    </span>
+                                </span>
+                            ) : (
+                                <span className={styles.soft}>Round {slot.round}{fromTeam(slot)}</span>
+                            )}
+                        </li>
+                    );
+                })}
+            </ol>
+        </>
+    );
+}
+
+function Result({ picks, players, byKey, onAgain }) {
+    const queryClient = useQueryClient();
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+    const [savedVersion, setSavedVersion] = useState(null);
+
+    const save = async () => {
+        setBusy(true);
+        setError("");
+        try {
+            // Read again now, so the mock gets the next free version number.
+            const { results, mocks } = await loadDraftRoom(YEAR);
+            const version = Math.max(0, ...mocks.map((mock) => mock.version)) + 1;
+            await saveMock(
+                YEAR,
+                toMock({ picks, players, held: results.picks, version, date: today() }),
+            );
+            queryClient.invalidateQueries({ queryKey: ["draft_room_admin", YEAR] });
+            setSavedVersion(version);
+        } catch (err) {
+            setError(err.message);
+        }
+        setBusy(false);
+    };
+
+    return (
+        <section className={styles.result}>
+            <h2 className={styles.heading}>Your Dolphins draft</h2>
+            <ol>
+                {OUR_SLOTS.map((slot) => {
+                    const player = byKey.get(picks[slot.overall - 1]);
+                    return (
+                        <li key={slot.overall}>
+                            <span className={styles.resultNumber}>{slot.overall}</span>
+                            <div>
+                                <strong>{player.name}</strong>
+                                <p className={styles.soft}>
+                                    {player.position}, {player.school}. Round {slot.round}{fromTeam(slot)}.
+                                </p>
+                                <p className={styles.soft}>{describeValue(player, slot.overall)}.</p>
+                            </div>
+                        </li>
+                    );
+                })}
+            </ol>
+            <div className={adminStyles.actions}>
+                <button
+                    type='button'
+                    className={adminStyles.primaryBtn}
+                    onClick={save}
+                    disabled={busy || savedVersion !== null}
+                >
+                    {busy ? "Saving…" : "Save as a mock draft"}
+                </button>
+                <button type='button' className={adminStyles.secondaryBtn} onClick={onAgain} disabled={busy}>
+                    Run it again
+                </button>
+            </div>
+            {error && <p role='alert' className={adminStyles.error}>Not saved. {error}</p>}
+            {savedVersion !== null && (
+                <p role='status' className={styles.saved}>
+                    Saved as version {savedVersion}. Visitors can't see it until you publish it.{" "}
+                    <Link to='/admin/mocks'>Add your analysis in Mock drafts</Link>
+                </p>
+            )}
+        </section>
+    );
+}
+
+function DraftRoom({ players }) {
+    const byKey = useMemo(() => new Map(players.map((player) => [player.key, player])), [players]);
+    const othersBoard = useMemo(() => rankForOthers(players), [players]);
+    const [picks, setPicks] = useState(() => readPicks(byKey));
+    const [tab, setTab] = useState("board");
+    const topRef = useRef(null);
+
+    const over = isOver(picks);
+    const ourTurn = isOurTurn(picks);
+    const slot = SLOTS[picks.length];
+    const nextOurs = OUR_SLOTS.find((ours) => ours.overall > picks.length);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(picks));
+        } catch {
+            // Without storage, a reload starts over.
+        }
+    }, [picks]);
+
+    // The other teams pick one at a time until we're up.
+    useEffect(() => {
+        if (over || ourTurn) return;
+        const timer = setTimeout(
+            () => setPicks([...picks, pickForTeam(picks, othersBoard)]),
+            PICK_DELAY,
+        );
+        return () => clearTimeout(timer);
+    }, [picks, over, ourTurn, othersBoard]);
+
+    const draft = (key) => {
+        const next = [...picks, key];
+        const isLast = !OUR_SLOTS.some((ours) => ours.overall > next.length);
+        setPicks(isLast ? skipToUs(next, othersBoard) : next);
+        topRef.current.scrollIntoView({ block: "start" });
+    };
+    const startOver = () => setPicks([]);
+
+    let title = `The ${TEAM_NAMES[slot?.team]} are picking at No. ${slot?.overall}`;
+    let detail = `Round ${slot?.round}. We're up again at No. ${nextOurs?.overall}.`;
+    if (over) {
+        title = "The draft is over";
+        detail = "Check your picks, then save them or run it again.";
+    } else if (ourTurn) {
+        const lastOurs = OUR_SLOTS.findLast((ours) => ours.overall <= picks.length)?.overall ?? 0;
+        const gone = picks
+            .slice(lastOurs)
+            .map((key) => byKey.get(key))
+            .filter((player) => player.rank !== null)
+            .sort((a, b) => a.rank - b.rank)
+            .slice(0, 3);
+        title = `Miami is on the clock at No. ${slot.overall}`;
+        detail = gone.length
+            ? `Just gone: ${gone.map((player) => player.name).join(", ")}`
+            : `Round ${slot.round}. Pick anyone on the board.`;
+    }
+
+    return (
+        <>
+            <div ref={topRef}>
+                <Hero>
+                    <Hero.Title>{YEAR} Draft Simulator</Hero.Title>
+                    <Hero.Promo>
+                        You make Miami's picks. The other 31 teams go by what they need, the
+                        best players left and a little luck.
+                    </Hero.Promo>
+                    <OurPicks picks={picks} byKey={byKey} />
+                </Hero>
+            </div>
+
+            <div className={styles.clock}>
+                <div className={styles.clockInner}>
+                    <div className={styles.clockText} aria-live={ourTurn || over ? "polite" : "off"}>
+                        <h2>{title}</h2>
+                        <p className={styles.soft}>{detail}</p>
+                    </div>
+                    <div className={styles.clockActions}>
+                        {!over && !ourTurn && (
+                            <button
+                                type='button'
+                                className={adminStyles.primaryBtn}
+                                onClick={() => setPicks(skipToUs(picks, othersBoard))}
+                            >
+                                Skip to our pick
+                            </button>
+                        )}
+                        <button
+                            type='button'
+                            className={adminStyles.secondaryBtn}
+                            disabled={picks.length === 0}
+                            onClick={() => setPicks(undoOurPick(picks))}
+                        >
+                            Undo our last pick
+                        </button>
+                        <button type='button' className={adminStyles.secondaryBtn} onClick={startOver}>
+                            Start over
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className={styles.content}>
+                {over && <Result picks={picks} players={players} byKey={byKey} onAgain={startOver} />}
+                <div className={styles.tabs} role='group' aria-label='Show'>
+                    <button type='button' aria-pressed={tab === "board"} onClick={() => setTab("board")}>
+                        Our Big Board
+                    </button>
+                    <button type='button' aria-pressed={tab === "picks"} onClick={() => setTab("picks")}>
+                        Picks so far
+                    </button>
+                </div>
+                <div className={styles.columns} data-tab={tab}>
+                    <section className={styles.boardColumn}>
+                        <Board players={players} picks={picks} onDraft={draft} />
+                    </section>
+                    <section className={styles.feedColumn}>
+                        <PickFeed picks={picks} byKey={byKey} />
+                    </section>
+                </div>
+                <p>
+                    <Link to='/admin/mocks'>Back to Mock drafts</Link>
+                </p>
+            </div>
+
+            <Footnotes
+                notes={[
+                    <>
+                        Draft order as of December 31, 2026, from{" "}
+                        <a href='https://deepfieldsports.com/draft-order'>Deepfield</a>, without
+                        compensatory picks. It isn't final until the season ends.
+                    </>,
+                    <>
+                        Team needs blend{" "}
+                        <a href='https://playdraftlabs.com/team-needs'>Draft Labs</a> and{" "}
+                        <a href='https://profootballmania.com/nfl-draft/team-needs/'>Pro Football Mania</a>.
+                    </>,
+                    <>
+                        NR players aren't on our Big Board. They, and the outside ranks the other
+                        teams use, come from{" "}
+                        <a href='https://www.drafttek.com/2027-NFL-Draft-Big-Board/Top-NFL-Draft-Prospects-2027-Page-1.asp'>DraftTek</a>,{" "}
+                        <a href='https://nfldraftmock.com/2027/big-board/'>NFL Draft Mock</a> and{" "}
+                        <a href='https://www.cbssports.com/nfl/draft/prospect-rankings/'>CBS Sports</a>.
+                    </>,
+                ]}
+            />
+        </>
+    );
+}
+
+export default function Simulator() {
+    const { data, error } = useBoardAdminQuery();
+    // Once it's loaded, the board stays as it was, so a refresh in the
+    // background can't change a draft that's under way.
+    const [players, setPlayers] = useState(null);
+    if (!players && data?.prospects.length) setPlayers(buildPlayers(data.prospects));
+
+    return (
+        <div className={`${adminStyles.frontOffice} ${styles.simulator}`}>
+            <PageTitle title='Draft Simulator - The 305 Gridiron' />
+            {players ? (
+                <DraftRoom players={players} />
+            ) : (
+                <div className={adminStyles.column}>
+                    {error && <p role='alert'>{error.message}</p>}
+                    {!error && !data && <p>Loading…</p>}
+                    {data?.prospects.length === 0 && (
+                        <p>
+                            There's no {YEAR} Big Board here yet. <Link to='/admin'>Go to This week</Link>,
+                            check Josh's file and publish it, then come back.
+                        </p>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
