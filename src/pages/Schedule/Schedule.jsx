@@ -3,6 +3,11 @@ import { FilterBar, PageTitle, Hero } from "@/components/layout";
 import { DEFAULT_SEASON_YEAR, SEASON_YEARS } from "@/constants/years";
 import { useFilterParams } from "@/hooks/useFilterParams";
 import { useScheduleQuery } from "@/hooks/useScheduleQuery";
+import {
+    getPointDifferential,
+    getSeasonRecord,
+    getStreak,
+} from "@/utils/filterStats";
 import ScheduleRow from "./ScheduleRow";
 import styles from "./Schedule.module.css";
 
@@ -20,15 +25,18 @@ export default function Schedule() {
             .sort((a, b) => a.week - b.week);
     const preseasonGames = gamesFor("PRE");
     const regularSeasonGames = gamesFor("REGULAR");
-    const gameCount = preseasonGames.length + regularSeasonGames.length;
-    const hasGames = gameCount > 0;
+    const hasGames = preseasonGames.length > 0 || regularSeasonGames.length > 0;
 
-    let result = null;
-    if (hasGames) {
-        result = <FilterBar.Count value={gameCount} unit='game' />;
-    } else if (schedule) {
-        result = "Coming soon";
-    }
+    const record = getSeasonRecord(regularSeasonGames);
+    const stats = [
+        { label: "Games", value: record.games },
+        { label: "Wins", value: record.wins },
+        { label: "Losses", value: record.losses },
+        ...(record.ties > 0 ? [{ label: "Ties", value: record.ties }] : []),
+        { label: "Left", value: record.left },
+        { label: "Point diff", value: getPointDifferential(regularSeasonGames) },
+        { label: "Streak", value: getStreak(regularSeasonGames) ?? "–" },
+    ];
 
     return (
         <>
@@ -43,7 +51,11 @@ export default function Schedule() {
                     </Hero.Promo>
                 </Hero>
 
-                <FilterBar narrow result={result}>
+                <FilterBar
+                    narrow
+                    stats={record.games > 0 ? stats : []}
+                    status={schedule && !hasGames ? "Coming soon" : ""}
+                >
                     <FilterBar.Year
                         label='Season'
                         value={year}

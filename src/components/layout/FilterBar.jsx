@@ -4,18 +4,37 @@ import styles from "./FilterBar.module.css";
 
 // Sits directly under a page's Hero and holds every filter for that page.
 // Renders nothing when the page has none. Use narrow on pages whose content
-// is 1100px wide, so the box lines up with it. result says what the filters
-// are showing, as text or a FilterBar.Count.
-function FilterBar({ narrow = false, result = null, children }) {
-    if (Children.toArray(children).length === 0) return null;
+// is 1100px wide, so the box lines up with it.
+// stats: [{ label, value, wide }], the numbers behind the current filters.
+// Mark a long value, such as a name, as wide. status is shown when there are
+// no stats, such as "Coming soon".
+function FilterBar({ narrow = false, stats = [], status = "", children }) {
+    const filterCount = Children.toArray(children).length;
+    if (filterCount === 0) return null;
+
+    const isSplit = filterCount === 1 && stats.length > 0;
 
     return (
         <section className={styles.filterBar} aria-label='Page filters' data-filter-bar>
             <div className={narrow ? styles.narrow : "container-fluid"}>
-                <div className={styles.box}>
+                <div className={`${styles.box} ${isSplit ? styles.split : ""}`}>
                     <span className={styles.edge} aria-hidden='true' />
                     {children}
-                    <output className={styles.result}>{result}</output>
+                    {stats.length > 0 ? (
+                        <dl className={styles.stats} aria-live='polite'>
+                            {stats.map(({ label, value, wide }) => (
+                                <div
+                                    key={label}
+                                    className={`${styles.stat} ${wide ? styles.wide : ""}`}
+                                >
+                                    <dt>{label}</dt>
+                                    <dd>{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    ) : (
+                        status && <p className={styles.status}>{status}</p>
+                    )}
                 </div>
             </div>
         </section>
@@ -59,17 +78,6 @@ function Year({ label = "Year", value, years, onChange }) {
     );
 }
 
-// Adds an s to unit unless there's exactly one.
-function Count({ value, unit }) {
-    return (
-        <>
-            <span className={styles.count}>{value}</span>
-            {value === 1 ? unit : `${unit}s`}
-        </>
-    );
-}
-
-FilterBar.Count = Count;
 FilterBar.Select = Select;
 FilterBar.Year = Year;
 

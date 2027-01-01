@@ -80,16 +80,17 @@ export default function MockDrafts() {
 
                 <FilterBar
                     narrow
-                    result={
-                        currentDraft ? (
-                            <FilterBar.Count
-                                value={currentDraftData.length}
-                                unit='pick'
-                            />
-                        ) : (
-                            "Coming soon"
-                        )
+                    stats={
+                        currentDraft
+                            ? [
+                                  {
+                                      label: "Dolphins picks",
+                                      value: currentDraftData.length,
+                                  },
+                              ]
+                            : []
                     }
+                    status='Coming soon'
                 >
                     <FilterBar.Year
                         label='Draft year'
