@@ -19,6 +19,8 @@ import "./styles/main.css";
 const Admin = lazy(() => import("./pages/Admin"));
 const Login = lazy(() => import("./pages/Login"));
 
+const TimeMachine = lazy(() => import("./pages/TimeMachine"));
+
 function App() {
     return (
         <AuthProvider>
@@ -48,6 +50,14 @@ function App() {
                             ),
                         )}
                         <Route path='/schedule/*' element={<Schedule />} />
+                        <Route
+                            path='/time-machine'
+                            element={
+                                <Suspense fallback={null}>
+                                    <TimeMachine />
+                                </Suspense>
+                            }
+                        />
                         <Route
                             path='/login'
                             element={

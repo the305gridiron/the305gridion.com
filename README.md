@@ -6,3 +6,12 @@ Every week we break down the latest news, roster moves, game reactions, draft dr
 New episodes weekly. Subscribe and ride with us through every win, loss, and wild ride in between.
 
 Check us out on [Youtube](www.youtube.com/@The305Gridiron) for all of our great content.
+
+## Draft Time Machine
+
+`/time-machine` shows data from Josh's draft workbook. The workbook lives in Google Drive and is the only source of truth: the site reads it and never writes to it.
+
+- **Setup:** set `DRAFT_FILE` in Netlify's environment variables to the workbook's Google Drive link, shared as "Anyone with the link". Netlify only picks up a new or changed variable on the next deploy: push a commit, or open Deploys in Netlify and trigger one.
+- **Updating:** Josh saves over the same Drive file (Manage versions, then Upload new version). In the admin, open the Time Machine tab, press Refresh, review the changes, and publish. A file with a problem is rejected and the live version stays up.
+- **Deploy previews** keep their own published copy, so testing there never changes the live site.
+- `npm test` checks the workbook reader and the comparison rules.

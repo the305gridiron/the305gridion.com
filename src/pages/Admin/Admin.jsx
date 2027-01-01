@@ -10,6 +10,7 @@ import SchoolsAdmin from "./SchoolsAdmin";
 import ExpiringContractsAdmin from "./ExpiringContractsAdmin";
 import ProspectsAdmin from "./ProspectsAdmin";
 import ScheduleAdmin from "./ScheduleAdmin";
+import TimeMachineAdmin from "./TimeMachineAdmin";
 import styles from "./Admin.module.css";
 
 const TABS = [
@@ -19,11 +20,14 @@ const TABS = [
     { key: "expiring_contracts", label: "Expiring Contracts", Component: ExpiringContractsAdmin },
     { key: "prospects", label: "Prospects", Component: ProspectsAdmin },
     { key: "schedule", label: "Schedule", Component: ScheduleAdmin },
+    { key: "time_machine", label: "Time Machine", Component: TimeMachineAdmin, noLocalEdits: true },
 ];
 
 export default function Admin() {
     const [activeTab, setActiveTab] = useState("players");
-    const ActiveComponent = TABS.find((tab) => tab.key === activeTab).Component;
+    const { Component: ActiveComponent, noLocalEdits } = TABS.find(
+        (tab) => tab.key === activeTab,
+    );
     const { logout } = useAuth();
     const navigate = useNavigate();
 
@@ -78,12 +82,14 @@ export default function Admin() {
                         <button className={styles.logoutBtn} onClick={handleLogout}>
                             Log out
                         </button>
-                        <button
-                            className={styles.resetBtn}
-                            onClick={handleResetLocal}
-                        >
-                            <Trash2 size={14} /> Clear Edits
-                        </button>
+                        {!noLocalEdits && (
+                            <button
+                                className={styles.resetBtn}
+                                onClick={handleResetLocal}
+                            >
+                                <Trash2 size={14} /> Clear Edits
+                            </button>
+                        )}
                     </div>
                 </div>
 

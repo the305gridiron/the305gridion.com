@@ -1,0 +1,45 @@
+.footnotes {
+    background-color: var(--off-white-color);
+    color: var(--slate-600);
+    font-size: var(--font-size-sm);
+    padding: var(--spacer-double) 0;
+}
+
+.list {
+    display: grid;
+    gap: var(--spacer-half);
+    list-style: none;
+}
+
+.note {
+    align-items: baseline;
+    display: grid;
+    gap: var(--spacer-quarter);
+    grid-template-columns: 1rem minmax(0, 90ch);
+
+    p {
+        margin: 0;
+    }
+
+    &:target p {
+        color: var(--gray-900);
+        font-weight: var(--font-weight-medium);
+    }
+}
+
+.marker {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-semibold);
+}
+
+.ref {
+    font-size: 0.75em;
+    font-weight: var(--font-weight-semibold);
+    line-height: 0;
+
+    a {
+        color: inherit;
+        padding: 0.5em 0.2em;
+        text-decoration: underline;
+    }
+}
