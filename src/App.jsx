@@ -21,9 +21,6 @@ const Login = lazy(() => import("./pages/Login"));
 
 // The draft simulator fills the screen, without the site's menu or footer.
 const Simulator = lazy(() => import("./pages/Simulator/Simulator"));
-const AdminSimulator = lazy(() =>
-    import("./pages/Simulator/Simulator").then((page) => ({ default: page.AdminSimulator })),
-);
 
 const TimeMachine = lazy(() => import("./pages/TimeMachine"));
 
@@ -40,14 +37,14 @@ function App() {
                             </Suspense>
                         }
                     />
+                    {/* The admin parts are on /simulator once you're logged in. This
+                        older address asks for the login first. */}
                     <Route
                         path='/admin/simulator'
                         element={
-                            <Suspense fallback={null}>
-                                <ProtectedRoute>
-                                    <AdminSimulator />
-                                </ProtectedRoute>
-                            </Suspense>
+                            <ProtectedRoute>
+                                <Navigate to='/simulator' replace />
+                            </ProtectedRoute>
                         }
                     />
                     <Route path='/' element={<Layout />}>

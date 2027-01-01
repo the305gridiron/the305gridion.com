@@ -20,12 +20,12 @@ export function AuthProvider({ children }) {
             .then(() => setStatus("authenticated"))
             .catch(() => {
                 clearToken();
-                setStatus("anonymous");
+                setStatus("expired");
             });
     }, [status]);
 
     useEffect(() => {
-        const handleExpired = () => setStatus("anonymous");
+        const handleExpired = () => setStatus("expired");
         window.addEventListener(AUTH_EXPIRED_EVENT, handleExpired);
         return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleExpired);
     }, []);
@@ -45,6 +45,8 @@ export function AuthProvider({ children }) {
             value={{
                 isAuthenticated: status === "authenticated",
                 isLoading: status === "loading",
+                // Was logged in, and the login stopped working
+                isExpired: status === "expired",
                 login,
                 logout,
             }}
