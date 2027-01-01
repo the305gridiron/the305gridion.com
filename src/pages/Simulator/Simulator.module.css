@@ -688,6 +688,7 @@ main.simulator :is(a, button, h2):focus-visible {
     font-size: var(--font-size-sm);
     gap: var(--spacer-half);
     margin: 0 0 0 auto;
+    white-space: nowrap;
 
     .grade {
         font-weight: 400;
@@ -732,6 +733,11 @@ main.simulator :is(a, button, h2):focus-visible {
 .result {
     margin: 0.75rem auto 0;
     max-width: 1000px;
+}
+
+/* The save button goes under the heading on a phone */
+.result .headRow {
+    flex-wrap: wrap;
 }
 
 .resultBody {
