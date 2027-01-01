@@ -127,6 +127,10 @@ export function skipToUs(picks, othersBoard, random) {
     return next;
 }
 
+// How many spots before (+) or after (-) our rank someone went. Null for NR.
+export const spotsEarly = (player, overall) =>
+    player.rank === null ? null : player.rank - overall;
+
 // Back to just before our last pick.
 export function undoOurPick(picks) {
     const last = picks.findLastIndex((_key, index) => SLOTS[index].team === US);

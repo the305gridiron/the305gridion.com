@@ -1,8 +1,32 @@
 /* The draft simulator. Colors come from the site's own variables, so light and
    dark mode both work. Buttons are the admin's. */
 .simulator {
+    --early-color: hsl(354, 70%, 42%);
+    --late-color: hsl(140, 65%, 26%);
     min-width: 0;
     padding-bottom: 0;
+}
+
+[data-theme="dark"] .simulator {
+    --early-color: hsl(354, 95%, 78%);
+    --late-color: hsl(140, 60%, 66%);
+}
+
+/* The site's hero, kept short so the draft gets the screen */
+.compactHero > div {
+    padding-block: var(--spacer);
+}
+
+/* The logo hangs over the middle of a narrow hero */
+@media (max-width: 767.98px) {
+    .compactHero > div {
+        padding-top: 1.75rem;
+    }
+}
+
+.compactHero h1 {
+    font-size: var(--font-size-h2);
+    margin-bottom: var(--spacer-three-quarter);
 }
 
 .heading {
@@ -22,10 +46,10 @@
 .ourPicks {
     display: grid;
     gap: var(--spacer-half);
-    grid-auto-columns: 7.75rem;
+    grid-auto-columns: 9rem;
     grid-auto-flow: column;
     list-style: none;
-    margin: var(--spacer-double) 0 0;
+    margin: 0;
     overflow-x: auto;
     padding: 2px var(--spacer);
 
@@ -38,21 +62,32 @@
         flex-direction: column;
         font-size: 0.8125rem;
         line-height: var(--line-height-sm);
-        min-height: 6rem;
-        padding: 0.55rem 0.65rem;
+        gap: 0.2rem;
+        min-height: 3.75rem;
+        padding: 0.45rem 0.6rem;
     }
 
     strong {
         color: var(--white-color);
-        font-size: var(--font-size-sm);
-        margin-top: auto;
+        font-size: 0.8125rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
+}
+
+.slotLine {
+    align-items: baseline;
+    display: flex;
+    gap: var(--spacer-half);
+    justify-content: space-between;
+    white-space: nowrap;
 }
 
 .pickNumber {
     color: var(--white-color);
     font-family: var(--font-family-header);
-    font-size: 1.65rem;
+    font-size: 1.4rem;
     line-height: 1;
 }
 
@@ -104,10 +139,11 @@
 .clockActions {
     display: flex;
     flex: 1 1 100%;
+    flex-wrap: wrap;
     gap: var(--spacer-half);
 
     button {
-        flex: 1;
+        flex: 1 1 auto;
         justify-content: center;
         padding-inline: var(--spacer-half);
     }
@@ -159,14 +195,14 @@
 
 /* The board */
 .search {
-    margin: 1.25rem 0 var(--spacer-three-quarter);
+    flex: 0 1 20rem;
 }
 
 .positions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacer-third);
-    margin-bottom: var(--spacer-half);
+    margin: var(--spacer) 0 var(--spacer-quarter);
 
     button {
         font-size: var(--font-size-sm);
@@ -246,7 +282,6 @@
     display: flex;
     gap: var(--spacer);
     justify-content: space-between;
-    margin-bottom: var(--spacer-half);
 }
 
 .teamFilter {
@@ -257,7 +292,7 @@
     display: grid;
     gap: var(--spacer-third);
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    margin-top: 1.25rem;
+    margin-top: var(--spacer);
 
     button {
         font-size: var(--font-size-sm);
@@ -278,7 +313,7 @@
         display: grid;
         font-size: 0.9375rem;
         gap: 0 0.6rem;
-        grid-template-columns: 2.1rem 3.25rem minmax(0, 1fr);
+        grid-template-columns: 2.1rem 3.25rem minmax(0, 1fr) auto;
         line-height: 1.3;
         padding: var(--spacer-third);
     }
@@ -290,6 +325,24 @@
     .now {
         box-shadow: inset 3px 0 0 var(--color-dolphins-orange);
     }
+}
+
+.difference {
+    color: var(--text-soft-color);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-bold);
+    min-width: 2.5rem;
+    position: relative;
+    text-align: right;
+}
+
+.early {
+    color: var(--early-color);
+}
+
+.late {
+    color: var(--late-color);
 }
 
 .overall {
@@ -336,7 +389,7 @@
         border-top: 1px solid var(--slate-300);
         display: grid;
         gap: var(--spacer-three-quarter);
-        grid-template-columns: 3.6rem minmax(0, 1fr);
+        grid-template-columns: 3.6rem minmax(0, 1fr) auto;
         padding: 0.7rem 0;
     }
 

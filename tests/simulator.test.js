@@ -10,6 +10,7 @@ import {
     isOver,
     rankForOthers,
     skipToUs,
+    spotsEarly,
     toMock,
     undoOurPick,
 } from "../src/simulator/engine.js";
@@ -88,6 +89,13 @@ test("the other teams blend our ranks with the outside boards", () => {
         { draft_rank: 2, name: "Jeremiah Smith", position: "WR", college: "Ohio State" },
     ]);
     assert.equal(rankForOthers(real)[0].name, "Jeremiah Smith");
+});
+
+test("going before our rank is plus, after it is minus", () => {
+    assert.equal(spotsEarly({ rank: 40 }, 30), 10);
+    assert.equal(spotsEarly({ rank: 40 }, 50), -10);
+    assert.equal(spotsEarly({ rank: 40 }, 40), 0);
+    assert.equal(spotsEarly({ rank: null }, 40), null);
 });
 
 test("undo goes back to our last pick", () => {

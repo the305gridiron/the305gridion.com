@@ -18,6 +18,7 @@ import {
     pickForTeam,
     rankForOthers,
     skipToUs,
+    spotsEarly,
     toMock,
     undoOurPick,
 } from "@/simulator/engine";
@@ -50,11 +51,24 @@ function readPicks(byKey) {
     }
 }
 
-function describeValue({ rank }, overall) {
-    if (rank === null) return "Not ranked on our board";
-    const spots = overall - rank;
-    if (Math.abs(spots) < 4) return `Our No. ${rank}, right about where we rank them`;
-    return `Our No. ${rank}, ${Math.abs(spots)} spots ${spots > 0 ? "later" : "earlier"} than our rank`;
+// + in red went before our rank, - in green fell past it. Gray is right at our
+// rank, or not ranked.
+function Difference({ player, overall }) {
+    const early = spotsEarly(player, overall);
+    if (early === null) {
+        return <span className={styles.difference} title='Not ranked on our board'>NR</span>;
+    }
+    const spots = Math.abs(early);
+    const meaning = early
+        ? `${spots} ${spots === 1 ? "spot" : "spots"} ${early > 0 ? "earlier" : "later"} than our No. ${player.rank}`
+        : `Right at our No. ${player.rank}`;
+    const color = early > 0 ? styles.early : early < 0 ? styles.late : "";
+    return (
+        <span className={`${styles.difference} ${color}`} title={meaning}>
+            <span aria-hidden='true'>{early > 0 ? `+${spots}` : early < 0 ? `\u2212${spots}` : "0"}</span>
+            <span className={adminStyles.srOnly}>{meaning}</span>
+        </span>
+    );
 }
 
 // Miami's picks, filling in as the draft goes.
@@ -81,10 +95,13 @@ function OurPicks({ picks, byKey }) {
                         className={player ? styles.made : isNext ? styles.next : ""}
                         data-next={isNext || undefined}
                     >
-                        <span className={styles.pickNumber}>No. {slot.overall}</span>
-                        <span>Round {slot.round}{fromTeam(slot)}</span>
+                        <span className={styles.slotLine}>
+                            <span className={styles.pickNumber}>No. {slot.overall}</span>
+                            <span>Round {slot.round}</span>
+                        </span>
                         {player && <strong>{player.name}, {player.position}</strong>}
                         {isNext && <strong>{isOurTurn(picks) ? "On the clock" : "Up next"}</strong>}
+                        {!player && !isNext && slot.from && <span>From the {TEAM_NAMES[slot.from]}</span>}
                     </li>
                 );
             })}
@@ -118,18 +135,20 @@ function Board({ players, picks, onDraft }) {
 
     return (
         <>
-            <h2 className={styles.heading}>Our Big Board</h2>
-            <FormField label='Find a player or school' htmlFor='sim-search' className={styles.search}>
-                <input
-                    id='sim-search'
-                    type='search'
-                    value={query}
-                    onChange={(event) => {
-                        setQuery(event.target.value);
-                        setLimit(PAGE_SIZE);
-                    }}
-                />
-            </FormField>
+            <div className={styles.feedHead}>
+                <h2 className={styles.heading}>Our Big Board</h2>
+                <FormField label='Find a player or school' htmlFor='sim-search' className={styles.search}>
+                    <input
+                        id='sim-search'
+                        type='search'
+                        value={query}
+                        onChange={(event) => {
+                            setQuery(event.target.value);
+                            setLimit(PAGE_SIZE);
+                        }}
+                    />
+                </FormField>
+            </div>
             <div className={styles.positions} role='group' aria-label='Position'>
                 {["", ...POSITIONS, "NR"].map((position) => (
                     <button
@@ -274,13 +293,15 @@ function PickFeed({ picks, byKey }) {
                                 {slot.team}
                             </button>
                             {player ? (
-                                <span>
-                                    <strong>{player.name}</strong>{" "}
-                                    <span className={styles.soft}>
-                                        {player.position}, {player.school} (
-                                        {player.rank === null ? "NR" : `our No. ${player.rank}`})
+                                <>
+                                    <span>
+                                        <strong>{player.name}</strong>{" "}
+                                        <span className={styles.soft}>
+                                            {player.position}, {player.school}
+                                        </span>
                                     </span>
-                                </span>
+                                    <Difference player={player} overall={slot.overall} />
+                                </>
                             ) : (
                                 <span className={styles.soft}>{emptyText}{fromTeam(slot)}</span>
                             )}
@@ -331,8 +352,8 @@ function Result({ picks, players, byKey, onAgain }) {
                                 <p className={styles.soft}>
                                     {player.position}, {player.school}. Round {slot.round}{fromTeam(slot)}.
                                 </p>
-                                <p className={styles.soft}>{describeValue(player, slot.overall)}.</p>
                             </div>
+                            <Difference player={player} overall={slot.overall} />
                         </li>
                     );
                 })}
@@ -366,6 +387,7 @@ function DraftRoom({ players }) {
     const othersBoard = useMemo(() => rankForOthers(players), [players]);
     const [picks, setPicks] = useState(() => readPicks(byKey));
     const [tab, setTab] = useState("board");
+    const [showBoard, setShowBoard] = useState(false);
     const topRef = useRef(null);
 
     const over = isOver(picks);
@@ -395,9 +417,15 @@ function DraftRoom({ players }) {
         const next = [...picks, key];
         const isLast = !OUR_SLOTS.some((ours) => ours.overall > next.length);
         setPicks(isLast ? skipToUs(next, othersBoard) : next);
-        topRef.current.scrollIntoView({ block: "start" });
+        // Back up to who's picking, unless it's already in sight.
+        if (topRef.current.getBoundingClientRect().top < 0) topRef.current.scrollIntoView();
     };
-    const startOver = () => setPicks([]);
+    // A finished draft opens on its results.
+    const goBack = (next) => {
+        setShowBoard(false);
+        setPicks(next);
+    };
+    const startOver = () => goBack([]);
 
     let title = `The ${TEAM_NAMES[slot?.team]} are picking at No. ${slot?.overall}`;
     let detail = `Round ${slot?.round}. We're up again at No. ${nextOurs?.overall}.`;
@@ -405,28 +433,18 @@ function DraftRoom({ players }) {
         title = "The draft is over";
         detail = "Check your picks, then save them or run it again.";
     } else if (ourTurn) {
-        const lastOurs = OUR_SLOTS.findLast((ours) => ours.overall <= picks.length)?.overall ?? 0;
-        const gone = picks
-            .slice(lastOurs)
-            .map((key) => byKey.get(key))
-            .filter((player) => player.rank !== null)
-            .sort((a, b) => a.rank - b.rank)
-            .slice(0, 3);
+        const gone = picks.slice(-3).map((key) => byKey.get(key).name);
         title = `Miami is on the clock at No. ${slot.overall}`;
         detail = gone.length
-            ? `Just gone: ${gone.map((player) => player.name).join(", ")}`
+            ? `Just gone: ${gone.join(", ")}`
             : `Round ${slot.round}. Pick anyone on the board.`;
     }
 
     return (
         <>
-            <div ref={topRef}>
+            <div ref={topRef} className={styles.compactHero}>
                 <Hero>
                     <Hero.Title>{YEAR} Draft Simulator</Hero.Title>
-                    <Hero.Promo>
-                        You make Miami's picks. The other 31 teams go by what they need, the
-                        best players left and a little luck.
-                    </Hero.Promo>
                     <OurPicks picks={picks} byKey={byKey} />
                 </Hero>
             </div>
@@ -451,35 +469,53 @@ function DraftRoom({ players }) {
                             type='button'
                             className={adminStyles.secondaryBtn}
                             disabled={picks.length === 0}
-                            onClick={() => setPicks(undoOurPick(picks))}
+                            onClick={() => goBack(undoOurPick(picks))}
                         >
                             Undo our last pick
                         </button>
                         <button type='button' className={adminStyles.secondaryBtn} onClick={startOver}>
                             Start over
                         </button>
+                        {over && (
+                            <button
+                                type='button'
+                                className={adminStyles.primaryBtn}
+                                onClick={() => setShowBoard(!showBoard)}
+                            >
+                                {showBoard ? "Show results" : "Show draft board"}
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
 
             <div className={styles.content}>
-                {over && <Result picks={picks} players={players} byKey={byKey} onAgain={startOver} />}
-                <div className={styles.tabs} role='group' aria-label='Show'>
-                    <button type='button' aria-pressed={tab === "board"} onClick={() => setTab("board")}>
-                        Our Big Board
-                    </button>
-                    <button type='button' aria-pressed={tab === "picks"} onClick={() => setTab("picks")}>
-                        Picks so far
-                    </button>
-                </div>
-                <div className={styles.columns} data-tab={tab}>
-                    <section className={styles.boardColumn}>
-                        <Board players={players} picks={picks} onDraft={draft} />
-                    </section>
-                    <section className={styles.feedColumn}>
-                        <PickFeed picks={picks} byKey={byKey} />
-                    </section>
-                </div>
+                {/* Hidden rather than removed, so it remembers that it was saved. */}
+                {over && (
+                    <div hidden={showBoard}>
+                        <Result picks={picks} players={players} byKey={byKey} onAgain={startOver} />
+                    </div>
+                )}
+                {(!over || showBoard) && (
+                    <>
+                        <div className={styles.tabs} role='group' aria-label='Show'>
+                            <button type='button' aria-pressed={tab === "board"} onClick={() => setTab("board")}>
+                                Our Big Board
+                            </button>
+                            <button type='button' aria-pressed={tab === "picks"} onClick={() => setTab("picks")}>
+                                Picks so far
+                            </button>
+                        </div>
+                        <div className={styles.columns} data-tab={tab}>
+                            <section className={styles.boardColumn}>
+                                <Board players={players} picks={picks} onDraft={draft} />
+                            </section>
+                            <section className={styles.feedColumn}>
+                                <PickFeed picks={picks} byKey={byKey} />
+                            </section>
+                        </div>
+                    </>
+                )}
                 <p>
                     <Link to='/admin/mocks'>Back to Mock drafts</Link>
                 </p>
@@ -487,6 +523,8 @@ function DraftRoom({ players }) {
 
             <Footnotes
                 notes={[
+                    "The number beside each pick compares it with our rank: + went earlier, \u2212 went later, and NR isn't on our board.",
+                    "The other 31 teams go by what they need, the best players left on a blend of our board and outside boards, and a little luck.",
                     <>
                         Draft order as of December 31, 2026, from{" "}
                         <a href='https://deepfieldsports.com/draft-order'>Deepfield</a>, without
