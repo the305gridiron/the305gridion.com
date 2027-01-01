@@ -27,7 +27,7 @@ import {
     startSignIn,
 } from "../lib/youtubeAccount.js";
 
-const SETTINGS = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ANTHROPIC_API_KEY"];
+const SETTINGS = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GEMINI_API_KEY"];
 const undoKey = (videoId) => `undo/${videoId}`;
 
 // The show playlist can lag behind a live show, so the newest uploads are added.

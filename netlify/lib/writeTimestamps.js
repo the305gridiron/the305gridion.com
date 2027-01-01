@@ -1,8 +1,9 @@
-// Has Claude pick the timestamps out of a transcript.
-import Anthropic from "@anthropic-ai/sdk";
+// Has Gemini pick the timestamps out of a transcript. On Google's free tier, which
+// may use what's sent to improve its products; this only sends public shows.
 import { TimestampError, formatTime } from "./timestamps.js";
 
-const MODEL = "claude-opus-5-6";
+const MODEL = "gemini-3.8-flash";
+const URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
 const SYSTEM = `You write YouTube timestamps for The 305 Gridiron, a live Miami Dolphins fan show hosted by Josh and Anthony.
 
@@ -61,43 +62,61 @@ export function tidy(timestamps, duration) {
     return kept;
 }
 
-export async function writeTimestamps({ title, description, duration, transcript }, client) {
-    // Netlify stops a function after 60 seconds, so there's one try, cut off before that.
-    const anthropic = client ?? new Anthropic({ timeout: 50_000, maxRetries: 0 });
+// What a person can do about each way Gemini says no.
+function explain(status, message = "") {
+    if (status === 429) return "Gemini's free limit is used up for now. Wait a minute and try again; if it still says this, try tomorrow.";
+    if ([401, 403].includes(status) || /api key/i.test(message)) {
+        return "Gemini didn't accept the site's key. Check GEMINI_API_KEY in Netlify.";
+    }
+    return "Gemini didn't finish writing the timestamps. Try again in a minute.";
+}
+
+export async function writeTimestamps({ title, description, duration, transcript }) {
     let response;
+    let data;
     try {
-        response = await anthropic.beta.messages.create({
-            model: MODEL,
-            max_tokens: 8000,
-            betas: ["server-side-fallback-2026-07-01"],
-            fallbacks: "default",
-            output_config: {
-                effort: "low",
-                format: { type: "json_schema", schema: SCHEMA },
+        response = await fetch(URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": process.env.GEMINI_API_KEY,
             },
-            system: SYSTEM,
-            messages: [
-                {
-                    role: "user",
-                    content: `<title>${title}</title>\n<length>${formatTime(duration)}</length>\n<description>\n${description}\n</description>\n<transcript>\n${transcript}\n</transcript>`,
+            body: JSON.stringify({
+                systemInstruction: { parts: [{ text: SYSTEM }] },
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            {
+                                text: `<title>${title}</title>\n<length>${formatTime(duration)}</length>\n<description>\n${description}\n</description>\n<transcript>\n${transcript}\n</transcript>`,
+                            },
+                        ],
+                    },
+                ],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseJsonSchema: SCHEMA,
+                    thinkingConfig: { thinkingLevel: "LOW" },
                 },
-            ],
+            }),
+            // Netlify stops a function after 60 seconds.
+            signal: AbortSignal.timeout(45_000),
         });
+        data = await response.json();
     } catch (error) {
-        console.error("Claude request failed:", error.status, error.message);
-        if (error instanceof Anthropic.AuthenticationError) {
-            throw new TimestampError("Claude didn't accept the site's key. Check ANTHROPIC_API_KEY in Netlify.");
-        }
-        if (error instanceof Anthropic.BadRequestError && /credit balance/i.test(error.message)) {
-            throw new TimestampError("The Claude account is out of credit. Add some at platform.claude.com.");
-        }
-        throw new TimestampError("Claude didn't finish writing the timestamps. Try again in a minute.");
+        console.error("Gemini request failed:", error.message);
+        throw new TimestampError(explain());
+    }
+    if (!response.ok) {
+        console.error("Gemini said no:", response.status, data.error?.message);
+        throw new TimestampError(explain(response.status, data.error?.message));
     }
 
-    const text = response.content.findLast((block) => block.type === "text")?.text;
-    if (response.stop_reason !== "end_turn" || !text) {
-        console.error("Claude stopped early:", response.stop_reason);
-        throw new TimestampError("Claude didn't finish writing the timestamps. Try again.");
+    const candidate = data.candidates?.[0];
+    const text = candidate?.content?.parts?.filter((part) => !part.thought).map((part) => part.text ?? "").join("");
+    if (candidate?.finishReason !== "STOP" || !text) {
+        console.error("Gemini stopped early:", candidate?.finishReason ?? data.promptFeedback?.blockReason);
+        throw new TimestampError(explain());
     }
     return tidy(JSON.parse(text).timestamps, duration);
 }

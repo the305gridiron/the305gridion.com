@@ -59,7 +59,7 @@ test("captions and copied transcripts both read", () => {
     assert.equal(durationSeconds("PT1H11M5S"), 4265);
 });
 
-test("Claude's list is tidied to fit the rules", async () => {
+test("Gemini's list is tidied to fit the rules, and its errors make sense", async (t) => {
     const timestamps = [
         { seconds: 300, title: " B  <x>" },
         { seconds: 2, title: "A" },
@@ -68,14 +68,21 @@ test("Claude's list is tidied to fit the rules", async () => {
     ];
     assert.deepEqual(tidy(timestamps, 4300), [{ seconds: 0, title: "A" }, { seconds: 300, title: "B x" }]);
 
-    const reply = (stop_reason) => ({
-        beta: { messages: { create: async () => ({
-            stop_reason, content: [{ type: "text", text: JSON.stringify({ timestamps }) }],
-        }) } },
+    let reply;
+    t.mock.method(globalThis, "fetch", async () => reply);
+    t.mock.method(console, "error", () => {});
+    const answer = (finishReason) => Response.json({
+        candidates: [{ finishReason, content: { parts: [{ text: JSON.stringify({ timestamps }) }] } }],
     });
-    const show = { title: "", description: "", duration: 4300, transcript: "" };
-    assert.equal((await writeTimestamps(show, reply("end_turn"))).length, 2);
-    await assert.rejects(writeTimestamps(show, reply("refusal")), /didn't finish/);
+    const write = () => writeTimestamps({ title: "", description: "", duration: 4300, transcript: "" });
+    reply = answer("STOP");
+    assert.equal((await write()).length, 2);
+    reply = answer("MAX_TOKENS");
+    await assert.rejects(write(), /didn't finish/);
+    reply = Response.json({ error: { message: "Quota exceeded" } }, { status: 429 });
+    await assert.rejects(write(), /free limit/);
+    reply = Response.json({ error: { message: "API key not valid." } }, { status: 400 });
+    await assert.rejects(write(), /GEMINI_API_KEY/);
 });
 
 test("recent uploads leave out Shorts, private videos and live shows", async () => {
