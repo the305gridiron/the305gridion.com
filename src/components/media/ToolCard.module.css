@@ -10,7 +10,6 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    overflow: hidden;
     /* The drawing gets the top to itself on phones */
     padding: 6.75rem var(--spacer) var(--spacer);
     position: relative;
@@ -32,6 +31,14 @@
 
         .name svg {
             transform: translateX(4px);
+        }
+
+        .dial {
+            transform: rotate(10deg);
+        }
+
+        .lit > * {
+            transform: translateX(-10px);
         }
     }
 
@@ -75,6 +82,7 @@
 .art {
     height: 8rem;
     mask-image: linear-gradient(#000 45%, transparent 92%);
+    border-radius: 0 var(--radius-large) 0 0;
     position: absolute;
     right: 0;
     top: 0;
@@ -111,6 +119,15 @@
     .grade {
         fill: var(--white-color);
     }
+}
+
+.lit > * {
+    transition: transform 0.35s ease;
+}
+
+/* The dial turns when the card is pointed at */
+.dial {
+    transition: transform 0.5s ease;
 }
 
 .ring {
@@ -152,14 +169,48 @@
     fill: var(--color-dolphins-orange);
 }
 
+/* Brighter than the page around them, with the drawing lit from within */
 [data-theme="dark"] .card {
-    --card-top: hsl(200, 85%, 22%);
-    --card-bottom: hsl(207, 100%, 9%);
-}
+    background:
+        radial-gradient(75% 85% at 88% 8%, hsla(190, 100%, 50%, 0.5), transparent),
+        radial-gradient(60% 60% at 0 100%, hsla(197, 100%, 45%, 0.28), transparent),
+        linear-gradient(200deg, hsl(199, 100%, 26%), hsl(206, 100%, 10%) 80%);
+    box-shadow: none;
 
-[data-theme="dark"] .card[data-tool="time-machine"] {
-    --card-top: hsl(187, 80%, 20%);
-    --card-bottom: hsl(195, 100%, 8%);
+    &[data-tool="time-machine"] {
+        background:
+            radial-gradient(75% 85% at 88% 8%, hsla(174, 100%, 45%, 0.48), transparent),
+            radial-gradient(55% 55% at 0 100%, hsla(33, 90%, 52%, 0.24), transparent),
+            linear-gradient(200deg, hsl(184, 100%, 22%), hsl(200, 100%, 9%) 80%);
+    }
+
+    .tile {
+        fill: hsla(190, 100%, 80%, 0.12);
+        stroke: hsla(187, 100%, 78%, 0.4);
+    }
+
+    .lit {
+        filter: drop-shadow(0 0 8px hsla(187, 100%, 60%, 0.75));
+
+        .tile {
+            fill: hsla(187, 100%, 50%, 0.5);
+            stroke: hsl(187, 100%, 82%);
+        }
+    }
+
+    .ringFill {
+        fill: hsla(180, 100%, 75%, 0.1);
+        stroke: hsla(180, 100%, 82%, 0.6);
+    }
+
+    .year {
+        fill: hsla(180, 60%, 90%, 0.75);
+    }
+
+    .hand,
+    .handDot {
+        filter: drop-shadow(0 0 5px hsla(33, 100%, 55%, 0.9));
+    }
 }
 
 @media (min-width: 768px) {
@@ -189,7 +240,9 @@
 
 @media (prefers-reduced-motion: reduce) {
     .card::after,
-    .name svg {
+    .name svg,
+    .dial,
+    .lit > * {
         transition: none;
     }
 }
