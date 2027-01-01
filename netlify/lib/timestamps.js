@@ -1,11 +1,9 @@
-// The rules for show timestamps: reading a transcript, checking a list against
-// YouTube's chapter rules, and placing it in a description. The admin screen uses
-// this file too, so its preview is exactly what gets saved.
+// The rules for show timestamps: reading a transcript, and checking a list against
+// YouTube's chapter rules. Used by the admin screen too.
 
 export class TimestampError extends Error {}
 
-export const HEADING = "⏰ Time Stamps";
-const MAX_DESCRIPTION_BYTES = 5000;
+const HEADING = "⏰ Time Stamps";
 const MIN_CHAPTER_SECONDS = 10;
 const CHUNK_SECONDS = 10;
 
@@ -13,13 +11,7 @@ const TIME = String.raw`(?:\d{1,2}:)?\d{1,2}:\d{2}`;
 const LINE = new RegExp(String.raw`^\s*(${TIME})\s*(?:[-–—:|]\s*)?(\S.*)$`);
 const HEADING_LINE = /^\W*time\s?stamps?\W*$/i;
 
-// Mostly hashtags: a few shows have one with a space in it, such as "#AFC East".
-function isHashtagLine(line) {
-    const words = line.trim().split(/\s+/);
-    return words[0].startsWith("#") && words.filter((word) => word.startsWith("#")).length > words.length / 2;
-}
-
-const toSeconds = (time) =>
+export const toSeconds = (time) =>
     time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
 
 export function formatTime(seconds) {
@@ -65,67 +57,21 @@ export function parseChapters(text, duration = 0) {
     return chapters;
 }
 
-// Where the description's own timestamps start and end, heading included.
-function findBlock(lines) {
-    const isTime = (line) => LINE.test(line);
-    const first = lines.findIndex(isTime);
-    if (first === -1) return null;
-    let end = first;
-    for (let i = first; i < lines.length && (isTime(lines[i]) || !lines[i].trim()); i++) {
-        if (isTime(lines[i])) end = i;
-    }
-    // One stray time, such as "7:30 PM ET", isn't a list of timestamps.
-    if (lines.slice(first, end + 1).filter(isTime).length < 3) return null;
+export const hasTimestamps = (description) =>
+    description.split("\n").filter((line) => LINE.test(line)).length >= 3;
 
-    let start = first;
-    while (start > 0 && !lines[start - 1].trim()) start--;
-    start = start > 0 && HEADING_LINE.test(lines[start - 1]) ? start - 1 : first;
-    return { start, end };
-}
+// What gets pasted into the description, above the hashtags.
+export const toBlock = (chapters) => `${HEADING}\n${formatChapters(chapters)}`;
 
-export function currentTimestamps(description) {
-    const lines = description.split("\n");
-    const block = findBlock(lines);
-    return block
-        ? lines.slice(block.start, block.end + 1).filter((line) => LINE.test(line)).join("\n")
-        : "";
-}
-
-// Puts the list above the hashtags, in place of any list that's already there.
-// Everything else in the description stays as Josh wrote it.
-export function placeTimestamps(description, chapters) {
-    const lines = description.split("\n");
-    const block = findBlock(lines);
-    if (block) lines.splice(block.start, block.end - block.start + 1);
-
-    const hashtags = lines.findIndex(isHashtagLine);
-    const at = hashtags === -1 ? lines.length : hashtags;
-    const before = lines.slice(0, at).join("\n").trimEnd();
-    const after = lines.slice(at).join("\n").trimStart();
-    const result = [before, `${HEADING}\n${formatChapters(chapters)}`, after]
-        .filter(Boolean)
-        .join("\n\n");
-
-    const over = new TextEncoder().encode(result).length - MAX_DESCRIPTION_BYTES;
-    if (over > 0) {
-        throw new TimestampError(
-            `That makes the description about ${over} characters too long for YouTube. Shorten or remove a few lines.`,
-        );
-    }
-    return result;
-}
-
-// Captions as SRT, or text copied from YouTube's transcript panel, to lines of
-// "[mm:ss] words" about ten seconds apart.
+// Text copied from YouTube's transcript panel to lines of "[mm:ss] words" about
+// ten seconds apart.
 export function readTranscript(text) {
     const cues = [];
     for (const raw of text.split(/\r?\n/)) {
         const line = raw.trim();
-        const srt = line.match(/^(\d{2}:\d{2}:\d{2})[,.]\d{3}\s*-->/);
         const copied = line.match(new RegExp(`^(${TIME})(?:\\s+(.*))?$`));
-        if (srt) cues.push({ seconds: toSeconds(srt[1]), words: [] });
-        else if (copied) cues.push({ seconds: toSeconds(copied[1]), words: copied[2] ? [copied[2]] : [] });
-        else if (line && !/^\d+$/.test(line)) cues.at(-1)?.words.push(line);
+        if (copied) cues.push({ seconds: toSeconds(copied[1]), words: copied[2] ? [copied[2]] : [] });
+        else if (line) cues.at(-1)?.words.push(line);
     }
 
     const chunks = [];

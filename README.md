@@ -13,17 +13,8 @@ Log in at `/login`. `/admin` opens on **This week**: what needs a person, Josh's
 
 - **Schedule** is in Xano. The result comes from the score, and missing videos are suggested from our own YouTube playlist by air date (`src/admin/gameTasks.js`). Deploy previews edit the live schedule.
 - **Mock drafts and draft results** from 2027 on are entered by hand and kept in Netlify Blobs (`netlify/functions/draft-room.js`). Deploy previews have their own copy. 2026 is still in Xano. To add a year, add its picks to `STARTING_PICKS` in `netlify/lib/draftRoom.js`.
-- **Timestamps** (`/admin/timestamps`) has Gemini write a show's timestamps from its captions, then puts them above the hashtags in the video's description on YouTube. Saving changes the real channel, on deploy previews too. Setup is below.
+- **Timestamps** (`/admin/timestamps`) has Gemini write a show's timestamps from its public YouTube link, or from a pasted transcript, to copy into the video's description. The site never changes anything on YouTube. It needs `GEMINI_API_KEY` in Netlify's environment variables, from aistudio.google.com; the free tier is enough, as long as its Google project has no billing account. Gemini takes longer than a Netlify function may run, so this part is an edge function (`netlify/edge-functions/write-timestamps.js`).
 - **Older screens** (`/admin/old`) are the previous table editors, for jobs the new ones don't do, such as adding a new season's games.
-
-### Setting up Timestamps
-
-Set these in Netlify's environment variables, marked as secret, then redeploy. Never put them in this repository, which is public.
-
-- `GEMINI_API_KEY`: a Gemini API key from aistudio.google.com. The free tier is enough, as long as its Google project has no billing account.
-- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: a Google OAuth client of type "Web application", in a Google Cloud project with the YouTube Data API v3 turned on. Its authorized redirect URI is `https://the305gridiron.com/.netlify/functions/youtube-callback`. Create it in Personal mode, or publish the app; a project left in "Testing" signs out every seven days.
-
-Then open the Timestamps screen and press Connect YouTube, signed in to Google as the channel's owner. The sign-in is kept in Netlify Blobs (`netlify/lib/youtubeAccount.js`).
 
 ## Josh's workbook
 
