@@ -8,7 +8,7 @@ import {
     toBoard,
     withoutBoard,
 } from "../netlify/lib/timeMachineWorkbook.js";
-import { compare, neighbors, roundRange } from "../src/pages/TimeMachine/timeMachineModel.js";
+import { compare, neighbors, roundRange, spotsApart } from "../src/pages/TimeMachine/timeMachineModel.js";
 
 const ends = [3, 6, 9, 12, 15, 18, 21];
 const tab = (sheet, ...rows) => ({ sheet, data: [[], [], [], [], [], ...rows] });
@@ -146,4 +146,10 @@ test("the first publish with the board doesn't list every player as changed", ()
     assert.deepEqual(describeChanges(next, rewritten).changed, [
         { player: "Top Passer (QB)", fields: [{ name: "Scouting summary", rewritten: true }] },
     ]);
+});
+
+test("spotsApart says which way a prospect moves", () => {
+    assert.equal(spotsApart(28, 21), "7 earlier");
+    assert.equal(spotsApart(1, 2), "1 later");
+    assert.equal(spotsApart(4, 4), "Same spot");
 });

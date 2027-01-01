@@ -53,6 +53,14 @@ export function compare(data, prospect, year) {
     };
 }
 
+// Says "earlier" or "later" because a lower number is better, which makes
+// plus, minus, up and down easy to misread.
+export function spotsApart(from, to) {
+    const spots = Math.abs(from - to);
+    if (spots === 0) return "Same spot";
+    return `${spots} ${to < from ? "earlier" : "later"}`;
+}
+
 // The real players either side of the prospect, with the prospect slotted in.
 export function neighbors(data, prospect, year, { samePosition = false, context = 4 } = {}) {
     const pool = data.benchmark

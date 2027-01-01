@@ -34,14 +34,9 @@
     margin-bottom: var(--spacer-quarter);
 }
 
-/* Josh's ranking of the prospect, kept apart from where the old draft puts them */
-.boardRank {
-    margin-bottom: var(--spacer-half);
-    font-size: var(--font-size-base);
-}
-
-.boardRank strong {
-    color: var(--color-dolphins-orange-light);
+/* Breaks after the name rather than inside "in the 2026 draft" */
+.resultTitle span {
+    display: inline-block;
 }
 
 .resultMeta {
@@ -50,38 +45,77 @@
     color: rgba(255, 255, 255, 0.85);
 }
 
-/* One fact per line, until there's room for them all on one (992px) */
+/* One fact per line, until there's room for them all on one */
 .resultMeta > span {
     display: block;
 }
 
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--spacer-half);
-    margin: 0;
+/* Orange is our 2027 rank, aqua is the past draft */
+.comparison {
+    width: 100%;
+    border-collapse: collapse;
 }
 
-.stats dt {
-    font-size: var(--font-size-xs);
+.comparison th,
+.comparison td {
+    padding: var(--spacer-quarter) 0 var(--spacer-quarter) var(--spacer-half);
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    color: rgba(255, 255, 255, 0.85);
-}
-
-.stats dd {
-    margin: 0;
-    font-family: var(--font-family-header);
-    font-size: 1.875rem;
-    line-height: 1.1;
+    text-align: left;
+    vertical-align: baseline;
     white-space: nowrap;
 }
 
-.stats .statNote {
-    min-height: 1.25em;
+.comparison th:first-child,
+.comparison td:first-child {
+    padding-left: 0;
+}
+
+.comparison td {
+    white-space: normal;
+}
+
+.comparison thead th {
+    padding-block: 0;
+    font-size: var(--font-size-xs);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.comparison tbody tr + tr > * {
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.comparison th span {
+    display: block;
+    font-weight: var(--font-weight-normal);
+    color: rgba(255, 255, 255, 0.85);
+    white-space: normal;
+}
+
+.comparison .boardRow td,
+.comparison .draftRow td {
+    font-family: var(--font-family-header);
+    font-size: var(--font-size-xxxl);
+    font-weight: var(--font-weight-normal);
+    line-height: 1;
+}
+
+.boardRow td {
+    color: var(--color-dolphins-orange-lighter);
+}
+
+.draftRow td {
+    color: var(--color-dolphins-teal-lighter);
+}
+
+.comparison small {
     font-family: var(--font-family-body);
     font-size: var(--font-size-xs);
     color: rgba(255, 255, 255, 0.85);
-    white-space: normal;
+}
+
+.comparison .differenceRow > * {
+    padding-bottom: 0;
 }
 
 .panels {
@@ -166,26 +200,9 @@
 
 @media (min-width: 768px) {
     .result {
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        padding: var(--spacer-double);
+        padding: var(--spacer) var(--spacer-double);
     }
 
-    .stats {
-        grid-template-columns: repeat(3, auto);
-        gap: var(--spacer-double);
-    }
-
-    .stats .statNote {
-        max-width: 8rem;
-    }
-
-    .stats dd {
-        font-size: 3rem;
-    }
-}
-
-@media (min-width: 992px) {
     .resultMeta > span {
         display: inline;
     }
@@ -193,11 +210,34 @@
     .resultMeta > span + span::before {
         content: " · ";
     }
+
+    .comparison th span {
+        display: inline;
+        margin-left: var(--spacer-quarter);
+    }
+
+    .comparison th,
+    .comparison td {
+        padding-left: var(--spacer-double);
+    }
 }
 
 @media (min-width: 1100px) {
-    .stats {
-        gap: var(--spacer-triple);
+    .result {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--spacer-double);
+        align-items: center;
+    }
+
+    .comparison {
+        width: auto;
+    }
+
+    .comparison th + th,
+    .comparison td + th,
+    .comparison th + td,
+    .comparison td + td {
+        min-width: 8rem;
     }
 
     .panels {

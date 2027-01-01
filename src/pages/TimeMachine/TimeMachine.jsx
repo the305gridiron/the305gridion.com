@@ -11,10 +11,58 @@ import {
 import { GlassEdge } from "@/components/ui";
 import FilterSearch from "@/components/layout/FilterSearch";
 import { useTimeMachineQuery } from "@/hooks/useTimeMachineQuery";
-import { BEYOND_SAMPLE, compare, neighbors } from "./timeMachineModel";
+import { BEYOND_SAMPLE, compare, neighbors, spotsApart } from "./timeMachineModel";
 import styles from "./TimeMachine.module.css";
 
 const tied = (isTied) => (isTied ? " (tied)" : "");
+
+// Like numbers share a column, so 2027 and the past draft compare at a glance.
+function RankComparison({ prospect, result }) {
+    const { position } = prospect;
+    const beyondSample = result.round === BEYOND_SAMPLE;
+
+    return (
+        <table className={styles.comparison}>
+            <thead>
+                <tr>
+                    <td />
+                    <th scope='col'>Overall</th>
+                    <th scope='col'>Position</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr className={styles.boardRow}>
+                    <th scope='row'>Our 2027 rank</th>
+                    <td>#{prospect.rank}</td>
+                    <td>{position}{prospect.positionRank}</td>
+                </tr>
+                <tr className={styles.draftRow}>
+                    <th scope='row'>
+                        {result.year} draft{" "}
+                        <span>{beyondSample ? "Below every graded pick" : result.round}</span>
+                    </th>
+                    <td>
+                        {beyondSample ? "Late" : `#${result.overallRank}`}
+                        {result.overallTied && <small> tied</small>}
+                    </td>
+                    <td>
+                        {position}{result.positionRank}
+                        {result.positionTied && <small> tied</small>}
+                    </td>
+                </tr>
+                <tr className={styles.differenceRow}>
+                    <th scope='row'>Difference</th>
+                    <td>
+                        {beyondSample
+                            ? "Later"
+                            : spotsApart(prospect.rank, result.overallRank)}
+                    </td>
+                    <td>{spotsApart(prospect.positionRank, result.positionRank)}</td>
+                </tr>
+            </tbody>
+        </table>
+    );
+}
 
 function NeighborTable({ title, note, rows }) {
     return (
@@ -105,7 +153,6 @@ function TimeMachineTool({ data }) {
         { label: "Earliest", value: `#${Math.min(...picks)}` },
         { label: "Latest", value: `#${Math.max(...picks)}` },
     ];
-    const beyondSample = result.round === BEYOND_SAMPLE;
 
     return (
         <>
@@ -134,15 +181,8 @@ function TimeMachineTool({ data }) {
                     <section className={styles.result} aria-live='polite'>
                         <GlassEdge />
                         <div>
-                            <p className={styles.boardRank}>
-                                Our 2027 rank:{" "}
-                                <strong>
-                                    #{prospect.rank} overall, {prospect.position}
-                                    {prospect.positionRank}
-                                </strong>
-                            </p>
                             <h2 className={styles.resultTitle}>
-                                {prospect.name} in the {year} draft
+                                {prospect.name} <span>in the {year} draft</span>
                             </h2>
                             <p className={styles.resultMeta}>
                                 <span>
@@ -159,28 +199,7 @@ function TimeMachineTool({ data }) {
                                 </span>
                             </p>
                         </div>
-                        <dl className={styles.stats}>
-                            <div>
-                                <dt>Overall</dt>
-                                <dd>#{result.overallRank}</dd>
-                                <dd className={styles.statNote}>{result.overallTied ? "Tied" : ""}</dd>
-                            </div>
-                            <div>
-                                <dt>Position</dt>
-                                <dd>
-                                    {prospect.position}
-                                    {result.positionRank}
-                                </dd>
-                                <dd className={styles.statNote}>{result.positionTied ? "Tied" : ""}</dd>
-                            </div>
-                            <div>
-                                <dt>Round</dt>
-                                <dd>{beyondSample ? "Late" : result.round}</dd>
-                                <dd className={styles.statNote}>
-                                    {beyondSample ? `Below every graded ${year} pick` : ""}
-                                </dd>
-                            </div>
-                        </dl>
+                        <RankComparison prospect={prospect} result={result} />
                     </section>
 
                     <div className={styles.panels}>
