@@ -146,7 +146,7 @@ function TopBar({ players, isAdmin }) {
 }
 
 // Miami's picks in a scores-style bar, filling in as the draft goes.
-function OurPicks({ picks, slots, byKey }) {
+function OurPicks({ picks, slots, byKey, hasStarted }) {
     const listRef = useRef(null);
     const [canScroll, setCanScroll] = useState({ back: false, on: false });
     const ours = ourSlots(slots);
@@ -198,7 +198,7 @@ function OurPicks({ picks, slots, byKey }) {
                 {ours.map((slot) => {
                     const player = byKey.get(picks[slot.overall - 1]);
                     const isNext = slot === nextSlot;
-                    const status = isOurTurn(picks, slots) ? "On the clock" : "Up next";
+                    const status = hasStarted && isOurTurn(picks, slots) ? "On the clock" : "Up next";
                     return (
                         <li
                             key={slot.overall}
@@ -345,7 +345,7 @@ function Board({ players, picks, canDraft, isAdmin, onDraft }) {
 }
 
 // Every pick in a round, filling in as teams choose, or all of one team's picks.
-function PickFeed({ picks, slots, byKey }) {
+function PickFeed({ picks, slots, byKey, hasStarted }) {
     const [team, setTeam] = useState("");
     const [chosen, setChosen] = useState(null);
     const listRef = useRef(null);
@@ -404,7 +404,7 @@ function PickFeed({ picks, slots, byKey }) {
                         const isNow = slot.overall === picks.length + 1;
                         const emptyText = [
                             team && `Round ${slot.round}`,
-                            isNow ? "On the clock" : "No pick yet",
+                            isNow ? (hasStarted ? "On the clock" : "Up first") : "No pick yet",
                         ].filter(Boolean).join(", ");
                         return (
                             <li
@@ -478,13 +478,15 @@ function DraftRoom({ players, isAdmin }) {
     const [{ picks, trades }, setDraft] = useState(() => readDraft(storageKey, byKey));
     const holdings = useMemo(() => applyTrades(trades), [trades]);
     const { slots } = holdings;
+    // A draft that was under way picks up where it left off.
+    const [hasStarted, setHasStarted] = useState(picks.length > 0 || trades.length > 0);
     const [isTrading, setIsTrading] = useState(false);
     const [tab, setTab] = useState("board");
     const [showBoard, setShowBoard] = useState(false);
     const clockRef = useRef(null);
 
     const over = isOver(picks);
-    const ourTurn = isOurTurn(picks, slots);
+    const ourTurn = hasStarted && isOurTurn(picks, slots);
     const slot = slots[picks.length];
     const nextOurs = ourSlots(slots).find((ours) => ours.overall > picks.length);
 
@@ -505,14 +507,14 @@ function DraftRoom({ players, isAdmin }) {
 
     // The other teams pick one at a time until we're up. They wait during a trade.
     useEffect(() => {
-        if (over || ourTurn || isTrading || isWaiting) return;
+        if (!hasStarted || over || ourTurn || isTrading || isWaiting) return;
         const isAfterOurs = slots[picks.length - 1]?.team === US;
         const timer = setTimeout(
             () => setDraft({ picks: [...picks, pickForTeam(picks, othersBoard, slots)], trades }),
             isAfterOurs && isSoundOn() ? AFTER_OUR_PICK : PICK_DELAY,
         );
         return () => clearTimeout(timer);
-    }, [picks, trades, slots, over, ourTurn, isTrading, isWaiting, othersBoard]);
+    }, [picks, trades, slots, hasStarted, over, ourTurn, isTrading, isWaiting, othersBoard]);
 
     const draft = (key) => {
         const next = [...picks, key];
@@ -536,7 +538,16 @@ function DraftRoom({ players, isAdmin }) {
         setShowBoard(false);
         setDraft({ picks: next.picks, trades: next.trades });
     };
-    const startOver = () => goBack(NEW_DRAFT);
+    const startOver = () => {
+        goBack(NEW_DRAFT);
+        setHasStarted(false);
+        clockRef.current.focus({ preventScroll: true });
+    };
+    const start = () => {
+        setHasStarted(true);
+        if (isOurTurn(picks, slots)) playSound("clock");
+        clockRef.current.focus({ preventScroll: true });
+    };
     const undone = undoOurMove({ picks, trades });
     const trade = (next) => {
         setDraft({ picks, trades: [...trades, { ...next, at: picks.length }] });
@@ -546,7 +557,10 @@ function DraftRoom({ players, isAdmin }) {
     let detail = nextOurs
         ? `Round ${slot?.round}. We're up again at No. ${nextOurs.overall}.`
         : `Round ${slot?.round}. Miami has no picks left.`;
-    if (over) {
+    if (!hasStarted) {
+        title = `The ${YEAR} draft is ready`;
+        detail = `${slot.team === US ? "Miami picks" : `The ${TEAM_NAMES[slot.team]} pick`} first. Start when you are.`;
+    } else if (over) {
         title = "The draft is over";
         detail = "Share your picks, or start over and try again.";
     } else if (isWaiting) {
@@ -563,12 +577,17 @@ function DraftRoom({ players, isAdmin }) {
     return (
         <>
             <div className={`${styles.clock} ${ourTurn ? styles.ourClock : ""} ${over ? styles.overClock : ""}`}>
-                <div className={styles.clockText} aria-live={ourTurn || over || isWaiting ? "polite" : "off"}>
+                <div className={styles.clockText} aria-live={!hasStarted || ourTurn || over || isWaiting ? "polite" : "off"}>
                     <h2 ref={clockRef} tabIndex={-1}>{title}</h2>
                     <p className={styles.soft}>{detail}</p>
                 </div>
                 <div className={styles.clockActions}>
-                    {!over && (
+                    {!hasStarted && (
+                        <button type='button' className={adminStyles.primaryBtn} onClick={start}>
+                            Start draft
+                        </button>
+                    )}
+                    {hasStarted && !over && (
                         <Trade
                             picks={picks}
                             holdings={holdings}
@@ -578,7 +597,7 @@ function DraftRoom({ players, isAdmin }) {
                             onTrade={trade}
                         />
                     )}
-                    {!over && !ourTurn && (
+                    {hasStarted && !over && !ourTurn && (
                         <button
                             type='button'
                             className={adminStyles.primaryBtn}
@@ -587,17 +606,21 @@ function DraftRoom({ players, isAdmin }) {
                             {isWaiting ? "Continue draft" : nextOurs ? "Skip to our pick" : "Skip to the end"}
                         </button>
                     )}
-                    <button
-                        type='button'
-                        className={adminStyles.secondaryBtn}
-                        disabled={!undone.undid}
-                        onClick={() => goBack(undone)}
-                    >
-                        Undo last {undone.undid || "pick"}
-                    </button>
-                    <button type='button' className={adminStyles.secondaryBtn} onClick={startOver}>
-                        Start over
-                    </button>
+                    {hasStarted && (
+                        <>
+                            <button
+                                type='button'
+                                className={adminStyles.secondaryBtn}
+                                disabled={!undone.undid}
+                                onClick={() => goBack(undone)}
+                            >
+                                Undo last {undone.undid || "pick"}
+                            </button>
+                            <button type='button' className={adminStyles.secondaryBtn} onClick={startOver}>
+                                Start over
+                            </button>
+                        </>
+                    )}
                     {over && (
                         <button
                             type='button'
@@ -614,7 +637,7 @@ function DraftRoom({ players, isAdmin }) {
                 <strong>This draft has sound.</strong> A tap for each pick, and our chime when Miami is up.
             </SoundOffer>
 
-            <OurPicks picks={picks} slots={slots} byKey={byKey} />
+            <OurPicks picks={picks} slots={slots} byKey={byKey} hasStarted={hasStarted} />
             <MadeTrades trades={trades} />
 
             <div className={styles.workspace}>
@@ -652,7 +675,7 @@ function DraftRoom({ players, isAdmin }) {
                                 />
                             </section>
                             <section className={`${styles.panel} ${styles.feedColumn}`}>
-                                <PickFeed picks={picks} slots={slots} byKey={byKey} />
+                                <PickFeed picks={picks} slots={slots} byKey={byKey} hasStarted={hasStarted} />
                             </section>
                         </div>
                     </>
