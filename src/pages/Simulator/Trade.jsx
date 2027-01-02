@@ -3,6 +3,7 @@ import { ArrowLeftRight, X } from "@/components/icons";
 import { TEAM_NAMES } from "@/simulator/draft2027";
 import { US, ourSlots } from "@/simulator/engine";
 import { assetName, assetsOf, judge, offersFor, tradeOutcome, tradeText } from "@/simulator/trades";
+import { playSound } from "@/sound/sound";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import simStyles from "./Simulator.module.css";
 import styles from "./Trade.module.css";
@@ -109,10 +110,15 @@ export default function Trade({ picks, othersBoard, onOpenChange, onTrade, ...no
 
     const trade = { team, give: give.map(({ id }) => id), get: get.map(({ id }) => id) };
     const finish = (forced) => {
+        playSound(forced ? "force" : "accept");
         setPlan({ ...plan, isRejected: false, done: { holdings, ourTurn, offers, forced } });
         onTrade({ ...trade, forced });
     };
-    const propose = () => (isAccepted ? finish(false) : setPlan({ ...plan, isRejected: true }));
+    const propose = () => {
+        if (isAccepted) return finish(false);
+        playSound("reject");
+        setPlan({ ...plan, isRejected: true });
+    };
     if (done) {
         detail = `${done.forced ? `The ${name} had no say` : `The ${name} said yes`}: ${tradeText(trade)}.`;
     }

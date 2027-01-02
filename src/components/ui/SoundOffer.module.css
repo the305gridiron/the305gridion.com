@@ -1,0 +1,53 @@
+.offer {
+    align-items: center;
+    background-color: var(--surface-color);
+    color: var(--text-color);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--font-size-sm);
+    gap: var(--spacer-half) var(--spacer-three-quarter);
+
+    p {
+        margin: 0;
+    }
+
+    button {
+        align-items: center;
+        border: 1px solid currentColor;
+        border-radius: var(--control-radius);
+        cursor: pointer;
+        display: inline-flex;
+        font: inherit;
+        font-weight: var(--font-weight-semibold);
+        gap: 0.4rem;
+        min-height: 36px;
+        padding: 0 0.75rem;
+    }
+
+    button:focus-visible {
+        outline: 3px solid var(--heading-color);
+        outline-offset: 2px;
+    }
+}
+
+.yes {
+    background-color: var(--header-teal);
+    color: var(--white-color);
+}
+
+.no {
+    background: none;
+    color: inherit;
+}
+
+@media (max-width: 767.98px) {
+    .offer p {
+        flex-basis: 100%;
+    }
+
+    .offer button {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+    }
+}

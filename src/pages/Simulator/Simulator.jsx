@@ -3,8 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import Tooltip from "@mui/material/Tooltip";
 import { ChevronLeft, ChevronRight, Info, X } from "@/components/icons";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
-import { Footnotes, PageTitle, ThemeToggle } from "@/components/layout";
-import { FormField } from "@/components/ui";
+import { Footnotes, PageTitle, Switches } from "@/components/layout";
+import { FormField, SoundOffer } from "@/components/ui";
 import { useAuth } from "@/admin/useAuth";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";
@@ -23,6 +23,7 @@ import {
     skipToUs,
 } from "@/simulator/engine";
 import { applyTrades, undoOurMove } from "@/simulator/trades";
+import { playSound, warmSounds } from "@/sound/sound";
 import { SeasonTable, StatsStatus } from "./CollegeStats";
 import Result from "./Result";
 import Trade, { MadeTrades } from "./Trade";
@@ -132,7 +133,7 @@ function TopBar({ players, isAdmin }) {
             </Link>
             <h1>{YEAR} Draft Simulator</h1>
             <Notes players={players} isAdmin={isAdmin} />
-            <ThemeToggle />
+            <Switches />
             <Tooltip title='Back to Mock Drafts'>
                 <Link to={state?.from ?? "/mocks"} className={`${styles.topLink} ${styles.close}`}>
                     <X size={22} aria-hidden='true' />
@@ -440,6 +441,22 @@ function PickFeed({ picks, slots, byKey }) {
     );
 }
 
+// A tap for each pick by another team. Undo, start over and trades play their own.
+function usePickSounds(picks, slots, over, ourTurn) {
+    const heard = useRef(picks.length);
+
+    useEffect(warmSounds, []);
+
+    useEffect(() => {
+        const before = heard.current;
+        heard.current = picks.length;
+        if (picks.length <= before || slots[before].team === US || over) return;
+        const nextOurs = ourSlots(slots).find((slot) => slot.overall > picks.length);
+        const wait = nextOurs ? nextOurs.overall - picks.length : SLOTS.length;
+        playSound("tick", { near: ourTurn ? 1 : Math.max(0, 1 - wait / 32) });
+    }, [picks, slots, over, ourTurn]);
+}
+
 function DraftRoom({ players, isAdmin }) {
     const byKey = useMemo(() => new Map(players.map((player) => [player.key, player])), [players]);
     const othersBoard = useMemo(() => rankForOthers(players), [players]);
@@ -457,6 +474,8 @@ function DraftRoom({ players, isAdmin }) {
     const ourTurn = isOurTurn(picks, slots);
     const slot = slots[picks.length];
     const nextOurs = ourSlots(slots).find((ours) => ours.overall > picks.length);
+
+    usePickSounds(picks, slots, over, ourTurn);
 
     useEffect(() => {
         try {
@@ -499,6 +518,7 @@ function DraftRoom({ players, isAdmin }) {
     };
     // A finished draft opens on its results.
     const goBack = (next) => {
+        playSound("undo");
         setShowBoard(false);
         setDraft({ picks: next.picks, trades: next.trades });
     };
@@ -575,6 +595,10 @@ function DraftRoom({ players, isAdmin }) {
                     )}
                 </div>
             </div>
+
+            <SoundOffer className={styles.soundOffer}>
+                <strong>This draft has sound.</strong> A tap for each pick, and a hit when you trade.
+            </SoundOffer>
 
             <OurPicks picks={picks} slots={slots} byKey={byKey} />
             <MadeTrades trades={trades} />

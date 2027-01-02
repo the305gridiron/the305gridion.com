@@ -247,6 +247,26 @@
         transform: translateY(-3px);
     }
 
+    [data-icon="soundOn"] :is(.a, .b) {
+        transform-origin: 11px 12px;
+    }
+
+    [data-icon="soundOn"][data-boop] .a {
+        transform: scale(1.15);
+    }
+
+    [data-icon="soundOn"][data-boop] .b {
+        transform: scale(1.2);
+    }
+
+    [data-icon="soundOff"] .a {
+        transform-origin: 19px 12px;
+    }
+
+    [data-icon="soundOff"][data-boop] .a {
+        transform: rotate(20deg) scale(1.1);
+    }
+
     /* Icons from elsewhere, which aren't split into parts */
     :is(.lucide, .MuiSvgIcon-root)[data-boop] {
         scale: 1.15;

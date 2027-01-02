@@ -45,9 +45,16 @@
 }
 
 /* =========================
-   LIGHT AND DARK SWITCH
+   SOUND, AND LIGHT AND DARK SWITCHES
 ========================= */
-.themeToggle {
+.switches {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.25rem;
+    margin-left: auto;
+}
+
+.switch {
     align-items: center;
     background: none;
     border: 1px solid transparent;
@@ -58,7 +65,6 @@
     flex: 0 0 auto;
     height: 44px;
     justify-content: center;
-    margin-left: auto;
     padding: 0;
     width: 44px;
 
@@ -217,10 +223,14 @@
         padding: 1.5rem;
     }
 
-    .themeToggle {
-        border-color: rgba(255, 255, 255, 0.3);
+    .switches {
+        gap: 0.5rem;
         margin-left: 0;
         order: 1;
+    }
+
+    .switch {
+        border-color: rgba(255, 255, 255, 0.3);
     }
 
     .logo {
@@ -281,6 +291,14 @@
     .pageHeaderContainer {
         gap: 0.5rem;
         padding-inline: 1rem;
+    }
+
+    .switches {
+        gap: 0.25rem;
+    }
+
+    .switch {
+        width: 38px;
     }
 
     .subscribeBtn {
@@ -374,7 +392,7 @@
         }
     }
 
-    .themeToggle {
+    .switch {
         border-color: var(--rim-color);
     }
 
@@ -396,7 +414,7 @@
             border-left: 1px solid var(--rim-color);
         }
 
-        .themeToggle {
+        .switch {
             border-color: transparent;
         }
     }

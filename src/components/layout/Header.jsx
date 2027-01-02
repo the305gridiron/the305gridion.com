@@ -4,7 +4,7 @@ import Logo from "@/assets/the-305-gridiron-logo.webp";
 import styles from "./Header.module.css";
 import { PlaySquare, X, Menu } from "@/components/icons";
 import navItems from "@/constants/navItems";
-import ThemeToggle from "./ThemeToggle";
+import Switches from "./Switches";
 
 export default function Header() {
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -31,7 +31,7 @@ export default function Header() {
                         </Link>
                     </figure>
 
-                    <ThemeToggle />
+                    <Switches />
 
                     <button
                         className={styles.pageNavToggle}
