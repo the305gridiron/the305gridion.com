@@ -11,4 +11,5 @@ export const useBoardAdminQuery = () =>
         staleTime: 0,
         gcTime: 0,
         retry: false,
+        meta: { persist: false },
     });

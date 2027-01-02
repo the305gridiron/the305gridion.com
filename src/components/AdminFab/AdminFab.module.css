@@ -1,22 +1,50 @@
+/* Matches the filter bar: white with a teal edge in light mode, navy glass with
+   a lit edge in dark mode. Corners match the menu's buttons. */
 .fab {
+    align-items: center;
+    background: var(--white-color);
+    border-radius: var(--control-radius);
+    bottom: 24px;
+    box-shadow:
+        0 0 0 1.5px var(--color-dolphins-teal),
+        0 0 10px hsla(187, 86%, 33%, 0.35);
+    box-sizing: border-box;
+    color: var(--color-dolphins-navy);
+    display: inline-flex;
+    font-size: 0.9375rem;
+    font-weight: var(--font-weight-semibold);
+    gap: var(--spacer-half);
+    height: 48px;
+    padding: 0 13px;
     position: fixed;
     right: 24px;
-    bottom: 24px;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: none;
-    background: var(--color-dolphins-orange);
-    color: var(--white-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-    cursor: pointer;
     z-index: 1000;
-    transition: transform 0.15s ease;
+}
+
+[data-theme="dark"] .fab {
+    background:
+        radial-gradient(4rem 2rem at 100% 100%, hsla(187, 86%, 60%, 0.3), transparent),
+        hsl(202, 91%, 13%);
+    box-shadow:
+        0 0 0 1px hsla(195, 60%, 75%, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 0 12px hsla(187, 86%, 47%, 0.5);
+    color: var(--color-dolphins-teal-lighter);
 }
 
 .fab:hover {
-    transform: scale(1.06);
+    text-decoration: none;
+}
+
+.fab:focus-visible {
+    outline: 3px solid var(--color-dolphins-orange);
+    outline-offset: 4px;
+}
+
+.label {
+    display: none;
+}
+
+.fab:is(:hover, :focus-visible) .label {
+    display: inline;
 }

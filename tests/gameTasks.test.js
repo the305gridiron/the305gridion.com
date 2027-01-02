@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { episodesNear, findVideo, getWeek, resultOf } from "../src/admin/gameTasks.js";
+import {
+    episodesNear, findVideo, getWeek, groupByGame, isIncomplete, resultOf, videoUses,
+} from "../src/admin/gameTasks.js";
 
 const at = (iso) => new Date(iso).getTime();
 const show = (videoId, publishedAt) => ({ videoId, title: videoId, publishedAt });
@@ -34,7 +36,7 @@ const week16 = (extra) =>
         ...extra,
     });
 const week17 = (extra) => game(17, { game_date: at("2027-01-03T18:00:00Z"), ...extra });
-const titles = (tasks) => tasks.map((task) => task.title);
+const titles = (tasks) => groupByGame(tasks).map((group) => group.title);
 
 test("works out the result from the score", () => {
     assert.equal(resultOf(28, 25), "WIN");
@@ -75,11 +77,11 @@ test("suggests missing videos and flags links that are wrong", () => {
 
     const studio = week16({ reaction_video_url: "https://studio.youtube.com/video/reaction-16" });
     assert.deepEqual(titles(getWeek([studio], episodes, now).tasks), [
-        "Week 16 reaction link doesn't open for visitors",
+        "Week 16 needs a reaction link that opens for visitors",
     ]);
     const same = week16({ reaction_video_url: `${url("preview--16")}&t=22s` });
     const [task] = getWeek([same], episodes, now).tasks;
-    assert.equal(task.title, "Week 16 reaction is the same video as the preview");
+    assert.equal(task.need, "a reaction video that isn't the preview");
     assert.equal(task.suggestion.videoId, "reaction-16");
 });
 
@@ -99,4 +101,31 @@ test("offers the shows around a game, newest first", () => {
         episodesNear(week17(), [old, ...episodes]).map((e) => e.videoId),
         ["reaction-17", "preview--17", "reaction-16", "preview--16"],
     );
+});
+
+test("groups what one game needs, with the videos found for it", () => {
+    const now = at("2027-01-05T12:00:00Z");
+    const [group, ...rest] = groupByGame(getWeek([week17()], episodes, now).tasks);
+    assert.equal(
+        group.title,
+        "Week 17 needs a final score, a reaction video, and a preview video",
+    );
+    assert.equal(group.suggestions.reaction.videoId, "reaction-17");
+    assert.equal(group.suggestions.preview.videoId, "preview--17");
+    assert.deepEqual(rest, []);
+});
+
+test("knows which games still have a blank", () => {
+    const now = at("2026-12-30T12:00:00Z");
+    assert.equal(isIncomplete(week16(), now), false);
+    assert.equal(isIncomplete(week16({ reaction_video_url: "" }), now), true);
+    assert.equal(isIncomplete(week17(), now), false); // not played yet
+    assert.equal(isIncomplete(game(18), now), true); // no kickoff time
+});
+
+test("names what each video is used for", () => {
+    assert.deepEqual([...videoUses([week16(), game(18)])], [
+        ["preview--16", "Week 16 preview"],
+        ["reaction-16", "Week 16 reaction"],
+    ]);
 });
