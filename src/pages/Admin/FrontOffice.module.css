@@ -372,7 +372,18 @@
     padding: 0.25rem var(--spacer) 1.25rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 768px) {
+    .gameToggle {
+        /* Wide enough for "Preseason week 3" on one line */
+        grid-template-columns: 9.5rem minmax(0, 1fr) auto 1.125rem;
+    }
+
+    .gameWeek {
+        white-space: nowrap;
+    }
+}
+
+@media (min-width: 1024px) {
     .videoRow {
         grid-template-columns: 3.25rem minmax(0, 1fr) auto;
     }
@@ -382,7 +393,7 @@
     }
 
     .gameToggle {
-        grid-template-columns: 8.5rem minmax(0, 1fr) 5rem 6.25rem 6.25rem 1.125rem;
+        grid-template-columns: 9.5rem minmax(0, 1fr) 5rem 6.25rem 6.25rem 1.125rem;
     }
 
     .videoMark {

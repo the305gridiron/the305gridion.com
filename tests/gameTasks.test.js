@@ -115,12 +115,12 @@ test("groups what one game needs, with the videos found for it", () => {
     assert.deepEqual(rest, []);
 });
 
-test("knows which games still have a blank", () => {
-    const now = at("2026-12-30T12:00:00Z");
-    assert.equal(isIncomplete(week16(), now), false);
-    assert.equal(isIncomplete(week16({ reaction_video_url: "" }), now), true);
-    assert.equal(isIncomplete(week17(), now), false); // not played yet
-    assert.equal(isIncomplete(game(18), now), true); // no kickoff time
+test("counts any blank as missing, even before the game is played", () => {
+    assert.equal(isIncomplete(week16()), false);
+    for (const blank of ["game_date", "result", "preview_video_url", "reaction_video_url"]) {
+        assert.equal(isIncomplete(week16({ [blank]: "" })), true, blank);
+    }
+    assert.equal(isIncomplete(week17({ preview_video_url: url("preview--17") })), true);
 });
 
 test("names what each video is used for", () => {

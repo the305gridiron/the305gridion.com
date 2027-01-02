@@ -128,12 +128,10 @@ export function groupByGame(tasks) {
     });
 }
 
-// Whether a game still has a blank: no kickoff time, or it's over and has no
-// score or is short a video.
-export const isIncomplete = (game, now = Date.now()) =>
-    !kickoffOf(game) ||
-    (isOver(game, now) &&
-        !(game.result && game.preview_video_url && game.reaction_video_url));
+// Whether a game has any blank, played or not, so the schedule's filter always
+// agrees with the "No score" and "No reaction" on the row.
+export const isIncomplete = (game) =>
+    !(kickoffOf(game) && game.result && game.preview_video_url && game.reaction_video_url);
 
 // What each video is used for on the schedule, by YouTube ID.
 export function videoUses(schedule) {
