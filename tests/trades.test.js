@@ -59,13 +59,30 @@ test("trades that can't have happened are refused", () => {
     assert.equal(applyTrades([{ ...jets, get: [] }]), null);
 });
 
-test("the chart decides, 95% and up", () => {
+test("a team moving up takes 90%, with more confidence further from the edge", () => {
     const start = applyTrades([]);
     const rate = (give, team, get) => judge(assets(start, "MIA", give), assets(start, team, get));
-    assert.equal(rate(["1"], "NYJ", ["4", "14", "107"]).isAccepted, true);
-    assert.equal(rate(["33", "65", "2028-1-MIA"], "LAC", ["3"]).isAccepted, false);
-    assert.equal(rate(["33", "65", "2028-1-MIA"], "LAC", ["3"]).likelihood, "Very low");
+    assert.equal(rate(["1"], "NYJ", ["4", "14", "2028-1-NYJ"]).isAccepted, true);
+    assert.equal(rate(["1"], "NYJ", ["4", "14", "2028-1-NYJ"]).likelihood, "Fair");
+    assert.equal(rate(["1"], "NYJ", ["4", "14", "76"]).likelihood, "High");
+    const greedy = rate(["1"], "NYJ", ["4", "14", "45"]);
+    assert.equal(greedy.likelihood, "Low");
+    assert.ok(Math.abs(greedy.needed - 15) <= 1);
     assert.equal(rate([], "LAC", ["3"]).likelihood, "");
+});
+
+test("a team moving down has to come out ahead", () => {
+    // Miami holds No. 66 and wants 65 back.
+    const swapped = applyTrades([{ at: 0, team: "TEN", give: ["65"], get: ["66"] }]);
+    const rate = (give, get) => judge(assets(swapped, "MIA", give), assets(swapped, "TEN", get));
+    const even = rate(["66"], ["65"]);
+    assert.equal(even.isAccepted, false);
+    assert.equal(even.needed, 6);
+    assert.equal(rate(["66", "161"], ["65"]).likelihood, "High");
+    // The other way round, it's Miami that gets nothing for moving down.
+    const start = applyTrades([]);
+    const down = judge(assets(start, "MIA", ["65"]), assets(start, "TEN", ["66"]));
+    assert.ok(down.isAccepted && down.weMoveDown);
 });
 
 test("every offer is fair to both sides and can be made, wherever we pick", () => {
@@ -79,13 +96,13 @@ test("every offer is fair to both sides and can be made, wherever we pick", () =
             count++;
             const all = (who, ids) => assetsOf(holdings, who, picks.length).filter(({ id }) => ids.includes(id));
             const { share, isAccepted } = judge(all("MIA", give), all(team, get));
-            assert.ok(isAccepted && share <= 1.06, `${team} at ${overall}: ${share}`);
+            assert.ok(get.length > 1 && isAccepted && share <= 1 / 1.03 + 1e-9, `${team} at ${overall}: ${share}`);
             assert.ok(applyTrades([{ at: picks.length, team, give, get }]));
         }
         if (overall <= 97) assert.ok(offers.length >= 2, `${offers.length} at ${overall}`);
     }
     assert.ok(count > 8);
-    assert.deepEqual(offersFor(holdings, [], players).map(({ team }) => team), ["NYJ", "ARI", "ATL"]);
+    assert.deepEqual(offersFor(holdings, [], players).map(({ team }) => team), ["NYJ", "ARI", "TEN"]);
 });
 
 test("undo takes back a trade or a pick, whichever was last", () => {

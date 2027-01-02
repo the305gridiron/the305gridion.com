@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, X } from "lucide-react";
 import { TEAM_NAMES } from "@/simulator/draft2027";
 import { US, ourSlots } from "@/simulator/engine";
-import { assetName, assetsOf, judge, offersFor, tradeOutcome, tradeText } from "@/simulator/trades";
+import { assetName, assetsOf, judge, offersFor, tradeText } from "@/simulator/trades";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import simStyles from "./Simulator.module.css";
 import styles from "./Trade.module.css";
@@ -60,7 +60,10 @@ export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenCha
 
     const choose = (index) => setPlan({ ...EMPTY, team, ...offers[index], offer: index });
     const open = () => {
-        choose(offers.length ? 0 : -1);
+        // A trade of your own starts with whoever picks next.
+        const next = holdings.slots.slice(made).find((slot) => slot.team !== US)?.team ?? team;
+        if (offers.length) choose(0);
+        else setPlan({ ...EMPTY, team: next });
         onOpenChange(true);
         dialogRef.current.showModal();
     };
@@ -78,7 +81,7 @@ export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenCha
     const theirs = assetsOf(holdings, team, made);
     const give = ours.filter(({ id }) => plan.give.includes(id));
     const get = theirs.filter(({ id }) => plan.get.includes(id));
-    const { gives, gets, share, likelihood, isAccepted } = judge(give, get);
+    const { gives, gets, share, theyMoveDown, weMoveDown, isAccepted, likelihood, needed } = judge(give, get);
     const name = TEAM_NAMES[team];
     const most = Math.max(gives, gets, 1);
 
@@ -86,11 +89,16 @@ export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenCha
     const picksLeft = ourSlots(holdings.slots).length - thisYear(give) + thisYear(get);
     const canPropose = likelihood !== "" && picksLeft > 0;
 
+    const more = `about ${points(needed)} more ${Math.round(needed) === 1 ? "point" : "points"}`;
     let detail = `Miami offers ${Math.round(share * 100)}% of what it asks for on the chart.`;
     if (!likelihood) detail = "Choose what each side gives up.";
     else if (picksLeft < 1) detail = "Miami has to keep at least one pick in this draft.";
-    else if (isRejected) detail = `The ${name} turned it down. Add about ${points(gets - gives)} points, or force it.`;
+    else if (isRejected) detail = `The ${name} turned it down. Add ${more}, or force it.`;
+    else if (!isAccepted && theyMoveDown) detail = `They'd move down, so they want extra. Add ${more} to get in range.`;
+    else if (!isAccepted) detail = `Add ${more} to get in range.`;
+    else if (weMoveDown && gives >= gets) detail = "Miami moves down for less than it gives up. Ask for a sweetener.";
     else if (share > 1.2) detail = `Miami gives up ${points(gives - gets)} points more than it gets.`;
+    else if (needed) detail = `In range. Add ${more} to make it likely.`;
 
     const finish = (forced) => {
         close();
@@ -116,7 +124,7 @@ export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenCha
             >
                 <div className={styles.head}>
                     <h2 id='trade-title' className={simStyles.heading}>
-                        {ourTurn ? `Trade: Miami is at No. ${made + 1}` : "Make a trade"}
+                        Trade: {ourTurn ? "Miami is" : `the ${TEAM_NAMES[holdings.slots[made].team]} are`} at No. {made + 1}
                     </h2>
                     <button type='button' className={styles.close} aria-label='Close' onClick={close}>
                         <X size={20} aria-hidden='true' />
@@ -201,12 +209,9 @@ export function MadeTrades({ trades }) {
             <h2 id='made-trades'>Trades</h2>
             <ul>
                 {trades.map((trade, index) => (
-                    <li key={index} data-forced={trade.forced || undefined}>
-                        <em>{tradeOutcome(trade)}</em>
-                        <span>
-                            <strong>{TEAM_NAMES[trade.team]}:</strong>{" "}
-                            {tradeText(trade).replaceAll("No. ", "No.\u00a0")}
-                        </span>
+                    <li key={index}>
+                        <strong>{TEAM_NAMES[trade.team]}:</strong>{" "}
+                        {tradeText(trade).replaceAll("No. ", "No.\u00a0")}
                     </li>
                 ))}
             </ul>

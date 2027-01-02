@@ -92,18 +92,38 @@ export function applyTrades(trades) {
     return holdings;
 }
 
-// The other team wants at least this much of what it gives up.
-const FAIR_SHARE = 0.95;
 const total = (assets) => assets.reduce((sum, { value }) => sum + value, 0);
+const best = (assets) => Math.max(...assets.map(({ value }) => value));
 
-// How a trade looks on the chart. `share` is what Miami offers out of what it asks for.
+// A team moving up, or swapping evenly, takes as little as 90% of what it gives up.
+// A team moving down, which means giving up the best pick in the trade, has to come
+// out ahead. Five points past either mark, it's a confident yes.
+const LOWEST = 0.9;
+const CONFIDENT = 0.05;
+
+// How a trade looks on the chart. `share` is what Miami offers out of what it asks
+// for, and `needed` is how many more points the next step up takes.
 export function judge(give, get) {
     const gives = total(give);
     const gets = total(get);
     if (!give.length || !get.length) return { gives, gets, likelihood: "" };
+    const theyMoveDown = best(get) > best(give);
+    const weMoveDown = best(give) > best(get);
     const share = gives / gets;
-    const likelihood = share >= FAIR_SHARE ? "High" : share >= 0.8 ? "Low" : "Very low";
-    return { gives, gets, share, likelihood, isAccepted: share >= FAIR_SHARE };
+    const lowest = theyMoveDown ? 1 : LOWEST;
+    const isAccepted = theyMoveDown ? share > lowest : share >= lowest;
+    const isConfident = share >= lowest + CONFIDENT;
+    const pointsTo = (mark) => Math.max(1, Math.floor(mark * gets - gives) + 1);
+    return {
+        gives,
+        gets,
+        share,
+        theyMoveDown,
+        weMoveDown,
+        isAccepted,
+        likelihood: isConfident ? "High" : isAccepted ? "Fair" : share >= lowest - 0.1 ? "Low" : "Very low",
+        needed: isConfident ? 0 : pointsTo(isAccepted ? lowest + CONFIDENT : lowest),
+    };
 }
 
 const NEED_WORDS = {
@@ -123,10 +143,20 @@ const WINDOW = 24;
 const MAX_OFFERS = 3;
 const MAX_PICKS = 5;
 
+// A team's next pick, then its biggest ones that fit, until Miami comes out at least
+// 3% ahead for moving down. Null if that can't be done without paying past `most`.
+function packageFor(pick, [first, ...others], most) {
+    const get = [first];
+    for (const extra of others.toSorted((a, b) => b.value - a.value)) {
+        if (total(get) >= pick.value * 1.03) break;
+        if (get.length < MAX_PICKS && total(get) + extra.value <= pick.value * most) get.push(extra);
+    }
+    return total(get) >= pick.value * 1.03 ? get.map(({ id }) => id) : null;
+}
+
 // Up to three teams that would move up for the pick we're on. They pick within the
 // next 24, and one of the best players left plays where they need help most. Teams
-// after a quarterback call first. Each offers its next pick, then adds more until
-// it's within 2% of fair; an offer short by more than 5% isn't made.
+// after a quarterback call first.
 export function offersFor(holdings, picks, othersBoard) {
     const made = picks.length;
     const pick = asset(String(made + 1));
@@ -139,16 +169,9 @@ export function offersFor(holdings, picks, othersBoard) {
     for (const team of new Set(upcoming)) {
         const need = TEAM_NEEDS[team].slice(0, 2).find((position) => wanted.has(position));
         if (team === US || !need) continue;
-        const [first, ...others] = assetsOf(holdings, team, made);
-        const get = [first.id];
-        let left = pick.value - first.value;
-        for (const { id, value } of others.toSorted((a, b) => b.value - a.value)) {
-            if (left <= pick.value * 0.02 || get.length === MAX_PICKS) break;
-            if (value > left + pick.value * 0.03) continue;
-            get.push(id);
-            left -= value;
-        }
-        if (Math.abs(left) > pick.value * 0.05) continue;
+        const assets = assetsOf(holdings, team, made);
+        const get = packageFor(pick, assets, 1.06) ?? packageFor(pick, assets, 1.1);
+        if (!get) continue;
         offers.push({ team, need, give: [pick.id], get, why: `They need ${NEED_WORDS[need]}` });
     }
     return offers

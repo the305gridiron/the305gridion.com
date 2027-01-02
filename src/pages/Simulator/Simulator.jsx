@@ -44,8 +44,8 @@ const NOTES = [
     <>
         Trades are scored on the{" "}
         <a href='https://www.nbcmiami.com/news/sports/nfl/nfl-draft-pick-trade-value-chart-breakdown/'>Jimmy Johnson chart</a>.
-        A team accepts when Miami offers at least 95% of what it asks for, and you can force any
-        trade it rejects. The chart only covers one draft, so a pick next year counts as the middle
+        A team accepts down to 90% of what it gives up, but a team that moves down has to come out
+        ahead. You can force any trade a team rejects. The chart only covers one draft, so a pick next year counts as the middle
         of the next round down, and two rounds down the year after. We assume every team still has
         its own picks in those years.
     </>,
@@ -466,15 +466,20 @@ function DraftRoom({ players, isAdmin }) {
         }
     }, [storageKey, picks, trades]);
 
+    // After a trade the draft waits, so there's time to make another.
+    const isWaiting = !over && !ourTurn && trades.at(-1)?.at === picks.length;
+    const pickOnce = () =>
+        setDraft({ picks: [...picks, pickForTeam(picks, othersBoard, slots)], trades });
+
     // The other teams pick one at a time until we're up. They wait during a trade.
     useEffect(() => {
-        if (over || ourTurn || isTrading) return;
+        if (over || ourTurn || isTrading || isWaiting) return;
         const timer = setTimeout(
             () => setDraft({ picks: [...picks, pickForTeam(picks, othersBoard, slots)], trades }),
             PICK_DELAY,
         );
         return () => clearTimeout(timer);
-    }, [picks, trades, slots, over, ourTurn, isTrading, othersBoard]);
+    }, [picks, trades, slots, over, ourTurn, isTrading, isWaiting, othersBoard]);
 
     const draft = (key) => {
         const next = [...picks, key];
@@ -486,6 +491,10 @@ function DraftRoom({ players, isAdmin }) {
     };
     const skip = () => {
         setDraft({ picks: skipToUs(picks, othersBoard, slots), trades });
+        clockRef.current.focus({ preventScroll: true });
+    };
+    const resume = () => {
+        pickOnce();
         clockRef.current.focus({ preventScroll: true });
     };
     // A finished draft opens on its results.
@@ -507,6 +516,9 @@ function DraftRoom({ players, isAdmin }) {
     if (over) {
         title = "The draft is over";
         detail = "Share your picks, or start over and try again.";
+    } else if (isWaiting) {
+        title = `The ${TEAM_NAMES[slot.team]} are up at No. ${slot.overall}`;
+        detail = "The draft is paused. Make another trade, or continue.";
     } else if (ourTurn) {
         const gone = picks.slice(-3).map((key) => byKey.get(key).name);
         title = `Miami is on the clock at No. ${slot.overall}`;
@@ -518,7 +530,7 @@ function DraftRoom({ players, isAdmin }) {
     return (
         <>
             <div className={`${styles.clock} ${ourTurn ? styles.ourClock : ""} ${over ? styles.overClock : ""}`}>
-                <div className={styles.clockText} aria-live={ourTurn || over ? "polite" : "off"}>
+                <div className={styles.clockText} aria-live={ourTurn || over || isWaiting ? "polite" : "off"}>
                     <h2 ref={clockRef} tabIndex={-1}>{title}</h2>
                     <p className={styles.soft}>{detail}</p>
                 </div>
@@ -537,9 +549,9 @@ function DraftRoom({ players, isAdmin }) {
                         <button
                             type='button'
                             className={adminStyles.primaryBtn}
-                            onClick={skip}
+                            onClick={isWaiting ? resume : skip}
                         >
-                            {nextOurs ? "Skip to our pick" : "Skip to the end"}
+                            {isWaiting ? "Continue draft" : nextOurs ? "Skip to our pick" : "Skip to the end"}
                         </button>
                     )}
                     <button
