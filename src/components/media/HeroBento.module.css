@@ -1,12 +1,12 @@
-/* The homepage hero as a bento box: the video card on the left, and two tool
-   cards on the right that share its height. Below 992px the tools sit
+/* The homepage hero as a bento box: a headline over the video on the left and
+   two tool cards on the right that share its height. Below 992px the cards sit
    under the video, side by side. */
 .hero {
     background: var(--color-soft-black) url("../../assets/denim.webp");
     border-bottom: 2px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     /* The logo hangs into the top */
-    padding: 1.5rem var(--spacer) var(--spacer);
+    padding: 2.25rem var(--spacer) var(--spacer);
 }
 
 .bento {
@@ -15,21 +15,28 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* One card: the title is its top, and the video fills the rest */
-.latest {
-    background: linear-gradient(200deg, hsl(197, 78%, 30%), hsl(199, 100%, 15%) 12rem);
-    border-radius: var(--radius-large);
-    display: flex;
-    flex-direction: column;
+.headline,
+.video {
     grid-column: 1 / -1;
-    position: relative;
+}
+
+.label {
+    color: var(--color-dolphins-teal-lighter);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    margin: 0 0 var(--spacer-third);
+
+    span {
+        color: hsl(197, 35%, 84%);
+        font-weight: normal;
+        margin-left: var(--spacer-half);
+    }
 }
 
 .title {
-    font-size: 1.625rem;
-    line-height: 1.1;
+    font-size: 1.75rem;
+    line-height: 1.05;
     margin: 0;
-    padding: var(--spacer);
 
     a {
         -webkit-box-orient: vertical;
@@ -42,12 +49,11 @@
 }
 
 .video {
-    border-top: 2px solid var(--color-dolphins-teal-light);
-    margin-top: auto;
+    position: relative;
 
     img,
     iframe {
-        border-radius: 0 0 var(--radius-large) var(--radius-large);
+        border-radius: var(--radius-large);
     }
 }
 
@@ -57,20 +63,31 @@
     }
 
     .title {
-        font-size: 2.5rem;
-        padding: 1.125rem 1.25rem;
+        font-size: 2.25rem;
     }
 }
 
 @media (min-width: 992px) {
     .bento {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        grid-template-rows: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+        grid-template-rows: auto repeat(2, minmax(0, 1fr));
     }
 
-    .latest {
+    /* The video sets the height, and the two cards split it */
+    .video {
+        align-self: start;
         grid-column: 1;
-        grid-row: 1 / -1;
+        grid-row: 2 / -1;
+    }
+
+    .bento > a {
+        min-height: 0;
+    }
+}
+
+@media (min-width: 1200px) {
+    .title {
+        font-size: 2.875rem;
     }
 }
 
@@ -87,9 +104,5 @@
             url("../../assets/denim.webp");
         border-bottom: 1.5px solid var(--rim-color);
         box-shadow: none;
-    }
-
-    .latest {
-        background: linear-gradient(200deg, hsl(199, 100%, 24%), hsl(206, 100%, 11%) 14rem);
     }
 }
