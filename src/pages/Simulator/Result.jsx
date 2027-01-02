@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { loadDraftRoom, saveMock } from "@/admin/draftRoomAdmin";
 import { today } from "@/admin/today";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
-import { OUR_SLOTS, fromTeam, gradeDraft, toMock } from "@/simulator/engine";
+import { fromTeam, gradeDraft, ourSlots, toMock } from "@/simulator/engine";
 import { DraftGrade, Grade } from "./Difference";
 import ShareCard from "./ShareCard";
 import adminStyles from "../Admin/FrontOffice.module.css";
@@ -13,7 +13,7 @@ import styles from "./Simulator.module.css";
 const YEAR = FIRST_NEW_DRAFT_YEAR;
 
 // Keeps a draft as an unpublished mock. The server checks the login as well.
-function useSaveMock({ picks, players }) {
+function useSaveMock({ picks, slots, players }) {
     const queryClient = useQueryClient();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
@@ -28,7 +28,7 @@ function useSaveMock({ picks, players }) {
             const version = Math.max(0, ...mocks.map((mock) => mock.version)) + 1;
             await saveMock(
                 YEAR,
-                toMock({ picks, players, held: results.picks, version, date: today() }),
+                toMock({ picks, slots, players, held: results.picks, version, date: today() }),
             );
             queryClient.invalidateQueries({ queryKey: ["draft_room_admin", YEAR] });
             setSavedVersion(version);
@@ -55,14 +55,14 @@ function SaveButton({ save, busy, savedVersion }) {
 }
 
 // The finished draft: a card to share, and a grade for every pick.
-export default function Result({ picks, players, byKey, isAdmin }) {
-    const mock = useSaveMock({ picks, players });
+export default function Result({ picks, trades, slots, players, byKey, isAdmin }) {
+    const mock = useSaveMock({ picks, slots, players });
     const { error, savedVersion } = mock;
     const drafted = useMemo(
-        () => OUR_SLOTS.map((slot) => byKey.get(picks[slot.overall - 1])),
-        [picks, byKey],
+        () => ourSlots(slots).map((slot) => ({ slot, player: byKey.get(picks[slot.overall - 1]) })),
+        [picks, slots, byKey],
     );
-    const draftGrade = useMemo(() => gradeDraft(picks, players), [picks, players]);
+    const draftGrade = useMemo(() => gradeDraft(picks, players, slots), [picks, players, slots]);
 
     return (
         <section className={`${styles.panel} ${styles.result}`}>
@@ -79,11 +79,10 @@ export default function Result({ picks, players, byKey, isAdmin }) {
                 </p>
             )}
             <div className={`${styles.scroller} ${styles.resultBody}`}>
-                <ShareCard players={drafted} grade={draftGrade} />
+                <ShareCard drafted={drafted} trades={trades} grade={draftGrade} />
                 <div>
                     <ol className={styles.resultList}>
-                        {OUR_SLOTS.map((slot) => {
-                            const player = byKey.get(picks[slot.overall - 1]);
+                        {drafted.map(({ slot, player }) => {
                             return (
                                 <li key={slot.overall}>
                                     <span className={styles.resultNumber}>{slot.overall}</span>

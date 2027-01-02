@@ -14,7 +14,7 @@ const message = (grade) =>
     `I got ${/^[AF]/.test(grade) ? "an" : "a"} ${gradeText(grade)} on my ${YEAR} Dolphins mock draft. Run yours: https://${SIMULATOR_ADDRESS}`;
 
 // The finished draft as a picture, with the phone's own share menu where there is one.
-export default function ShareCard({ players, grade }) {
+export default function ShareCard({ drafted, trades, grade }) {
     const [card, setCard] = useState(null);
     const [error, setError] = useState("");
 
@@ -22,7 +22,7 @@ export default function ShareCard({ players, grade }) {
     useEffect(() => {
         let isCurrent = true;
         let url;
-        makeShareCard(players, gradeText(grade), Logo)
+        makeShareCard(drafted, trades, gradeText(grade), Logo)
             .then((blob) => {
                 if (!isCurrent) return;
                 url = URL.createObjectURL(blob);
@@ -34,7 +34,7 @@ export default function ShareCard({ players, grade }) {
             isCurrent = false;
             if (url) URL.revokeObjectURL(url);
         };
-    }, [players, grade]);
+    }, [drafted, trades, grade]);
 
     const share = async () => {
         setError("");
@@ -46,7 +46,7 @@ export default function ShareCard({ players, grade }) {
         }
     };
 
-    const picks = players.map(({ name, position }) => `${name}, ${position}`).join("; ");
+    const picks = drafted.map(({ player: { name, position } }) => `${name}, ${position}`).join("; ");
     return (
         <div className={styles.share}>
             {card ? (

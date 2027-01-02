@@ -2,7 +2,8 @@
 // that Instagram, X and Facebook all show in full.
 import { FIRST_NEW_DRAFT_YEAR as DRAFT_YEAR } from "../constants/years.js";
 import { TEAM_NAMES } from "./draft2027.js";
-import { OUR_SLOTS, US } from "./engine.js";
+import { US } from "./engine.js";
+import { tradeOutcome, tradeText } from "./trades.js";
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
@@ -49,8 +50,38 @@ function drawLogo(ctx, logo, x, y, size) {
 
 const about = ({ position, school }) => `${position}, ${school}`;
 
+const SOFT = "hsl(197, 30%, 80%)";
+const ROWS = 12;
+const TRADE_ROWS = 2;
+const TRADE_HEIGHT = 84;
+const plural = (count, word) => `${count} more ${word}${count === 1 ? "" : "s"}`;
+
+// The trades, in a darker band that ends at y. Returns where it starts.
+function drawTrades(ctx, trades, end) {
+    if (!trades.length) return end;
+    const shown = trades.slice(0, TRADE_ROWS);
+    const rest = trades.slice(TRADE_ROWS);
+    const height = 16 + shown.length * TRADE_HEIGHT + (rest.length ? 36 : 0);
+    const top = end - height;
+    box(ctx, 0, top, CARD_WIDTH, height, "rgba(0, 0, 0, 0.35)");
+    shown.forEach((trade, index) => {
+        const y = top + 10 + index * TRADE_HEIGHT;
+        const color = trade.forced ? ORANGE : AQUA;
+        box(ctx, 0, y, 12, TRADE_HEIGHT - 6, color);
+        write(ctx, `Trade with the ${TEAM_NAMES[trade.team]}`, 60, y + 36, { size: 38, color: "#fff" });
+        write(ctx, tradeOutcome(trade), 1020, y + 36, { size: 38, color, align: "right" });
+        write(ctx, tradeText(trade), 60, y + 70, { size: 27, width: 960, color: SOFT, font: BODY_FONT, weight: 500 });
+    });
+    if (rest.length) {
+        const forced = rest.filter((trade) => trade.forced).length;
+        const text = `Plus ${plural(rest.length, "trade")}${forced ? `, ${forced} forced` : ""}`;
+        write(ctx, text, 60, end - 16, { size: 27, color: SOFT, font: BODY_FONT, weight: 500 });
+    }
+    return top;
+}
+
 // Every pick in a row of its own, the same size.
-function drawCard(ctx, logo, players, grade) {
+function drawCard(ctx, logo, drafted, trades, grade) {
     const background = ctx.createLinearGradient(0, 0, 0, CARD_HEIGHT);
     background.addColorStop(0, "hsl(200, 100%, 17%)");
     background.addColorStop(1, "hsl(207, 100%, 8%)");
@@ -59,22 +90,34 @@ function drawCard(ctx, logo, players, grade) {
     write(ctx, `My ${DRAFT_YEAR} ${TEAM}`, 286, 140, { size: 92, width: 540, color: "#fff" });
     write(ctx, "Mock draft", 286, 234, { size: 92, width: 540, color: AQUA });
     write(ctx, grade, 940, 188, { size: 168, color: ORANGE, align: "center" });
-    write(ctx, "Draft grade", 940, 234, { size: 36, color: "hsl(197, 30%, 80%)", align: "center" });
+    write(ctx, "Draft grade", 940, 234, { size: 36, color: SOFT, align: "center" });
     box(ctx, 60, 276, 960, 6, ORANGE);
 
     const top = 282;
-    const height = 120;
-    players.forEach((player, index) => {
-        const slot = OUR_SLOTS[index];
+    const bottom = drawTrades(ctx, trades, 1262);
+    // Eight rows or fewer keep their size. Extra picks get smaller rows, up to twelve.
+    const shown = drafted.length > ROWS ? drafted.slice(0, ROWS - 1) : drafted;
+    const rows = drafted.length > ROWS ? ROWS : Math.max(8, drafted.length);
+    const height = (bottom - top) / rows;
+    const scale = Math.min(1, height / 120);
+    shown.forEach(({ slot, player }, index) => {
         const y = top + index * height;
         if (index > 0) box(ctx, 60, y, 960, 2, "rgba(255, 255, 255, 0.16)");
-        write(ctx, String(slot.overall), 190, y + 86, { size: 78, color: AQUA, align: "right" });
-        write(ctx, player.name, 224, y + 64, { size: 60, width: 610, color: "#fff" });
-        write(ctx, about(player), 224, y + 99, {
-            size: 27, width: 610, color: "hsl(197, 30%, 80%)", font: BODY_FONT, weight: 500,
+        write(ctx, String(slot.overall), 190, y + height / 2 + 26 * scale, { size: 78 * scale, color: AQUA, align: "right" });
+        write(ctx, player.name, 224, y + height / 2 + 4 * scale, { size: 60 * scale, width: 610, color: "#fff" });
+        write(ctx, about(player), 224, y + height / 2 + 39 * scale, {
+            size: 27 * scale, width: 610, color: SOFT, font: BODY_FONT, weight: 500,
         });
-        write(ctx, `Round ${slot.round}`, 1020, y + 76, { size: 38, color: "hsl(197, 30%, 80%)", align: "right" });
+        write(ctx, `Round ${slot.round}`, 1020, y + height / 2 + 16 * scale, { size: 38 * scale, color: SOFT, align: "right" });
     });
+
+    if (shown.length < drafted.length) {
+        const y = top + shown.length * height;
+        box(ctx, 60, y, 960, 2, "rgba(255, 255, 255, 0.16)");
+        write(ctx, `Plus ${plural(drafted.length - shown.length, "pick")}`, 224, y + height / 2 + 14 * scale, {
+            size: 42 * scale, color: SOFT,
+        });
+    }
 
     box(ctx, 0, 1262, CARD_WIDTH, 88, TEAL);
     write(ctx, `Run yours at ${SIMULATOR_ADDRESS}`, CARD_WIDTH / 2, 1322, { size: 46, color: "#fff", align: "center" });
@@ -87,8 +130,9 @@ const loadImage = async (src) => {
     return image;
 };
 
-// players are Miami's picks in order, and grade is the draft's letter. Resolves to a PNG.
-export async function makeShareCard(players, grade, logoSrc) {
+// drafted is Miami's picks in order, as { slot, player }, and grade is the draft's
+// letter. Resolves to a PNG.
+export async function makeShareCard(drafted, trades, grade, logoSrc) {
     const [logo] = await Promise.all([
         loadImage(logoSrc),
         document.fonts.load('60px "Bebas Neue"'),
@@ -97,7 +141,7 @@ export async function makeShareCard(players, grade, logoSrc) {
     const canvas = document.createElement("canvas");
     canvas.width = CARD_WIDTH;
     canvas.height = CARD_HEIGHT;
-    drawCard(canvas.getContext("2d"), logo, players, grade);
+    drawCard(canvas.getContext("2d"), logo, drafted, trades, grade);
     return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No picture"))), "image/png");
     });
