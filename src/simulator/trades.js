@@ -5,7 +5,7 @@
 // "2028-1-NYJ" is the Jets' own first-rounder in 2028, whoever holds it now.
 import { FIRST_NEW_DRAFT_YEAR as YEAR } from "../constants/years.js";
 import { TEAM_NAMES, TEAM_NEEDS } from "./draft2027.js";
-import { SLOTS, US } from "./engine.js";
+import { SLOTS, US, targetFor } from "./engine.js";
 
 // The Jimmy Johnson chart for picks 1 to 151. After that it falls 0.4 a pick.
 // https://www.nbcmiami.com/news/sports/nfl/nfl-draft-pick-trade-value-chart-breakdown/
@@ -44,6 +44,9 @@ function asset(id) {
     return { id, year, round: Number(round), origin, value: futureValue(year, Number(round)) };
 }
 
+const total = (assets) => assets.reduce((sum, { value }) => sum + value, 0);
+const best = (assets) => Math.max(...assets.map(({ value }) => value));
+
 export const assetName = (id) => {
     const { overall, year, round } = asset(id);
     return overall ? `No. ${overall}` : `${year} round ${round}`;
@@ -79,21 +82,25 @@ export function applyTrades(trades) {
         if (at < lastAt || team === US || !holds(US, give) || !holds(team, get)) return null;
         lastAt = at;
         const owners = new Map([...give.map((id) => [id, team]), ...get.map((id) => [id, US])]);
+        // The pick the other team moved up for, if it did.
+        const bestGiven = best(give.map(asset));
+        const prize = bestGiven > best(get.map(asset)) && give.find((id) => asset(id).value === bestGiven);
         const move = (held, id) => (owners.has(id) ? { ...held, team: owners.get(id) } : held);
         holdings = {
             slots: holdings.slots.map((slot) => {
                 const next = move(slot, String(slot.overall));
                 if (next === slot) return slot;
-                return { ...next, from: next.team === slot.origin ? "" : slot.team };
+                return {
+                    ...next,
+                    from: next.team === slot.origin ? "" : slot.team,
+                    isTradeUp: String(slot.overall) === prize,
+                };
             }),
             futures: holdings.futures.map((future) => move(future, future.id)),
         };
     }
     return holdings;
 }
-
-const total = (assets) => assets.reduce((sum, { value }) => sum + value, 0);
-const best = (assets) => Math.max(...assets.map(({ value }) => value));
 
 // A team moving up, or swapping evenly, takes as little as 90% of what it gives up.
 // A team moving down, which means giving up the best pick in the trade, has to come
@@ -126,19 +133,6 @@ export function judge(give, get) {
     };
 }
 
-const NEED_WORDS = {
-    QB: "a quarterback",
-    RB: "a running back",
-    WR: "a receiver",
-    TE: "a tight end",
-    OT: "a tackle",
-    IOL: "a guard or center",
-    EDGE: "an edge rusher",
-    DL: "a defensive lineman",
-    LB: "a linebacker",
-    CB: "a corner",
-    S: "a safety",
-};
 const WINDOW = 24;
 const MAX_OFFERS = 3;
 const MAX_PICKS = 5;
@@ -155,27 +149,23 @@ function packageFor(pick, [first, ...others], most) {
 }
 
 // Up to three teams that would move up for the pick we're on. They pick within the
-// next 24, and one of the best players left plays where they need help most. Teams
-// after a quarterback call first.
+// next 24, and each comes for one player at a spot where it needs help. Teams after
+// a quarterback call first.
 export function offersFor(holdings, picks, othersBoard) {
     const made = picks.length;
     const pick = asset(String(made + 1));
-    const taken = new Set(picks);
-    const wanted = new Set(
-        othersBoard.filter(({ key }) => !taken.has(key)).slice(0, 8).map(({ position }) => position),
-    );
     const upcoming = holdings.slots.slice(made + 1, made + 1 + WINDOW).map(({ team }) => team);
     const offers = [];
     for (const team of new Set(upcoming)) {
-        const need = TEAM_NEEDS[team].slice(0, 2).find((position) => wanted.has(position));
-        if (team === US || !need) continue;
+        if (team === US) continue;
+        const target = targetFor(team, picks, othersBoard, holdings.slots);
+        if (!target || !TEAM_NEEDS[team].slice(0, 5).includes(target.position)) continue;
         const assets = assetsOf(holdings, team, made);
         const get = packageFor(pick, assets, 1.06) ?? packageFor(pick, assets, 1.1);
-        if (!get) continue;
-        offers.push({ team, need, give: [pick.id], get, why: `They need ${NEED_WORDS[need]}` });
+        if (get) offers.push({ team, target, give: [pick.id], get });
     }
     return offers
-        .toSorted((a, b) => (b.need === "QB") - (a.need === "QB"))
+        .toSorted((a, b) => (b.target.position === "QB") - (a.target.position === "QB"))
         .slice(0, MAX_OFFERS);
 }
 

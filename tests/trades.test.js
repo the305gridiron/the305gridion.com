@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cleanMock, startingPicks } from "../netlify/lib/draftRoom.js";
-import { buildPlayers, gradeDraft, ourSlots, rankForOthers, skipToUs, toMock } from "../src/simulator/engine.js";
+import { buildPlayers, gradeDraft, ourSlots, pickForTeam, rankForOthers, skipToUs, toMock } from "../src/simulator/engine.js";
 import {
     applyTrades,
     assetsOf,
@@ -103,6 +103,25 @@ test("every offer is fair to both sides and can be made, wherever we pick", () =
     }
     assert.ok(count > 8);
     assert.deepEqual(offersFor(holdings, [], players).map(({ team }) => team), ["NYJ", "ARI", "TEN"]);
+});
+
+test("a team that trades up takes the player its offer named, whatever the luck", () => {
+    const holdings = applyTrades([]);
+    for (const { overall } of ourSlots(holdings.slots).slice(0, 5)) {
+        const picks = others.slice(0, overall - 1).map(({ key }) => key);
+        for (const { team, target, give, get } of offersFor(holdings, picks, others)) {
+            const { slots } = applyTrades([{ at: picks.length, team, give, get }]);
+            for (const luck of [0, 0.5, 0.999]) {
+                assert.equal(pickForTeam(picks, others, slots, () => luck), target.key);
+            }
+        }
+    }
+});
+
+test("only the pick a team moved up for is spoken for", () => {
+    const { slots } = applyTrades([{ at: 0, team: "LAC", give: ["33", "65"], get: ["3"] }]);
+    assert.ok(!slots[32].isTradeUp && !slots[64].isTradeUp && !slots[2].isTradeUp);
+    assert.ok(applyTrades([jets]).slots[0].isTradeUp);
 });
 
 test("undo takes back a trade or a pick, whichever was last", () => {
