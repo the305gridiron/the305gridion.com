@@ -1,5 +1,5 @@
-/* The homepage hero as a bento box: the title and video cards on the left, and
-   two tool cards on the right that share their height. Below 992px the tools sit
+/* The homepage hero as a bento box: the video card on the left, and two tool
+   cards on the right that share its height. Below 992px the tools sit
    under the video, side by side. */
 .hero {
     background: var(--color-soft-black) url("../../assets/denim.webp");
@@ -15,41 +15,39 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* One card: the title is its top, and the video fills the rest */
 .latest {
+    background: linear-gradient(200deg, hsl(197, 78%, 30%), hsl(199, 100%, 15%) 12rem);
+    border-radius: var(--radius-large);
     display: flex;
     flex-direction: column;
-    gap: var(--spacer);
     grid-column: 1 / -1;
-}
-
-.titleCard {
-    background-color: var(--surface-color);
-    border-radius: var(--radius-large);
-    padding: var(--spacer);
+    position: relative;
 }
 
 .title {
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    color: var(--heading-color);
-    display: -webkit-box;
-    font-size: 1.5rem;
-    line-height: 1.15;
+    font-size: 1.625rem;
+    line-height: 1.1;
     margin: 0;
-    overflow: hidden;
+    padding: var(--spacer);
 
     a {
-        color: inherit;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        color: var(--white-color);
+        display: -webkit-box;
+        overflow: hidden;
+        text-wrap: balance;
     }
 }
 
 .video {
-    border-radius: var(--radius-large);
-    position: relative;
+    border-top: 2px solid var(--color-dolphins-teal-light);
+    margin-top: auto;
 
     img,
     iframe {
-        border-radius: var(--radius-large);
+        border-radius: 0 0 var(--radius-large) var(--radius-large);
     }
 }
 
@@ -59,7 +57,8 @@
     }
 
     .title {
-        font-size: 1.75rem;
+        font-size: 2.5rem;
+        padding: 1.125rem 1.25rem;
     }
 }
 
@@ -88,5 +87,9 @@
             url("../../assets/denim.webp");
         border-bottom: 1.5px solid var(--rim-color);
         box-shadow: none;
+    }
+
+    .latest {
+        background: linear-gradient(200deg, hsl(199, 100%, 24%), hsl(206, 100%, 11%) 14rem);
     }
 }

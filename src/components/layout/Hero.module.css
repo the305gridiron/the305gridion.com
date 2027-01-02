@@ -93,3 +93,12 @@
     color: hsl(197, 35%, 84%);
     opacity: 1;
 }
+
+/* Stays lighter than the page below the line through the filter bar */
+[data-theme="dark"] .hero:has(+ [data-filter-bar]) {
+    background:
+        radial-gradient(38rem 22rem at 10% -6rem, hsla(196, 95%, 55%, 0.26), transparent),
+        radial-gradient(38rem 22rem at 92% -6rem, hsla(196, 95%, 55%, 0.18), transparent),
+        linear-gradient(hsla(207, 100%, 15%, 0.74), hsla(205, 100%, 13%, 0.84)),
+        url("../../assets/denim.webp");
+}
