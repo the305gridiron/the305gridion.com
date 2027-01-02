@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Tooltip from "@mui/material/Tooltip";
-import { ChevronLeft, ChevronRight, Info, X } from "@/components/icons";
+import { ChevronLeft, ChevronRight, Info, SlidersHorizontal, X } from "@/components/icons";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
 import { Footnotes, PageTitle, Switches } from "@/components/layout";
-import { FormField, SoundOffer } from "@/components/ui";
+import { FormField } from "@/components/ui";
 import { useAuth } from "@/admin/useAuth";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";
@@ -23,7 +23,7 @@ import {
     skipToUs,
 } from "@/simulator/engine";
 import { applyTrades, undoOurMove } from "@/simulator/trades";
-import { isSoundOn, playSound, warmSounds } from "@/sound/sound";
+import { isSoundOn, playSound, setSound, useSound, warmSounds } from "@/sound/sound";
 import { SeasonTable, StatsStatus } from "./CollegeStats";
 import Result from "./Result";
 import Trade, { MadeTrades } from "./Trade";
@@ -33,7 +33,13 @@ import styles from "./Simulator.module.css";
 
 const YEAR = FIRST_NEW_DRAFT_YEAR;
 const PAGE_SIZE = 25;
-const PICK_DELAY = 110;
+// How long each of the other teams takes, in milliseconds. At 0 they're all done at once.
+const SPEEDS = [
+    { name: "Slow", delay: 600 },
+    { name: "Normal", delay: 110 },
+    { name: "Instant", delay: 0 },
+];
+const SPEED_KEY = "simulator:speed";
 // With sound on, our chime lands before the other teams go on.
 const AFTER_OUR_PICK = 700;
 const POSITIONS = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S"];
@@ -470,6 +476,106 @@ function usePickSounds(picks, slots, over, ourTurn) {
     }, [picks, slots, over, ourTurn]);
 }
 
+const readSpeed = () => {
+    try {
+        return SPEEDS.find(({ name }) => name === localStorage.getItem(SPEED_KEY)) ?? SPEEDS[1];
+    } catch {
+        return SPEEDS[1];
+    }
+};
+
+// A label and a row of buttons, one of them on.
+function Choice({ label, options, value, onChange, ...rest }) {
+    return (
+        <div className={styles.choice} role='group' aria-label={label} {...rest}>
+            <span aria-hidden='true'>{label}</span>
+            <div>
+                {options.map((option) => (
+                    <button
+                        key={option}
+                        type='button'
+                        aria-pressed={option === value}
+                        onClick={() => onChange(option)}
+                    >
+                        {option}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+// Opens over the blurred board before a draft, which can't begin until Start draft is
+// pressed. Once it has, the Options button opens it again for the same choices.
+function StartWindow({ hasStarted, isOpen, opener, speed, onSpeed, onStart, onClose }) {
+    const dialogRef = useRef(null);
+    const mainRef = useRef(null);
+    const { state } = useLocation();
+    const { soundOn } = useSound();
+    const isShown = isOpen || !hasStarted;
+
+    useEffect(() => {
+        if (!isShown) {
+            dialogRef.current.close();
+        } else if (!dialogRef.current.open) {
+            dialogRef.current.showModal();
+            mainRef.current.focus();
+        }
+    }, [isShown]);
+
+    return (
+        <dialog
+            ref={dialogRef}
+            className={styles.startWindow}
+            aria-labelledby='start-title'
+            onCancel={(event) => {
+                event.preventDefault();
+                if (hasStarted) onClose();
+            }}
+            onClick={(event) => hasStarted && event.target === dialogRef.current && onClose()}
+            // Some browsers close it on a second Escape anyway.
+            onClose={() => (hasStarted ? onClose() : dialogRef.current.showModal())}
+        >
+            <div className={styles.startHead}>
+                <h2 id='start-title'>{hasStarted ? "Options" : `The ${YEAR} draft is ready`}</h2>
+                {hasStarted ? (
+                    <button type='button' className={styles.startClose} aria-label='Close' onClick={onClose}>
+                        <X size={20} />
+                    </button>
+                ) : (
+                    <Link to={state?.from ?? "/mocks"} className={styles.startClose} aria-label='Leave the simulator'>
+                        <X size={20} />
+                    </Link>
+                )}
+            </div>
+            <div className={styles.startBody}>
+                <p>{hasStarted ? "The draft is paused while this is open." : `${opener} first. Ready when you are.`}</p>
+                <Choice
+                    label='Sound'
+                    options={["Off", "On"]}
+                    value={soundOn ? "On" : "Off"}
+                    onChange={(option) => setSound(option === "On")}
+                    data-own-sound
+                />
+                <Choice
+                    label='Pick speed'
+                    options={SPEEDS.map(({ name }) => name)}
+                    value={speed.name}
+                    onChange={(option) => onSpeed(SPEEDS.find(({ name }) => name === option))}
+                />
+                <button
+                    ref={mainRef}
+                    type='button'
+                    className={`${adminStyles.primaryBtn} ${styles.startMain}`}
+                    onClick={hasStarted ? onClose : onStart}
+                >
+                    {hasStarted ? "Done" : "Start draft"}
+                </button>
+            </div>
+        </dialog>
+    );
+}
+
 function DraftRoom({ players, isAdmin }) {
     const byKey = useMemo(() => new Map(players.map((player) => [player.key, player])), [players]);
     const othersBoard = useMemo(() => rankForOthers(players), [players]);
@@ -480,6 +586,8 @@ function DraftRoom({ players, isAdmin }) {
     const { slots } = holdings;
     // A draft that was under way picks up where it left off.
     const [hasStarted, setHasStarted] = useState(picks.length > 0 || trades.length > 0);
+    const [speed, setSpeed] = useState(readSpeed);
+    const [isChoosing, setIsChoosing] = useState(false);
     const [isTrading, setIsTrading] = useState(false);
     const [tab, setTab] = useState("board");
     const [showBoard, setShowBoard] = useState(false);
@@ -507,14 +615,21 @@ function DraftRoom({ players, isAdmin }) {
 
     // The other teams pick one at a time until we're up. They wait during a trade.
     useEffect(() => {
-        if (!hasStarted || over || ourTurn || isTrading || isWaiting) return;
+        if (!hasStarted || over || ourTurn || isChoosing || isTrading || isWaiting) return;
         const isAfterOurs = slots[picks.length - 1]?.team === US;
+        const wait = isAfterOurs && isSoundOn() ? AFTER_OUR_PICK : speed.delay;
         const timer = setTimeout(
-            () => setDraft({ picks: [...picks, pickForTeam(picks, othersBoard, slots)], trades }),
-            isAfterOurs && isSoundOn() ? AFTER_OUR_PICK : PICK_DELAY,
+            () =>
+                setDraft({
+                    picks: speed.delay
+                        ? [...picks, pickForTeam(picks, othersBoard, slots)]
+                        : skipToUs(picks, othersBoard, slots),
+                    trades,
+                }),
+            speed.delay ? wait : 0,
         );
         return () => clearTimeout(timer);
-    }, [picks, trades, slots, hasStarted, over, ourTurn, isTrading, isWaiting, othersBoard]);
+    }, [picks, trades, slots, hasStarted, over, ourTurn, isChoosing, isTrading, isWaiting, othersBoard, speed]);
 
     const draft = (key) => {
         const next = [...picks, key];
@@ -541,25 +656,37 @@ function DraftRoom({ players, isAdmin }) {
     const startOver = () => {
         goBack(NEW_DRAFT);
         setHasStarted(false);
-        clockRef.current.focus({ preventScroll: true });
+    };
+    const closeOptions = () => {
+        setIsChoosing(false);
+        // After Start draft there's no button to go back to, so go on from who's picking.
+        if (document.activeElement === document.body) clockRef.current.focus({ preventScroll: true });
+    };
+    const changeSpeed = (next) => {
+        setSpeed(next);
+        try {
+            localStorage.setItem(SPEED_KEY, next.name);
+        } catch {
+            // The choice still holds until the page is reloaded.
+        }
     };
     const start = () => {
         setHasStarted(true);
         if (isOurTurn(picks, slots)) playSound("clock");
-        clockRef.current.focus({ preventScroll: true });
     };
     const undone = undoOurMove({ picks, trades });
     const trade = (next) => {
         setDraft({ picks, trades: [...trades, { ...next, at: picks.length }] });
     };
 
+    const opener = slots[0].team === US ? "Miami picks" : `The ${TEAM_NAMES[slots[0].team]} pick`;
     let title = `The ${TEAM_NAMES[slot?.team]} are picking at No. ${slot?.overall}`;
     let detail = nextOurs
         ? `Round ${slot?.round}. We're up again at No. ${nextOurs.overall}.`
         : `Round ${slot?.round}. Miami has no picks left.`;
     if (!hasStarted) {
         title = `The ${YEAR} draft is ready`;
-        detail = `${slot.team === US ? "Miami picks" : `The ${TEAM_NAMES[slot.team]} pick`} first. Start when you are.`;
+        detail = `${opener} first.`;
     } else if (over) {
         title = "The draft is over";
         detail = "Share your picks, or start over and try again.";
@@ -581,12 +708,17 @@ function DraftRoom({ players, isAdmin }) {
                     <h2 ref={clockRef} tabIndex={-1}>{title}</h2>
                     <p className={styles.soft}>{detail}</p>
                 </div>
+                {hasStarted && !over && (
+                    <button
+                        type='button'
+                        className={`${adminStyles.secondaryBtn} ${styles.optionsBtn}`}
+                        onClick={() => setIsChoosing(true)}
+                    >
+                        <SlidersHorizontal size={16} />
+                        <span>Options</span>
+                    </button>
+                )}
                 <div className={styles.clockActions}>
-                    {!hasStarted && (
-                        <button type='button' className={adminStyles.primaryBtn} onClick={start}>
-                            Start draft
-                        </button>
-                    )}
                     {hasStarted && !over && (
                         <Trade
                             picks={picks}
@@ -633,9 +765,15 @@ function DraftRoom({ players, isAdmin }) {
                 </div>
             </div>
 
-            <SoundOffer className={styles.soundOffer}>
-                <strong>This draft has sound.</strong> A tap for each pick, and our chime when Miami is up.
-            </SoundOffer>
+            <StartWindow
+                hasStarted={hasStarted}
+                isOpen={isChoosing}
+                opener={opener}
+                speed={speed}
+                onSpeed={changeSpeed}
+                onStart={start}
+                onClose={closeOptions}
+            />
 
             <OurPicks picks={picks} slots={slots} byKey={byKey} hasStarted={hasStarted} />
             <MadeTrades trades={trades} />

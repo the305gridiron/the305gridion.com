@@ -860,6 +860,7 @@ main.simulator :is(a, button, h2):focus-visible {
 @media (max-width: 849.98px) {
     /* The switch above already names the panel */
     .columns .heading,
+    .optionsBtn span,
     .topLinkText {
         clip-path: inset(50%);
         height: 1px;
@@ -1072,14 +1073,136 @@ main.simulator :is(a, button, h2):focus-visible {
     }
 }
 
-.soundOffer {
-    border-bottom: 1px solid var(--sim-border);
-    padding: var(--spacer-half) var(--sim-inset);
+/* Over the blurred board before a draft, and from Options during one */
+.startWindow {
+    --sim-focus: var(--heading-color);
+    background-color: var(--surface-color);
+    border: 1px solid var(--sim-border);
+    border-radius: var(--sim-radius);
+    box-shadow: 0 24px 64px rgba(0, 20, 35, 0.45), 0 4px 16px rgba(0, 20, 35, 0.3);
+    color: var(--text-color);
+    margin: auto;
+    max-height: 94dvh;
+    overflow-y: auto;
+    padding: 0;
+    width: min(27rem, 100vw - 24px);
+
+    &::backdrop {
+        backdrop-filter: blur(5px);
+        background-color: rgba(0, 20, 35, 0.25);
+    }
 }
 
-@media (min-width: 850px) {
-    .soundOffer {
-        flex: none;
+[data-theme="dark"] .startWindow {
+    border-color: hsla(187, 100%, 75%, 0.55);
+    box-shadow: 0 0 24px hsla(187, 86%, 50%, 0.4), 0 0 110px hsla(187, 86%, 50%, 0.3);
+
+    &::backdrop {
+        background-color: hsla(207, 100%, 4%, 0.5);
+    }
+}
+
+html:has(.startWindow[open]) {
+    overflow: hidden;
+}
+
+.startHead {
+    align-items: center;
+    background-color: var(--slate-100);
+    border-bottom: 1px solid var(--sim-border);
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0.25rem 0.25rem var(--spacer);
+
+    h2 {
+        color: var(--heading-color);
+        font-size: 1.5rem;
+        line-height: 1.1;
+        margin: 0;
+    }
+}
+
+.startClose {
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: var(--control-radius);
+    color: var(--text-strong-color);
+    cursor: pointer;
+    display: flex;
+    height: 44px;
+    justify-content: center;
+    width: 44px;
+}
+
+.startBody {
+    display: grid;
+    gap: var(--spacer-three-quarter);
+    padding: var(--spacer);
+
+    p {
+        margin: 0;
+    }
+}
+
+.startMain {
+    justify-content: center;
+    min-height: 48px;
+}
+
+.optionsBtn {
+    flex: none;
+    gap: 0.4rem;
+}
+
+.choice {
+    align-items: center;
+    display: flex;
+    font-size: var(--font-size-sm);
+    gap: var(--spacer-half);
+    justify-content: space-between;
+
+    span {
+        color: var(--text-soft-color);
+    }
+
+    > div {
+        display: flex;
+    }
+
+    button {
+        background-color: var(--surface-color);
+        border: 1px solid var(--slate-300);
+        color: var(--text-strong-color);
+        cursor: pointer;
+        font: inherit;
+        font-weight: var(--font-weight-semibold);
+        min-height: 44px;
+        min-width: 3.25rem;
+        padding: 0 0.75rem;
+        position: relative;
+    }
+
+    button + button {
+        margin-left: -1px;
+    }
+
+    button:first-child {
+        border-radius: var(--control-radius) 0 0 var(--control-radius);
+    }
+
+    button:last-child {
+        border-radius: 0 var(--control-radius) var(--control-radius) 0;
+    }
+
+    button[aria-pressed="true"] {
+        background-color: var(--admin-button);
+        border-color: transparent;
+        color: var(--admin-button-text);
+    }
+
+    button:focus-visible {
+        z-index: 1;
     }
 }
 
