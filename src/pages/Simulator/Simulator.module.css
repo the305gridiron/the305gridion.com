@@ -1072,13 +1072,76 @@ main.simulator :is(a, button, h2):focus-visible {
     }
 }
 
-.soundOffer {
-    border-bottom: 1px solid var(--sim-border);
-    padding: var(--spacer-half) var(--sim-inset);
+/* What a fan sets before the draft starts */
+.options {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--spacer-half) var(--spacer);
+}
+
+.choice {
+    align-items: center;
+    display: flex;
+    flex: 1 1 100%;
+    font-size: var(--font-size-sm);
+    gap: var(--spacer-half);
+    justify-content: space-between;
+
+    span {
+        color: var(--text-soft-color);
+    }
+
+    > div {
+        display: flex;
+    }
+
+    button {
+        background-color: var(--surface-color);
+        border: 1px solid var(--slate-300);
+        color: var(--text-strong-color);
+        cursor: pointer;
+        font: inherit;
+        font-weight: var(--font-weight-semibold);
+        min-height: 44px;
+        min-width: 3.25rem;
+        padding: 0 0.75rem;
+        position: relative;
+    }
+
+    button + button {
+        margin-left: -1px;
+    }
+
+    button:first-child {
+        border-radius: var(--control-radius) 0 0 var(--control-radius);
+    }
+
+    button:last-child {
+        border-radius: 0 var(--control-radius) var(--control-radius) 0;
+    }
+
+    button[aria-pressed="true"] {
+        background-color: var(--admin-button);
+        border-color: transparent;
+        color: var(--admin-button-text);
+    }
+
+    button:focus-visible {
+        z-index: 1;
+    }
+}
+
+@media (max-width: 849.98px) {
+    /* Too tall to stay on screen while you read the board */
+    .readyClock {
+        position: static;
+    }
 }
 
 @media (min-width: 850px) {
-    .soundOffer {
+    .options,
+    .choice {
         flex: none;
     }
 }
