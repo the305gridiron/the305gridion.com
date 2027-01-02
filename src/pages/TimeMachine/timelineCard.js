@@ -92,7 +92,7 @@ function drawTimeline(ctx, { notches, boardRank, draftRank, before, after }, pre
     const middle = (index) => LINE_TOP + END + (index + 0.5) * step;
     const chosen = notches.findIndex((p) => p.selected);
     const board = notches.findIndex((p) => p.isBoardSpot);
-    const top = before ? LINE_TOP + 12 : middle(0);
+    const top = before ? LINE_TOP + 18 : middle(0);
     const bottom = after ? LINE_BOTTOM - 12 : middle(notches.length - 1);
 
     box(ctx, 0, middle(chosen) - step / 2, CARD_WIDTH, step, CHOSEN);
