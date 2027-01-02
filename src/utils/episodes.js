@@ -104,8 +104,8 @@ export const getHomeView = ({ liveStream, videos }, requestedPage) => {
     };
 };
 
-export const getEpisodeView = ({ liveStream, videos }, videoId) => {
-    const all = liveStream ? [liveStream, ...videos] : videos;
+export const getEpisodeView = (data, videoId) => {
+    const all = listEpisodes(data);
     const index = all.findIndex((video) => video.videoId === videoId);
     if (index === -1) return null;
 
@@ -114,3 +114,7 @@ export const getEpisodeView = ({ liveStream, videos }, videoId) => {
     const start = Math.max(0, Math.min(index, others.length - 3));
     return { episode: all[index], more: others.slice(start, start + 3) };
 };
+
+// Every episode, newest first, with a live show at the front.
+export const listEpisodes = ({ liveStream, videos }) =>
+    liveStream ? [liveStream, ...videos] : videos;

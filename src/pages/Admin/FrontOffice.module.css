@@ -1,91 +1,442 @@
-/* The admin, in light and dark mode. One phone-width column everywhere. */
-.frontOffice {
+/* The admin, in light and dark mode: a menu beside the page, or above it on
+   phones. The game editor also opens on the public schedule, so it carries the
+   same colors. */
+.frontOffice,
+.editor {
     --admin-button: var(--color-dolphins-navy);
     --admin-button-text: var(--white-color);
     --admin-attention: #fff3dc;
-    min-height: 70vh;
-    padding-bottom: var(--spacer-triple);
+    --admin-attention-icon: hsl(33, 90%, 36%);
+    --admin-control-border: #7f93a5;
+    /* The site's link and error colors, dark enough to read on every card */
+    --link-color: #00757d;
+    --danger-color: #b02a37;
 }
 
 [data-theme="dark"] .frontOffice,
 [data-theme="dark"] .editor {
-    --admin-button: var(--link-color);
+    --admin-button: hsl(187, 86%, 60%);
     --admin-button-text: var(--on-accent-color);
     --admin-attention: hsl(40, 35%, 14%);
+    --admin-attention-icon: var(--color-dolphins-orange);
+    --admin-control-border: var(--slate-400);
+    --link-color: hsl(187, 86%, 60%);
+    --danger-color: hsl(354, 90%, 76%);
 }
 
-.topBar,
-.column,
-.footer {
-    margin: 0 auto;
-    max-width: 640px;
-    padding-inline: var(--spacer);
+.frontOffice {
+    min-height: 70vh;
+    padding-bottom: var(--spacer-triple);
+}
+
+.frontOffice p {
+    margin-bottom: 0;
 }
 
 /* The logo hangs below the site header on the left. */
-.topBar {
-    padding-top: var(--spacer-triple);
+.shell {
+    column-gap: 2.5rem;
+    display: grid;
+    grid-template-areas:
+        "title"
+        "side"
+        "content"
+        "footer";
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 auto;
+    max-width: 67.5rem;
+    padding: var(--spacer-triple) var(--spacer) 0;
+    row-gap: 1.5rem;
 }
 
-/* The site's page title style, kept a step above the screen headings. */
+.side {
+    grid-area: side;
+}
+
+.content {
+    grid-area: content;
+    min-width: 0;
+}
+
+.sideFooter {
+    align-items: center;
+    display: flex;
+    gap: var(--spacer);
+    grid-area: footer;
+    justify-content: space-between;
+    white-space: nowrap;
+}
+
+/* The site's page title style, on its own line above the menu and the page. */
 .siteTitle {
     color: var(--heading-color);
     font-size: 2.5rem;
+    grid-area: title;
     line-height: var(--line-height-xs);
-    margin-bottom: var(--spacer-half);
+    margin-bottom: 0;
     text-transform: uppercase;
 }
 
-@media (min-width: 768px) {
-    .siteTitle {
-        font-size: var(--font-size-h1);
-    }
+.nav {
+    display: grid;
+    gap: 0.375rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
-.tabs {
-    border-bottom: 1px solid var(--slate-300);
-    display: flex;
-    gap: var(--spacer);
+.navGroup,
+.navLater {
+    display: none;
 }
 
-.tab {
-    border-bottom: 3px solid transparent;
+.navLink {
+    align-items: center;
+    background-color: var(--surface-color);
+    border: 1px solid var(--slate-300);
+    border-radius: var(--control-radius);
     color: var(--text-soft-color);
+    display: flex;
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
-    padding: var(--spacer-three-quarter) 0;
+    gap: 0.375rem;
+    height: 100%;
+    justify-content: center;
+    line-height: var(--line-height-sm);
+    min-height: 44px;
+    padding: 0.375rem;
+    text-align: center;
 }
 
-.tab:hover {
+.navLink:hover {
     color: var(--text-strong-color);
     text-decoration: none;
 }
 
-.tabActive {
-    border-color: var(--color-dolphins-orange);
-    color: var(--text-strong-color);
+.navLinkActive,
+.navLinkActive:hover {
+    background-color: var(--selected-row-color);
+    color: var(--heading-color);
+}
+
+.badge {
+    background-color: var(--color-dolphins-orange);
+    border-radius: 0.625rem;
+    color: hsl(38, 100%, 5%);
+    flex: none;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25rem;
+    min-width: 1.25rem;
+    padding-inline: 0.25rem;
+    position: relative;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .shell {
+        grid-template-areas:
+            "title title"
+            "side content"
+            "footer content";
+        grid-template-columns: 13.75rem minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        padding-inline: 1.5rem;
+    }
+
+    .siteTitle {
+        font-size: var(--font-size-h1);
+    }
+
+    .nav {
+        gap: 2px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* A small heading with a rule, so it doesn't read as another link */
+    .navGroup {
+        align-items: center;
+        color: var(--link-color);
+        display: flex;
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
+        gap: var(--spacer-half);
+        letter-spacing: 0.08em;
+        padding: 1.25rem 0 0.375rem;
+        text-transform: uppercase;
+    }
+
+    .navGroup::after {
+        background-color: var(--slate-300);
+        content: "";
+        flex: 1;
+        height: 1px;
+    }
+
+    .navLater {
+        align-items: center;
+        color: var(--text-soft-color);
+        display: flex;
+        font-size: var(--font-size-sm);
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 0 var(--spacer-three-quarter);
+    }
+
+    .laterTag {
+        border: 1px solid var(--slate-300);
+        border-radius: 0.625rem;
+        font-size: var(--font-size-xs);
+        padding: 0 0.375rem;
+    }
+
+    .navLink:not(.navLinkActive) {
+        background: none;
+    }
+
+    .navLink {
+        border: 0;
+        font-size: var(--font-size-base);
+        justify-content: space-between;
+        padding: 0 var(--spacer-three-quarter);
+        text-align: left;
+    }
+
+    .sideFooter {
+        align-self: start;
+        border-top: 1px solid var(--slate-300);
+        padding: var(--spacer-half) 0.25rem;
+    }
+}
+
+.back {
+    margin: 0 auto;
+    max-width: 1400px;
+    padding: var(--spacer-triple) var(--spacer) 0;
+}
+
+/* Mock drafts and draft results, which read best narrow */
+.column,
+.page {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .column {
-    display: grid;
     gap: var(--spacer-double);
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: var(--spacer-double);
+    max-width: 640px;
 }
 
-.column p {
-    margin-bottom: 0;
+/* A bordered list, one line per thing */
+.rows {
+    background-color: var(--surface-color);
+    border: 1px solid var(--slate-300);
+    border-radius: var(--radius-large);
+    list-style: none;
+    margin: 0;
+    overflow: hidden;
+    padding: 0;
 }
 
-.footer {
-    display: flex;
-    justify-content: space-between;
+.rows > * + * {
+    border-top: 1px solid var(--slate-300);
+}
+
+.row {
     align-items: center;
-    margin-top: var(--spacer-triple);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacer-half) var(--spacer);
+    padding: 0.875rem var(--spacer);
+}
+
+.rowText {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.openLink {
+    align-items: center;
+    display: inline-flex;
+    font-weight: var(--font-weight-semibold);
+    min-height: 44px;
+    padding: 0 var(--spacer-quarter);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.attention {
+    background-color: var(--admin-attention);
+    border-color: var(--color-dolphins-orange);
+}
+
+.videoRow {
+    display: grid;
+    gap: 0 var(--spacer);
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    padding: 0.875rem var(--spacer);
+}
+
+.videoRow > :last-child {
+    grid-column: 2;
+}
+
+.later {
+    border: 1px dashed var(--admin-control-border);
+    border-radius: var(--radius-large);
+    padding: var(--spacer);
+}
+
+/* Schedule */
+.toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacer-half) var(--spacer);
+    justify-content: space-between;
+}
+
+.needsYou {
+    background-color: var(--admin-attention);
+}
+
+.gameHeading {
+    font: inherit;
+    margin: 0;
+}
+
+.gameToggle {
+    align-items: center;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    display: grid;
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    gap: 0.625rem;
+    grid-template-columns: 5rem minmax(0, 1fr) auto 1.125rem;
+    padding: var(--spacer-three-quarter) var(--spacer);
+    text-align: left;
+    width: 100%;
+}
+
+.game .gameToggle:focus-visible {
+    outline-offset: -3px;
+}
+
+.gameWeek,
+.gameName,
+.gameScore {
+    font-weight: var(--font-weight-bold);
+}
+
+.gameScore {
+    font-variant-numeric: tabular-nums;
+}
+
+.gameDate,
+.videoCount {
+    color: var(--text-soft-color);
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
+}
+
+.gameDate::first-letter {
+    text-transform: uppercase;
+}
+
+.videoMark {
+    align-items: center;
+    display: none;
+    font-size: var(--font-size-sm);
+    gap: 0.25rem;
+}
+
+.hasVideo {
+    color: var(--link-color);
+    font-weight: var(--font-weight-semibold);
+}
+
+.arrowOpen {
+    transform: rotate(180deg);
+}
+
+.gameBody {
+    display: grid;
+    gap: var(--spacer);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.25rem var(--spacer) 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .gameToggle {
+        /* Wide enough for "Preseason week 3" on one line */
+        grid-template-columns: 9.5rem minmax(0, 1fr) auto 1.125rem;
+    }
+
+    .gameWeek {
+        white-space: nowrap;
+    }
+}
+
+@media (min-width: 1024px) {
+    .videoRow {
+        grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    }
+
+    .videoRow > :last-child {
+        grid-column: auto;
+    }
+
+    .gameToggle {
+        grid-template-columns: 9.5rem minmax(0, 1fr) 5rem 6.25rem 6.25rem 1.125rem;
+    }
+
+    .videoMark {
+        display: flex;
+    }
+
+    .videoCount {
+        display: none;
+    }
 }
 
 .pageTitle {
     color: var(--heading-color);
-    margin-bottom: 0;
+    line-height: var(--line-height-xs);
+    margin-bottom: 0.375rem;
+}
+
+/* What the overview has to say, set in the body font so it reads as a message
+   and not as a second page title */
+.status {
+    align-items: center;
+    display: flex;
+    gap: var(--spacer-three-quarter);
+}
+
+.status > svg {
+    color: var(--link-color);
+    flex: none;
+}
+
+.statusNeedsYou > svg {
+    color: var(--admin-attention-icon);
+}
+
+.statusTitle {
+    color: var(--text-strong-color);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: normal;
+    line-height: var(--line-height-base);
+    margin: 0;
+    text-transform: none;
 }
 
 .sectionTitle {
@@ -125,65 +476,26 @@
     padding: var(--spacer);
 }
 
-.taskCard {
-    background-color: var(--admin-attention);
-    border-color: var(--color-dolphins-orange);
-}
-
 .cardTitle {
     font-family: var(--font-family-body);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-bold);
+    letter-spacing: normal;
     line-height: var(--line-height-base);
     margin: 0;
+    text-transform: none;
 }
 
-.taskList,
-.pickList,
-.videoLines {
+.pickList {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.taskList {
-    display: grid;
-    gap: var(--spacer-three-quarter);
-}
-
-.score {
-    display: grid;
-    font-size: var(--font-size-xl);
-    font-weight: var(--font-weight-bold);
-    gap: 0 var(--spacer);
-    grid-template-columns: 1fr auto;
-    justify-self: stretch;
-    margin: 0;
-}
-
-.score dd {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-}
-
-.videoLines {
-    display: grid;
-    gap: var(--spacer-half);
-}
-
-.videoLines li {
-    display: grid;
-    gap: var(--spacer-half);
-    grid-template-columns: 1rem minmax(0, 1fr);
-}
-
-.videoLines svg {
-    color: var(--accent-text-color);
-    margin-top: 0.25rem;
-}
-
-.missing {
+.hint {
     color: var(--text-soft-color);
+    font-size: var(--font-size-sm);
+    margin-top: -0.5rem;
 }
 
 .changes ul {
@@ -222,7 +534,7 @@
 
 .secondaryBtn {
     background-color: var(--surface-color);
-    border: 1px solid var(--slate-400);
+    border: 1px solid var(--admin-control-border);
     color: var(--text-strong-color);
 }
 

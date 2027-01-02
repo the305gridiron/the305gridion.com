@@ -1,27 +1,20 @@
 import { Pencil } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/admin/useAuth";
 import styles from "./AdminFab.module.css";
 
-// Only surface exists for admins to get back into /admin from anywhere on
-// the live site — there's no nav link to it anywhere else.
+// The only way back into /admin from the rest of the site. Visitors never see
+// it, and there's no menu link.
 export default function AdminFab() {
     const { isAuthenticated } = useAuth();
-    const location = useLocation();
-    const navigate = useNavigate();
+    const { pathname } = useLocation();
 
-    if (!isAuthenticated || location.pathname.startsWith("/admin")) {
-        return null;
-    }
+    if (!isAuthenticated || pathname.startsWith("/admin")) return null;
 
     return (
-        <button
-            type='button'
-            className={styles.fab}
-            aria-label='Open admin panel'
-            onClick={() => navigate("/admin")}
-        >
-            <Pencil size={22} />
-        </button>
+        <Link to='/admin' className={styles.fab} aria-label='Open the admin'>
+            <Pencil size={22} aria-hidden='true' />
+            <span className={styles.label}>Admin</span>
+        </Link>
     );
 }

@@ -651,8 +651,8 @@ function SimulatorPage({ prospects, error, isAdmin = false, isExpired = false })
                             (isAdmin ? (
                                 <p>
                                     There's no {YEAR} Big Board here yet.{" "}
-                                    <Link to='/admin'>Go to This week</Link>, check Josh's file and
-                                    publish it, then come back.
+                                    <Link to='/admin/board'>Go to Big Board data</Link>, publish
+                                    Josh's file, then come back.
                                 </p>
                             ) : (
                                 <p>

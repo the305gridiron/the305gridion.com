@@ -29,9 +29,10 @@ persistQueryClient({
     persister,
     dehydrateOptions: {
         // Episodes aren't kept between visits, so a reload always shows the
-        // newest list.
+        // newest list. Admin data opts out with meta: { persist: false }.
         shouldDehydrateQuery: (query) =>
             query.queryKey[0] !== EPISODES_QUERY_KEY[0] &&
+            query.meta?.persist !== false &&
             defaultShouldDehydrateQuery(query),
     },
 });

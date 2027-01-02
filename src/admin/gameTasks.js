@@ -1,4 +1,4 @@
-// Works out what the admin's weekly screen should ask for. No React in here, so
+// Works out what the admin should ask for. No React in here, so
 // the tests can run it.
 import { getYouTubeVideoId } from "../pages/Schedule/scheduleConfig.js";
 
@@ -69,24 +69,17 @@ function videoTask(kind, game, episodes, now) {
     const url = game[`${kind}_video_url`];
     const id = getYouTubeVideoId(url);
     const suggestion = findVideo(kind, game, episodes);
-    const task = (title) => ({
-        key: `${game.id}-${kind}`,
-        type: "video",
-        kind,
-        game,
-        title: `${gameLabel(game)} ${title}`,
-        suggestion,
-    });
+    const task = (need) => ({ kind, game, need, suggestion });
 
-    if (url && !id) return task(`${kind} link doesn't open for visitors`);
+    if (url && !id) return task(`a ${kind} link that opens for visitors`);
     if (kind === "reaction" && id && id === getYouTubeVideoId(game.preview_video_url)) {
-        return task("reaction is the same video as the preview");
+        return task("a reaction video that isn't the preview");
     }
     if (url) return null;
-    if (suggestion) return task(`has no ${kind} video`);
+    if (suggestion) return task(`a ${kind} video`);
     // With nothing to suggest, only ask once the reaction is clearly late.
     const late = kind === "reaction" && now > kickoffOf(game) + 4 * DAY;
-    return late && isOver(game, now) ? task("has no reaction video") : null;
+    return late && isOver(game, now) ? task("a reaction video") : null;
 }
 
 // The last game played, the next one, and everything that needs a person,
@@ -106,20 +99,10 @@ export function getWeek(schedule, episodes, now = Date.now()) {
     const tasks = [];
     for (const game of games.toReversed()) {
         if (isOver(game, now) && !game.result) {
-            tasks.push({
-                key: `${game.id}-score`,
-                type: "score",
-                game,
-                title: `${gameLabel(game)} needs a final score`,
-            });
+            tasks.push({ kind: "score", game, need: "a final score" });
         }
         if (game === next && !kickoffOf(game)) {
-            tasks.push({
-                key: `${game.id}-kickoff`,
-                type: "kickoff",
-                game,
-                title: `${gameLabel(game)} needs a kickoff time`,
-            });
+            tasks.push({ kind: "kickoff", game, need: "a kickoff time" });
         }
         for (const kind of ["reaction", "preview"]) {
             const task = videoTask(kind, game, episodes, now);
@@ -127,4 +110,37 @@ export function getWeek(schedule, episodes, now = Date.now()) {
         }
     }
     return { last, next, tasks };
+}
+
+const inWords = new Intl.ListFormat("en-US", { type: "conjunction" });
+
+// One entry for each game that needs something, in the order of its tasks.
+export function groupByGame(tasks) {
+    return [...new Set(tasks.map((task) => task.game))].map((game) => {
+        const own = tasks.filter((task) => task.game === game);
+        return {
+            game,
+            title: `${gameLabel(game)} needs ${inWords.format(own.map((t) => t.need))}`,
+            suggestions: Object.fromEntries(
+                own.filter((t) => t.suggestion).map((t) => [t.kind, t.suggestion]),
+            ),
+        };
+    });
+}
+
+// Whether a game has any blank, played or not, so the schedule's filter always
+// agrees with the "No score" and "No reaction" on the row.
+export const isIncomplete = (game) =>
+    !(kickoffOf(game) && game.result && game.preview_video_url && game.reaction_video_url);
+
+// What each video is used for on the schedule, by YouTube ID.
+export function videoUses(schedule) {
+    const uses = new Map();
+    for (const game of schedule) {
+        for (const kind of ["preview", "reaction"]) {
+            const id = getYouTubeVideoId(game[`${kind}_video_url`]);
+            if (id) uses.set(id, `${gameLabel(game)} ${kind}`);
+        }
+    }
+    return uses;
 }

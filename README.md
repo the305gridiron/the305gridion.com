@@ -9,19 +9,21 @@ Check us out on [Youtube](www.youtube.com/@The305Gridiron) for all of our great 
 
 ## The admin
 
-Log in at `/login`. `/admin` opens on **This week**: what needs a person, Josh's file, and the last and next games. Everything saved there goes straight to the live site. Any other game can be edited with its pencil on the schedule page.
+Log in at `/login`. `/admin` opens on **Overview**: what needs a person, with a link to the page that fixes it (`src/hooks/useAdminTasks.js`). Each job has its own page in the menu, and everything saved there goes straight to the live site.
 
-- **Schedule** is in Xano. The result comes from the score, and missing videos are suggested from our own YouTube playlist by air date (`src/admin/gameTasks.js`). Deploy previews edit the live schedule.
+- **Homepage videos** reads the YouTube playlist again on demand. Uploading and scheduling videos will go here.
+
+- **Schedule** lists every game, to edit in place. It's in Xano. The result comes from the score, and missing videos are suggested from our own YouTube playlist by air date (`src/admin/gameTasks.js`). Deploy previews edit the live schedule.
 - **Mock drafts and draft results** from 2027 on are entered by hand and kept in Netlify Blobs (`netlify/functions/draft-room.js`). Deploy previews have their own copy. 2026 is still in Xano. To add a year, add its picks to `STARTING_PICKS` in `netlify/lib/draftRoom.js`.
 - **The draft simulator** is public at `/simulator`, linked from Mock Drafts, whenever the Big Board is showing to visitors. A finished draft becomes a picture to share (`src/simulator/shareCard.js`). When you're logged in, the same page can also save a mock and load college stats, and works while the board is hidden. Each pick gets a letter grade (`gradePick` in `src/simulator/engine.js`). Trades are scored on the Jimmy Johnson chart, and fans can force one the other team rejects (`src/simulator/trades.js`). You make Miami's picks from Josh's board and the other teams pick for themselves (`src/simulator/engine.js`). A finished draft can be saved as an unpublished mock. The draft order, team needs, outside ranks and players who aren't on our board are a dated snapshot in `src/simulator/draft2027.js`, with their sources: replace the order when the season ends and again after compensatory picks are awarded. Each player's college seasons come from [CollegeFootballData](https://collegefootballdata.com/) through `netlify/functions/college-stats.js`: set its key as `CFBD_API_KEY` in Netlify, redeploy, then load them from Notes in the simulator. They're saved in Netlify's storage, and only read again when someone presses the button there.
-- **Older screens** (`/admin/old`) are the previous table editors, for jobs the new ones don't do, such as adding a new season's games.
+- **Older screens** (`/admin/old`, by address only, nothing in the menu links there) are the previous table editors, for jobs the new ones don't do, such as adding a new season's games.
 
 ## Josh's workbook
 
 `/time-machine` and the 2027 Big Board show data from Josh's draft workbook. The workbook lives in Google Drive and is the only source of truth: the site reads it and never writes to it.
 
 - **Setup:** set `DRAFT_FILE` in Netlify's environment variables to the workbook's Google Drive link, shared as "Anyone with the link". Netlify only picks up a new or changed variable on the next deploy: push a commit, or open Deploys in Netlify and trigger one.
-- **Updating:** Josh saves over the same Drive file (Manage versions, then Upload new version). The admin checks the file when it opens; review the changes and publish. A file with a problem is rejected and the live version stays up.
-- **The 2027 Big Board is hidden** until someone presses "Show it to visitors" in the admin. Publishing the file never makes it public; once it is public, publishing updates it.
+- **Updating:** Josh saves over the same Drive file (Manage versions, then Upload new version). The admin checks the file when it opens. Under **Big Board data**, review the changes and publish; "Refresh from Josh's file" reads it again. A file with a problem is rejected and the live version stays up.
+- **Showing the 2027 Big Board** is its own switch, also under Big Board data. Publishing the file never makes it public; once it is public, publishing updates it. Hiding it closes the public simulator.
 - **Deploy previews** keep their own published copy, so testing there never changes the live site.
 - `npm test` checks the workbook reader and the comparison rules.
