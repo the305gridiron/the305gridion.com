@@ -24,6 +24,6 @@ Log in at `/login`. `/admin` opens on **Overview**: what needs a person, with a 
 
 - **Setup:** set `DRAFT_FILE` in Netlify's environment variables to the workbook's Google Drive link, shared as "Anyone with the link". Netlify only picks up a new or changed variable on the next deploy: push a commit, or open Deploys in Netlify and trigger one.
 - **Updating:** Josh saves over the same Drive file (Manage versions, then Upload new version). The admin checks the file when it opens. Under **Big Board data**, review the changes and publish; "Refresh from Josh's file" reads it again. A file with a problem is rejected and the live version stays up.
-- **Showing the 2027 Big Board** is its own switch, also under Big Board data. Publishing the file never makes it public; once it is public, publishing updates it. Hiding it closes the public simulator.
+- **Showing the 2027 Big Board** is its own switch, also under Big Board data. Publishing the file never makes it public; once it is public, publishing updates it. Hiding it closes the public simulator, and the Big Board page opens on 2026 instead of 2027.
 - **Deploy previews** keep their own published copy, so testing there never changes the live site.
 - `npm test` checks the workbook reader and the comparison rules.
