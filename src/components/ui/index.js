@@ -6,4 +6,3 @@ export { default as Tab } from "./Tab";
 export { default as Tabs } from "./Tabs";
 export { default as GlassEdge } from "./GlassEdge";
 export { default as FormField } from "./FormField";
-export { default as SoundOffer } from "./SoundOffer";

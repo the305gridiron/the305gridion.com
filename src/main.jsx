@@ -10,7 +10,6 @@ import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persi
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { EPISODES_QUERY_KEY } from "@/hooks/useEpisodesQuery";
 import { startBoops } from "@/components/icons/boop";
-import { startClickSounds } from "@/sound/sound";
 import App from "./App.jsx";
 
 const queryClient = new QueryClient({
@@ -40,7 +39,6 @@ persistQueryClient({
 });
 
 startBoops();
-startClickSounds();
 
 createRoot(document.getElementById("root")).render(
     <QueryClientProvider client={queryClient}>

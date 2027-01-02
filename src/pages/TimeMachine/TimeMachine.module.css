@@ -340,10 +340,3 @@
         linear-gradient(hsl(207, 100%, 16%), hsl(207, 100%, 11%));
     border-radius: var(--radius-large);
 }
-
-.soundOffer {
-    border: 1px solid var(--rim-color, var(--slate-300));
-    border-radius: var(--radius-default);
-    margin-bottom: var(--spacer);
-    padding: var(--spacer-half) var(--spacer);
-}

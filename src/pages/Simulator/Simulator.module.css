@@ -1071,26 +1071,3 @@ main.simulator :is(a, button, h2):focus-visible {
         min-height: 44px;
     }
 }
-
-.soundOffer {
-    border-bottom: 1px solid var(--sim-border);
-    padding: var(--spacer-half) var(--sim-inset);
-}
-
-@media (min-width: 850px) {
-    .soundOffer {
-        flex: none;
-    }
-}
-
-/* Room for the whole title beside four buttons on a phone */
-@media (max-width: 849.98px) {
-    .topBar > div {
-        gap: 0;
-    }
-
-    .topBar :is(a:not(.logo), button) {
-        min-width: 0;
-        width: 40px;
-    }
-}

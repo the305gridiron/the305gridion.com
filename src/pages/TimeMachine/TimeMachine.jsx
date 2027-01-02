@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ClipLoader } from "react-spinners";
 import {
@@ -8,10 +8,9 @@ import {
     Hero,
     PageTitle,
 } from "@/components/layout";
-import { GlassEdge, SoundOffer } from "@/components/ui";
+import { GlassEdge } from "@/components/ui";
 import FilterSearch from "@/components/layout/FilterSearch";
 import { useTimeMachineQuery } from "@/hooks/useTimeMachineQuery";
-import { playSound, warmSounds } from "@/sound/sound";
 import { BEYOND_SAMPLE, compare, compareToBoard, neighbors } from "./timeMachineModel";
 import styles from "./TimeMachine.module.css";
 
@@ -159,12 +158,6 @@ function TimeMachineTool({ data }) {
 
     const choose = (next) =>
         setSearchParams({ player: prospect.id, year, ...next }, { replace: true });
-    const travel = (next) => {
-        if (next !== year) playSound("years", { jump: next - year });
-        choose({ year: next });
-    };
-
-    useEffect(warmSounds, []);
 
     const annual = useMemo(
         () => coverage.map((c) => compare(data, prospect, c.year)),
@@ -192,25 +185,17 @@ function TimeMachineTool({ data }) {
                         getOptionLabel={(p) =>
                             `${p.name} (${p.position}, ${p.school ?? "no school"})`
                         }
-                        onChange={(next) => {
-                            playSound("select");
-                            choose({ player: next.id });
-                        }}
+                        onChange={(next) => choose({ player: next.id })}
                     />
                     <FilterBar.Year
                         label='Draft year'
                         value={year}
                         years={coverage.map((c) => c.year)}
-                        onChange={travel}
-                        ownSound
+                        onChange={(next) => choose({ year: next })}
                     />
                 </FilterBar>
 
                 <main className={`container-fluid ${styles.content}`}>
-                    <SoundOffer className={styles.soundOffer}>
-                        <strong>The Time Machine has sound.</strong> A note for every year you travel.
-                    </SoundOffer>
-
                     <section className={styles.result} aria-live='polite'>
                         <GlassEdge />
                         <div>
@@ -258,9 +243,8 @@ function TimeMachineTool({ data }) {
                                                 <button
                                                     type='button'
                                                     className={styles.yearBtn}
-                                                    data-own-sound
                                                     aria-pressed={a.year === year}
-                                                    onClick={() => travel(a.year)}
+                                                    onClick={() => choose({ year: a.year })}
                                                 >
                                                     {a.year}
                                                 </button>

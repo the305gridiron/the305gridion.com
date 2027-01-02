@@ -43,9 +43,9 @@ function FilterBar({ narrow = false, stats = [], status = "", children }) {
 }
 
 // options: [{ value, label }]
-function Select({ id, label, value, options, onChange, ownSound, className = "" }) {
+function Select({ id, label, value, options, onChange, className = "" }) {
     return (
-        <div className={`${styles.field} ${className}`} data-own-sound={ownSound}>
+        <div className={`${styles.field} ${className}`}>
             <label className={styles.label} htmlFor={id}>
                 {label}
             </label>
@@ -66,8 +66,7 @@ function Select({ id, label, value, options, onChange, ownSound, className = "" 
     );
 }
 
-// ownSound: the page plays its own sound when the year changes.
-function Year({ label = "Year", value, years, onChange, ownSound }) {
+function Year({ label = "Year", value, years, onChange }) {
     return (
         <Select
             id='filter-year'
@@ -76,7 +75,6 @@ function Year({ label = "Year", value, years, onChange, ownSound }) {
             value={value}
             options={years.map((year) => ({ value: year, label: year }))}
             onChange={(year) => onChange(Number(year))}
-            ownSound={ownSound}
         />
     );
 }

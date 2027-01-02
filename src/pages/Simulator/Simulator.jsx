@@ -3,8 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import Tooltip from "@mui/material/Tooltip";
 import { ChevronLeft, ChevronRight, Info, X } from "@/components/icons";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
-import { Footnotes, PageTitle, Switches } from "@/components/layout";
-import { FormField, SoundOffer } from "@/components/ui";
+import { Footnotes, PageTitle, ThemeToggle } from "@/components/layout";
+import { FormField } from "@/components/ui";
 import { useAuth } from "@/admin/useAuth";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";
@@ -23,7 +23,6 @@ import {
     skipToUs,
 } from "@/simulator/engine";
 import { applyTrades, undoOurMove } from "@/simulator/trades";
-import { isSoundOn, playSound, warmSounds } from "@/sound/sound";
 import { SeasonTable, StatsStatus } from "./CollegeStats";
 import Result from "./Result";
 import Trade, { MadeTrades } from "./Trade";
@@ -34,8 +33,6 @@ import styles from "./Simulator.module.css";
 const YEAR = FIRST_NEW_DRAFT_YEAR;
 const PAGE_SIZE = 25;
 const PICK_DELAY = 110;
-// With sound on, our pick rings out before the other teams go on.
-const AFTER_OUR_PICK = 900;
 const POSITIONS = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S"];
 const ROUNDS = [...new Set(SLOTS.map((slot) => slot.round))];
 const TEAMS = Object.entries(TEAM_NAMES).sort((a, b) => a[1].localeCompare(b[1]));
@@ -135,7 +132,7 @@ function TopBar({ players, isAdmin }) {
             </Link>
             <h1>{YEAR} Draft Simulator</h1>
             <Notes players={players} isAdmin={isAdmin} />
-            <Switches />
+            <ThemeToggle />
             <Tooltip title='Back to Mock Drafts'>
                 <Link to={state?.from ?? "/mocks"} className={`${styles.topLink} ${styles.close}`}>
                     <X size={22} aria-hidden='true' />
@@ -443,31 +440,6 @@ function PickFeed({ picks, slots, byKey }) {
     );
 }
 
-// What you hear as the picks come in. Undo, start over and trades play their own.
-function useDraftSounds(picks, slots, over, ourTurn) {
-    const heard = useRef(picks.length);
-
-    useEffect(warmSounds, []);
-
-    useEffect(() => {
-        const before = heard.current;
-        heard.current = picks.length;
-        if (picks.length <= before) return;
-        const weJustPicked = slots[before].team === US;
-        if (weJustPicked) playSound("draft");
-
-        const next = over ? "done" : ourTurn ? "clock" : "";
-        if (next) {
-            const timer = setTimeout(() => playSound(next), weJustPicked ? AFTER_OUR_PICK : 220);
-            return () => clearTimeout(timer);
-        }
-        if (weJustPicked) return;
-        const nextOurs = ourSlots(slots).find((slot) => slot.overall > picks.length);
-        const wait = nextOurs ? nextOurs.overall - picks.length : SLOTS.length;
-        playSound("tick", { near: Math.max(0, 1 - wait / 32) });
-    }, [picks, slots, over, ourTurn]);
-}
-
 function DraftRoom({ players, isAdmin }) {
     const byKey = useMemo(() => new Map(players.map((player) => [player.key, player])), [players]);
     const othersBoard = useMemo(() => rankForOthers(players), [players]);
@@ -486,8 +458,6 @@ function DraftRoom({ players, isAdmin }) {
     const slot = slots[picks.length];
     const nextOurs = ourSlots(slots).find((ours) => ours.overall > picks.length);
 
-    useDraftSounds(picks, slots, over, ourTurn);
-
     useEffect(() => {
         try {
             localStorage.setItem(storageKey, JSON.stringify({ picks, trades }));
@@ -504,10 +474,9 @@ function DraftRoom({ players, isAdmin }) {
     // The other teams pick one at a time until we're up. They wait during a trade.
     useEffect(() => {
         if (over || ourTurn || isTrading || isWaiting) return;
-        const isAfterOurs = slots[picks.length - 1]?.team === US;
         const timer = setTimeout(
             () => setDraft({ picks: [...picks, pickForTeam(picks, othersBoard, slots)], trades }),
-            isAfterOurs && isSoundOn() ? AFTER_OUR_PICK : PICK_DELAY,
+            PICK_DELAY,
         );
         return () => clearTimeout(timer);
     }, [picks, trades, slots, over, ourTurn, isTrading, isWaiting, othersBoard]);
@@ -530,7 +499,6 @@ function DraftRoom({ players, isAdmin }) {
     };
     // A finished draft opens on its results.
     const goBack = (next) => {
-        playSound("undo");
         setShowBoard(false);
         setDraft({ picks: next.picks, trades: next.trades });
     };
@@ -607,10 +575,6 @@ function DraftRoom({ players, isAdmin }) {
                     )}
                 </div>
             </div>
-
-            <SoundOffer className={styles.soundOffer}>
-                <strong>This draft has sound.</strong> A tap for each pick, and a big hit when Miami is up.
-            </SoundOffer>
 
             <OurPicks picks={picks} slots={slots} byKey={byKey} />
             <MadeTrades trades={trades} />
