@@ -105,7 +105,10 @@ function NeighborTable({ title, note, rows }) {
                             key={row.selected ? "selected" : `${row.actualPick}`}
                             className={row.selected ? styles.selectedRow : undefined}
                         >
-                            <td className={styles.rank}>#{row.rank}</td>
+                            <td className={styles.rank}>
+                                #{row.rank}
+                                {row.tied && <small>tied</small>}
+                            </td>
                             <td>
                                 <strong>{row.name}</strong>
                                 <small>{row.selected ? "2027 prospect" : row.position}</small>

@@ -1,6 +1,6 @@
 /* The homepage hero as a bento box: a headline over the video on the left and
    two tool cards on the right that share its height. Below 992px the cards sit
-   under the video, side by side. */
+   under the video, side by side or, on phones, stacked. */
 .hero {
     background: var(--color-soft-black) url("../../assets/denim.webp");
     border-bottom: 2px solid rgba(255, 255, 255, 0.18);
@@ -12,7 +12,7 @@
 .bento {
     display: grid;
     gap: var(--spacer);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .headline,
@@ -60,6 +60,10 @@
 @media (min-width: 768px) {
     .hero {
         padding: var(--spacer-triple) var(--spacer-double) var(--spacer-double);
+    }
+
+    .bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .title {
