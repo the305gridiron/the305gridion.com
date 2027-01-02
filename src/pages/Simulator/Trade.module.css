@@ -168,6 +168,10 @@
         --verdict: var(--color-dolphins-orange);
     }
 
+    &[data-likelihood="Forced"] {
+        --verdict: var(--accent-text-color);
+    }
+
     &[data-likelihood="Very low"] {
         --verdict: var(--early-color);
     }
@@ -184,8 +188,23 @@
     margin: 0;
 }
 
-.rejected {
-    color: var(--early-color);
+/* What the other team said, big enough to land */
+.outcome {
+    color: var(--verdict);
+    font-family: var(--font-family-header);
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-normal);
+    line-height: 1.1;
+}
+
+.after {
+    display: flex;
+    gap: var(--spacer-half);
+
+    button {
+        flex: 1;
+        white-space: nowrap;
+    }
 }
 
 /* What each side gives, against the bigger of the two */

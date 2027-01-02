@@ -506,7 +506,6 @@ function DraftRoom({ players, isAdmin }) {
     const undone = undoOurMove({ picks, trades });
     const trade = (next) => {
         setDraft({ picks, trades: [...trades, { ...next, at: picks.length }] });
-        clockRef.current.focus({ preventScroll: true });
     };
 
     let title = `The ${TEAM_NAMES[slot?.team]} are picking at No. ${slot?.overall}`;

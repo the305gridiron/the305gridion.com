@@ -765,11 +765,14 @@ main.simulator :is(a, button, h2):focus-visible {
 
     img,
     .cardSpace {
-        aspect-ratio: 4 / 5;
         border-radius: var(--sim-radius);
         display: block;
         height: auto;
         width: 100%;
+    }
+
+    .cardSpace {
+        aspect-ratio: 4 / 5;
     }
 
     p {

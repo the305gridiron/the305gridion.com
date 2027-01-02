@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, X } from "lucide-react";
 import { TEAM_NAMES } from "@/simulator/draft2027";
 import { US, ourSlots } from "@/simulator/engine";
-import { assetName, assetsOf, judge, offersFor, tradeText } from "@/simulator/trades";
+import { assetName, assetsOf, judge, offersFor, tradeOutcome, tradeText } from "@/simulator/trades";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import simStyles from "./Simulator.module.css";
 import styles from "./Trade.module.css";
@@ -45,25 +45,32 @@ function Side({ title, team, assets, chosen, sum, onToggle }) {
     );
 }
 
-const EMPTY = { offer: -1, give: [], get: [], isRejected: false };
+// `done` is set once a trade goes through. It keeps what the window showed, since the
+// picks have moved on by then.
+const EMPTY = { offer: -1, give: [], get: [], isRejected: false, done: null };
 
 // Offers for the pick we're on, and a trade of your own with any team.
-export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenChange, onTrade }) {
+export default function Trade({ picks, othersBoard, onOpenChange, onTrade, ...now }) {
     const dialogRef = useRef(null);
+    const bodyRef = useRef(null);
     const made = picks.length;
-    const offers = useMemo(
-        () => (ourTurn ? offersFor(holdings, picks, othersBoard) : []),
-        [holdings, picks, othersBoard, ourTurn],
+    const newOffers = useMemo(
+        () => (now.ourTurn ? offersFor(now.holdings, picks, othersBoard) : []),
+        [now.holdings, now.ourTurn, picks, othersBoard],
     );
     const [plan, setPlan] = useState({ ...EMPTY, team: TEAMS[0][0] });
-    const { team, offer, isRejected } = plan;
+    const { team, offer, isRejected, done } = plan;
+    const { holdings, ourTurn, offers } = done ?? { ...now, offers: newOffers };
 
     const choose = (index) => setPlan({ ...EMPTY, team, ...offers[index], offer: index });
     const open = () => {
         // A trade of your own starts with whoever picks next.
-        const next = holdings.slots.slice(made).find((slot) => slot.team !== US)?.team ?? team;
-        if (offers.length) choose(0);
-        else setPlan({ ...EMPTY, team: next });
+        const next = now.holdings.slots.slice(made).find((slot) => slot.team !== US)?.team ?? team;
+        setPlan({ ...EMPTY, team: next, ...newOffers[0], offer: newOffers.length ? 0 : -1 });
+        bodyRef.current.scrollTop = 0;
+    };
+    const show = () => {
+        open();
         onOpenChange(true);
         dialogRef.current.showModal();
     };
@@ -100,19 +107,23 @@ export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenCha
     else if (share > 1.2) detail = `Miami gives up ${points(gives - gets)} points more than it gets.`;
     else if (needed) detail = `In range. Add ${more} to make it likely.`;
 
+    const trade = { team, give: give.map(({ id }) => id), get: get.map(({ id }) => id) };
     const finish = (forced) => {
-        close();
-        onTrade({ team, give: give.map(({ id }) => id), get: get.map(({ id }) => id), forced });
+        setPlan({ ...plan, isRejected: false, done: { holdings, ourTurn, offers, forced } });
+        onTrade({ ...trade, forced });
     };
     const propose = () => (isAccepted ? finish(false) : setPlan({ ...plan, isRejected: true }));
+    if (done) {
+        detail = `${done.forced ? `The ${name} had no say` : `The ${name} said yes`}: ${tradeText(trade)}.`;
+    }
 
     return (
         <>
-            <button type='button' className={`${adminStyles.secondaryBtn} ${styles.open}`} onClick={open}>
+            <button type='button' className={`${adminStyles.secondaryBtn} ${styles.open}`} onClick={show}>
                 <ArrowLeftRight size={16} aria-hidden='true' />
                 Trade
-                {offers.length > 0 && (
-                    <span className={styles.count}>{offers.length} {offers.length === 1 ? "offer" : "offers"}</span>
+                {newOffers.length > 0 && (
+                    <span className={styles.count}>{newOffers.length} {newOffers.length === 1 ? "offer" : "offers"}</span>
                 )}
             </button>
             <dialog
@@ -130,7 +141,7 @@ export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenCha
                         <X size={20} aria-hidden='true' />
                     </button>
                 </div>
-                <div className={styles.body}>
+                <div className={styles.body} ref={bodyRef} inert={done !== null}>
                     {offers.length > 0 && (
                         <div className={styles.offers} role='group' aria-label='Offers'>
                             {offers.map((each, index) => (
@@ -171,11 +182,11 @@ export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenCha
                         </div>
                     </div>
                 </div>
-                <div className={styles.foot} data-likelihood={likelihood}>
+                <div className={styles.foot} data-likelihood={done ? (done.forced ? "Forced" : "High") : likelihood}>
                     <div role='status'>
                         <p className={styles.verdict}>
-                            {isRejected ? (
-                                <strong className={styles.rejected}>Rejected</strong>
+                            {done || isRejected ? (
+                                <strong className={styles.outcome}>{done ? tradeOutcome(done) : "Rejected"}</strong>
                             ) : (
                                 <>Likelihood of Acceptance{likelihood && <>: <strong>{likelihood}</strong></>}</>
                             )}
@@ -186,7 +197,16 @@ export default function Trade({ picks, holdings, othersBoard, ourTurn, onOpenCha
                         <span>Miami</span><i style={{ "--fill": gives / most }} />
                         <span>{name}</span><i style={{ "--fill": gets / most }} />
                     </div>
-                    {isRejected ? (
+                    {done ? (
+                        <div className={styles.after}>
+                            <button type='button' className={adminStyles.secondaryBtn} onClick={open}>
+                                Trade again
+                            </button>
+                            <button type='button' className={adminStyles.primaryBtn} autoFocus onClick={close}>
+                                Done
+                            </button>
+                        </div>
+                    ) : isRejected ? (
                         <button type='button' className={`${adminStyles.secondaryBtn} ${styles.force}`} onClick={() => finish(true)}>
                             Force trade
                         </button>

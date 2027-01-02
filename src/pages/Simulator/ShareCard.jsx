@@ -3,7 +3,7 @@ import { Download, ExternalLink, Share2 } from "lucide-react";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { gradeText } from "@/simulator/engine";
-import { CARD_HEIGHT, CARD_WIDTH, SIMULATOR_ADDRESS, makeShareCard } from "@/simulator/shareCard";
+import { CARD_WIDTH, SIMULATOR_ADDRESS, makeShareCard } from "@/simulator/shareCard";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import styles from "./Simulator.module.css";
 
@@ -23,11 +23,11 @@ export default function ShareCard({ drafted, trades, grade }) {
         let isCurrent = true;
         let url;
         makeShareCard(drafted, trades, gradeText(grade), Logo)
-            .then((blob) => {
+            .then(({ blob, height }) => {
                 if (!isCurrent) return;
                 url = URL.createObjectURL(blob);
                 const file = new File([blob], FILE_NAME, { type: "image/png" });
-                setCard({ url, file, canShare: navigator.canShare?.({ files: [file] }) ?? false });
+                setCard({ url, file, height, canShare: navigator.canShare?.({ files: [file] }) ?? false });
             })
             .catch(() => isCurrent && setError("Your picture couldn't be made. Take a screenshot of your picks instead."));
         return () => {
@@ -53,7 +53,7 @@ export default function ShareCard({ drafted, trades, grade }) {
                 <img
                     src={card.url}
                     width={CARD_WIDTH}
-                    height={CARD_HEIGHT}
+                    height={card.height}
                     alt={`My ${YEAR} Dolphins mock draft, graded ${gradeText(grade)}: ${picks}`}
                 />
             ) : (
