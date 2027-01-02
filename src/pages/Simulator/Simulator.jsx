@@ -35,7 +35,7 @@ const YEAR = FIRST_NEW_DRAFT_YEAR;
 const PAGE_SIZE = 25;
 const PICK_DELAY = 110;
 // With sound on, our chime lands before the other teams go on.
-const AFTER_OUR_PICK = 1500;
+const AFTER_OUR_PICK = 700;
 const POSITIONS = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S"];
 const ROUNDS = [...new Set(SLOTS.map((slot) => slot.round))];
 const TEAMS = Object.entries(TEAM_NAMES).sort((a, b) => a[1].localeCompare(b[1]));

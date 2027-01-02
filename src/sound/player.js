@@ -3,7 +3,10 @@ import { createSynth } from "./synth";
 
 const URLS = import.meta.glob("./audio/*.mp3", { query: "?url&no-inline", import: "default", eager: true });
 // A new one of these takes over from the last.
-const BIG = ["clock", "draft", "done", "accept", "reject", "force"];
+const BIG = ["accept", "reject", "force"];
+// Our chime, and the seconds until each version has landed and is only ringing out.
+// One waits for another to land, so a quick pick never cuts the chime short.
+const CHIMES = { clock: 1.45, draft: 0.6, done: 2.5 };
 // Everything plays a touch below the level it was recorded at.
 const VOLUME = 0.8;
 const SMALL = ["tick1", "tick2", "tick3", "on", "off", "undo"];
@@ -14,7 +17,8 @@ export function createPlayer(ctx) {
     out.connect(ctx.destination);
     const synth = createSynth(ctx, out);
     const files = new Map();
-    let bigGain = null;
+    let ringing = [];
+    let chimeFreeAt = 0;
     let lastBig = null;
     let tickTurn = 0;
 
@@ -37,36 +41,48 @@ export function createPlayer(ctx) {
         return files.get(name);
     }
 
-    function start({ buffer, offset }, { gain = 1, rate = 1 } = {}) {
+    function start({ buffer, offset }, { gain = 1, rate = 1, when = 0 } = {}) {
         const source = ctx.createBufferSource();
         const volume = ctx.createGain();
         source.buffer = buffer;
         source.playbackRate.value = rate;
         volume.gain.value = gain;
         source.connect(volume).connect(out);
-        source.start(0, offset);
+        source.start(when, offset);
         return volume;
     }
 
     const hush = () => {
         lastBig = null;
-        bigGain?.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
-        bigGain = null;
+        chimeFreeAt = 0;
+        ringing.forEach(({ gain }) => gain.setTargetAtTime(0, ctx.currentTime, 0.03));
+        ringing = [];
     };
 
     const warm = (everything) => {
-        (everything ? [...SMALL, ...BIG] : ["on", "off"]).forEach((name) => load(name).catch(() => {}));
+        (everything ? [...SMALL, ...BIG, ...Object.keys(CHIMES)] : ["on", "off"]).forEach((name) => load(name).catch(() => {}));
     };
 
     async function play(name, { near = 0, jump = 0, on = true } = {}) {
         if (synth[name]) return synth[name](ctx.currentTime + 0.005, { jump });
+        if (CHIMES[name]) {
+            const mine = lastBig;
+            const sound = await load(name);
+            if (lastBig !== mine) return;
+            const when = Math.max(ctx.currentTime, chimeFreeAt);
+            // Far behind a run of very quick picks, it's better to skip one than lag.
+            if (when - ctx.currentTime > 1.6 && name !== "done") return;
+            chimeFreeAt = when + CHIMES[name];
+            ringing = [...ringing.slice(-2), start(sound, { when })];
+            return;
+        }
         if (BIG.includes(name)) {
             const mine = {};
             lastBig = mine;
             const sound = await load(name);
             if (lastBig !== mine) return;
             hush();
-            bigGain = start(sound);
+            ringing = [start(sound)];
             return;
         }
         if (name === "undo") hush();
