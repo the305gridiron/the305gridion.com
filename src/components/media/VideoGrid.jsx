@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { episodePath, episodeSummary } from "@/utils/episodes";
+import { displayTitle, episodePath, episodeSummary } from "@/utils/episodes";
 import YoutubeEmbed from "./YoutubeEmbed";
 import styles from "./VideoGrid.module.css";
 
@@ -15,7 +15,7 @@ export default function VideoGrid({ videos }) {
                     />
                     <h3 className={styles.videoTitle}>
                         <Link to={episodePath(video)}>
-                            {video.title.replace("|", "•")}
+                            {displayTitle(video)}
                         </Link>
                     </h3>
                     <p className={styles.videoDescription}>

@@ -40,11 +40,10 @@
 
     a {
         -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
+        -webkit-line-clamp: 3;
         color: var(--white-color);
         display: -webkit-box;
         overflow: hidden;
-        text-wrap: balance;
     }
 }
 
@@ -68,6 +67,10 @@
 
     .title {
         font-size: 2.25rem;
+
+        a {
+            -webkit-line-clamp: 2;
+        }
     }
 }
 

@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchYoutubeVideos } from "@/services/YoutubeService";
 
+export const EPISODES_QUERY_KEY = ["episodes"];
+
 export const useEpisodesQuery = () => {
     return useQuery({
-        queryKey: ["episodes"],
+        queryKey: EPISODES_QUERY_KEY,
         queryFn: async () => {
             const data = await fetchYoutubeVideos();
             // The service returns an empty list on failure; don't cache that.

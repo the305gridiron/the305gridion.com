@@ -9,6 +9,7 @@ import { countLocalEdits } from "@/admin/localStore";
 import { saveGame } from "@/admin/saveGame";
 import { getYouTubeVideoId } from "@/pages/Schedule/scheduleConfig";
 import BoardCard from "./BoardCard";
+import EpisodesCard from "./EpisodesCard";
 import FileCard from "./FileCard";
 import GameEditor from "./GameEditor";
 import styles from "./FrontOffice.module.css";
@@ -237,6 +238,7 @@ export default function ThisWeek() {
                 </ul>
             )}
 
+            <EpisodesCard />
             <FileCard onNeedsYou={setFileNeedsYou} />
             <BoardCard />
 

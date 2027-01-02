@@ -2,9 +2,9 @@ import axios from "axios";
 
 const API_URL = "/.netlify/functions/youtube";
 
-export const fetchYoutubeVideos = async (forceRefresh = false) => {
+export const fetchYoutubeVideos = async () => {
     try {
-        const response = await axios.get(`${API_URL}${forceRefresh ? "?force=true" : ""}`);
+        const response = await axios.get(API_URL);
         if (response.data && typeof response.data === "object" && !Array.isArray(response.data)) {
             return response.data;
         }

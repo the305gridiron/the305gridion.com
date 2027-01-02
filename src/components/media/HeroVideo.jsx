@@ -1,13 +1,14 @@
 import { GlassEdge } from "@/components/ui";
 import YoutubeEmbed from "./YoutubeEmbed";
 import styles from "./HeroVideo.module.css";
-import { episodeSummary, formatEpisodeDate } from "@/utils/episodes";
+import { displayTitle, episodeSummary, formatEpisodeDate } from "@/utils/episodes";
 
-// The top of an episode's page: the video with its whole description.
+// The top of an episode's page: the video, with its whole description
+// beside it on wide screens and below it on phones.
 export default function HeroVideo({ video }) {
     return (
         <section className={styles.heroVideo}>
-            <div className={`container ${styles.flow}`}>
+            <div className='container'>
                 <div className={styles.videoWrapper}>
                     <GlassEdge />
                     <YoutubeEmbed
@@ -19,8 +20,8 @@ export default function HeroVideo({ video }) {
                         showPlayer
                     />
                 </div>
-                <div className={styles.videoDetails}>
-                    <h1 className={styles.title}>{video.title.replace("|", "")}</h1>
+                <div>
+                    <h1 className={styles.title}>{displayTitle(video)}</h1>
                     {video.publishedAt && (
                         <p className={styles.date}>{formatEpisodeDate(video.publishedAt)}</p>
                     )}

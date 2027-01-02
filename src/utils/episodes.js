@@ -55,6 +55,15 @@ export const parsePage = (value) => {
     return Number.isInteger(page) && page > 0 ? page : 1;
 };
 
+// YouTube titles split their parts with bars; the site shows bullets. The
+// no-break space keeps a bullet from starting a line.
+export const displayTitle = ({ title }) =>
+    title.trim().replace(/\s*\|\s*/g, "\u00a0\u2022 ");
+
+// For big headlines: also keeps the last word from sitting alone on a line.
+export const headlineTitle = (episode) =>
+    displayTitle(episode).replace(/\s+(\S+)$/, "\u00a0$1");
+
 // Everything after the megaphone is the same sign-up blurb on every video.
 export const episodeSummary = (episode) =>
     (episode?.description ?? "").split("📢")[0].trim();
