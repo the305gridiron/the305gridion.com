@@ -662,6 +662,48 @@ main.simulator :is(a, button, h2):focus-visible {
     color: var(--late-color);
 }
 
+.loggedOut {
+    background-color: var(--slate-100);
+    border-bottom: 1px solid var(--sim-border);
+    color: var(--text-strong-color);
+    margin: 0;
+    /* Clear of the hanging logo */
+    padding: var(--spacer-half) var(--spacer) var(--spacer-half) calc(1.5rem + var(--sim-logo));
+}
+
+/* The results page's letter for each pick */
+.grade {
+    font-family: var(--font-family-header);
+    font-size: 1.75rem;
+    line-height: 1;
+    min-width: 2rem;
+    position: relative;
+    text-align: left;
+}
+
+.draftGrade {
+    align-items: center;
+    color: var(--text-soft-color);
+    display: inline-flex;
+    font-size: var(--font-size-sm);
+    gap: var(--spacer-half);
+    margin: 0 0 0 auto;
+    white-space: nowrap;
+
+    .grade {
+        font-weight: 400;
+    }
+}
+
+.gradeB {
+    color: var(--heading-color);
+}
+
+.gradeNote {
+    font-size: 0.875rem;
+    margin: var(--spacer-half) 0 0;
+}
+
 .overall {
     color: var(--text-soft-color);
     font-size: var(--font-size-sm);
@@ -691,6 +733,11 @@ main.simulator :is(a, button, h2):focus-visible {
 .result {
     margin: 0.75rem auto 0;
     max-width: 1000px;
+}
+
+/* The save button goes under the heading on a phone */
+.result .headRow {
+    flex-wrap: wrap;
 }
 
 .resultBody {
@@ -992,6 +1039,10 @@ main.simulator :is(a, button, h2):focus-visible {
 }
 
 @media (min-width: 992px) {
+    .loggedOut {
+        padding-left: calc(2.5rem + var(--sim-logo));
+    }
+
     main.simulator {
         --sim-logo: 100px;
     }

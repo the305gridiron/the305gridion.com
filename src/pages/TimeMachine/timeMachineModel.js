@@ -62,6 +62,8 @@ export function compareToBoard(boardRank, draftRank) {
 }
 
 // The real players either side of the prospect, with the prospect slotted in.
+// Everyone is ranked with the prospect in the class, so the players below them
+// move down a spot and only equal grades share a rank.
 export function neighbors(data, prospect, year, { samePosition = false, context = 4 } = {}) {
     const pool = data.benchmark
         .filter(
@@ -71,16 +73,19 @@ export function neighbors(data, prospect, year, { samePosition = false, context 
         )
         .sort((a, b) => b.grade - a.grade || a.actualPick - b.actualPick);
 
-    const rows = pool.map((p) => ({ ...p, rank: rankIn(p.grade, pool) }));
-    const firstAtOrBelow = rows.findIndex((p) => p.grade <= prospect.grade);
-    const at = firstAtOrBelow === -1 ? rows.length : firstAtOrBelow;
-    rows.splice(at, 0, {
-        name: prospect.name,
-        position: prospect.position,
-        grade: prospect.grade,
-        rank: rankIn(prospect.grade, pool),
-        selected: true,
-    });
+    const firstAtOrBelow = pool.findIndex((p) => p.grade <= prospect.grade);
+    const at = firstAtOrBelow === -1 ? pool.length : firstAtOrBelow;
+    const { name, position, grade } = prospect;
+    const entrants = [
+        ...pool.slice(0, at),
+        { name, position, grade, selected: true },
+        ...pool.slice(at),
+    ];
+    const rows = entrants.map((p) => ({
+        ...p,
+        rank: rankIn(p.grade, entrants),
+        tied: entrants.some((other) => other !== p && other.grade === p.grade),
+    }));
 
     let from = Math.max(0, at - context);
     let to = Math.min(rows.length, at + context + 1);

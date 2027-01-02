@@ -1,0 +1,112 @@
+/* The homepage hero as a bento box: a headline over the video on the left and
+   two tool cards on the right that share its height. Below 992px the cards sit
+   under the video, side by side or, on phones, stacked. */
+.hero {
+    background: var(--color-soft-black) url("../../assets/denim.webp");
+    border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    /* The logo hangs into the top */
+    padding: 2.25rem var(--spacer) var(--spacer);
+}
+
+.bento {
+    display: grid;
+    gap: var(--spacer);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.headline,
+.video {
+    grid-column: 1 / -1;
+}
+
+.label {
+    color: var(--color-dolphins-teal-lighter);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    margin: 0 0 var(--spacer-third);
+
+    span {
+        color: hsl(197, 35%, 84%);
+        font-weight: normal;
+        margin-left: var(--spacer-half);
+    }
+}
+
+.title {
+    font-size: 1.75rem;
+    line-height: 1.05;
+    margin: 0;
+
+    a {
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        color: var(--white-color);
+        display: -webkit-box;
+        overflow: hidden;
+        text-wrap: balance;
+    }
+}
+
+.video {
+    position: relative;
+
+    img,
+    iframe {
+        border-radius: var(--radius-large);
+    }
+}
+
+@media (min-width: 768px) {
+    .hero {
+        padding: var(--spacer-triple) var(--spacer-double) var(--spacer-double);
+    }
+
+    .bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .title {
+        font-size: 2.25rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .bento {
+        grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+        grid-template-rows: auto repeat(2, minmax(0, 1fr));
+    }
+
+    /* The video sets the height, and the two cards split it */
+    .video {
+        align-self: start;
+        grid-column: 1;
+        grid-row: 2 / -1;
+    }
+
+    .bento > a {
+        min-height: 0;
+    }
+}
+
+@media (min-width: 1200px) {
+    .title {
+        font-size: 2.875rem;
+    }
+}
+
+[data-theme="dark"] {
+    .hero {
+        background:
+            radial-gradient(38rem 22rem at 10% -6rem, hsla(196, 95%, 55%, 0.26), transparent),
+            radial-gradient(38rem 22rem at 92% -6rem, hsla(196, 95%, 55%, 0.18), transparent),
+            linear-gradient(
+                hsla(207, 100%, 15%, 0.74),
+                hsla(207, 100%, 9%, 0.86) 60%,
+                hsl(207, 100%, 7%)
+            ),
+            url("../../assets/denim.webp");
+        border-bottom: 1.5px solid var(--rim-color);
+        box-shadow: none;
+    }
+}

@@ -80,6 +80,36 @@ test("slots the prospect in and keeps tied players together", () => {
     ]);
 });
 
+test("moves everyone below the prospect down a spot", () => {
+    const { data } = buildTimeMachineData(workbook());
+    const ranks = (grade, options) =>
+        neighbors(data, { name: "New", position: "QB", grade }, 2020, options).map((r) => [
+            r.rank,
+            r.name,
+            r.tied,
+        ]);
+    assert.deepEqual(ranks(99), [
+        [1, "New", false],
+        [2, "A", false],
+        [3, "B", true],
+        [3, "C", true],
+        [5, "D", false],
+    ]);
+    assert.deepEqual(ranks(70), [
+        [1, "A", false],
+        [2, "B", true],
+        [2, "C", true],
+        [4, "New", false],
+        [5, "D", false],
+    ]);
+    assert.deepEqual(ranks(10).at(-1), [5, "New", false]);
+    assert.deepEqual(ranks(99, { samePosition: true }), [
+        [1, "New", false],
+        [2, "A", false],
+        [3, "B", false],
+    ]);
+});
+
 test("rejects a file with a problem and says where it is", () => {
     const rejects = (edit, message) => {
         const sheets = workbook();

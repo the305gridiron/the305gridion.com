@@ -117,7 +117,7 @@ export default function MockDraftsAdmin() {
                     <button type='button' className={styles.primaryBtn} onClick={() => open(newMock(data))}>
                         <Plus size={16} aria-hidden='true' /> New mock draft
                     </button>
-                    <Link to='/admin/simulator' className={styles.secondaryBtn}>
+                    <Link to='/simulator' state={{ from: "/admin/mocks" }} className={styles.secondaryBtn}>
                         <Play size={16} aria-hidden='true' /> Run the draft simulator
                     </Link>
                 </div>

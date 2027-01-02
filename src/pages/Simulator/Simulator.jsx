@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Tooltip from "@mui/material/Tooltip";
 import { ChevronLeft, ChevronRight, Info, X } from "lucide-react";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
 import { Footnotes, PageTitle, ThemeToggle } from "@/components/layout";
 import { FormField } from "@/components/ui";
+import { useAuth } from "@/admin/useAuth";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";
 import { useProspectsQuery } from "@/hooks/useProspectsQuery";
@@ -37,6 +38,7 @@ const TEAMS = Object.entries(TEAM_NAMES).sort((a, b) => a[1].localeCompare(b[1])
 
 const NOTES = [
     "The number beside each pick compares it with our rank: + went earlier, \u2212 went later, and NR isn't on our board.",
+    "A finished draft gets a grade for each pick. Right at our rank is a B+, later is better and earlier is worse, and the same gap counts for more near the top. The best player left on our board is never worse than an A. NR players are graded on the outside boards' rank. The draft grade averages the picks, and early rounds count more.",
     "The other 31 teams go by what they need, the best players left on a blend of our board and outside boards, and a little luck.",
     <>
         Draft order as of December 31, 2026, from{" "}
@@ -107,6 +109,7 @@ function Notes({ players, isAdmin }) {
 }
 
 function TopBar({ players, isAdmin }) {
+    const { state } = useLocation();
     return (
         <header className={styles.topBar}>
             <Link to='/' className={styles.logo}>
@@ -116,7 +119,7 @@ function TopBar({ players, isAdmin }) {
             <Notes players={players} isAdmin={isAdmin} />
             <ThemeToggle />
             <Tooltip title='Back to Mock Drafts'>
-                <Link to={isAdmin ? "/admin/mocks" : "/mocks"} className={`${styles.topLink} ${styles.close}`}>
+                <Link to={state?.from ?? "/mocks"} className={`${styles.topLink} ${styles.close}`}>
                     <X size={22} aria-hidden='true' />
                 </Link>
             </Tooltip>
@@ -425,7 +428,8 @@ function PickFeed({ picks, byKey }) {
 function DraftRoom({ players, isAdmin }) {
     const byKey = useMemo(() => new Map(players.map((player) => [player.key, player])), [players]);
     const othersBoard = useMemo(() => rankForOthers(players), [players]);
-    const storageKey = `${isAdmin ? "admin:" : ""}simulator:${YEAR}`;
+    // The same for fans and admins, so logging in or out doesn't lose a draft.
+    const storageKey = `simulator:${YEAR}`;
     const [picks, setPicks] = useState(() => readPicks(storageKey, byKey));
     const [tab, setTab] = useState("board");
     const [showBoard, setShowBoard] = useState(false);
@@ -560,7 +564,7 @@ function DraftRoom({ players, isAdmin }) {
     );
 }
 
-function SimulatorPage({ prospects, error, isAdmin = false }) {
+function SimulatorPage({ prospects, error, isAdmin = false, isExpired = false }) {
     // Once it's loaded, the board stays as it was, so a refresh in the
     // background can't change a draft that's under way.
     const [players, setPlayers] = useState(null);
@@ -570,6 +574,12 @@ function SimulatorPage({ prospects, error, isAdmin = false }) {
         <main className={`${adminStyles.frontOffice} ${styles.simulator}`}>
             <PageTitle title={`${YEAR} Dolphins Mock Draft Simulator - The 305 Gridiron`} />
             <TopBar players={players} isAdmin={isAdmin} />
+            {isExpired && (
+                <p role='status' className={styles.loggedOut}>
+                    You've been logged out, so this is what fans see.{" "}
+                    <Link to='/login' state={{ from: { pathname: "/simulator" } }}>Log in again</Link>
+                </p>
+            )}
             {players ? (
                 <DraftRoom players={players} isAdmin={isAdmin} />
             ) : (
@@ -598,14 +608,20 @@ function SimulatorPage({ prospects, error, isAdmin = false }) {
 }
 
 // For fans: no login, and it only reads what's already public.
-export default function Simulator() {
+function FanSimulator({ isExpired }) {
     const { data, error } = useProspectsQuery(YEAR);
-    return <SimulatorPage prospects={data} error={error} />;
+    return <SimulatorPage prospects={data} error={error} isExpired={isExpired} />;
 }
 
-// In the admin, it also saves mocks, loads college stats and works while the
-// Big Board is hidden from visitors.
-export function AdminSimulator() {
+// Once you're logged in, it also saves mocks, loads college stats and works while the
+// Big Board is hidden from visitors. The server checks the login for all of that.
+function AdminSimulator() {
     const { data, error } = useBoardAdminQuery();
     return <SimulatorPage prospects={data?.prospects} error={error} isAdmin />;
+}
+
+export default function Simulator() {
+    const { isAuthenticated, isLoading, isExpired } = useAuth();
+    if (isLoading) return <SimulatorPage />;
+    return isAuthenticated ? <AdminSimulator /> : <FanSimulator isExpired={isExpired} />;
 }

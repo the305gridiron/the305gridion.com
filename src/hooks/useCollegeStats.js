@@ -25,6 +25,8 @@ export function useCollegeStatsRefresh(seasons, players) {
         try {
             const fresh = await refreshCollegeStats(seasons, players, setBusyYear);
             queryClient.setQueryData(queryKey(true), fresh);
+            // The fans' page may have been opened in this tab before the load.
+            queryClient.removeQueries({ queryKey: queryKey(false) });
         } catch (err) {
             setRefreshError(err.message);
             // Some seasons may have been saved before it stopped.

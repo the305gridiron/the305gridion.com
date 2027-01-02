@@ -32,7 +32,32 @@
     }
 }
 
+.split {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0 var(--spacer);
+
+    .promo {
+        padding: 0;
+    }
+}
+
 @media (min-width: 992px) {
+    /* As wide as the pages' 1100px content */
+    .hero .split {
+        align-items: center;
+        gap: var(--spacer-triple);
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        max-width: 1100px;
+        padding: 0 var(--spacer);
+
+        .title,
+        .promo {
+            padding: 0;
+            text-align: left;
+        }
+    }
+
     .hero {
         padding-top: var(--spacer-triple);
         padding-bottom: var(--spacer-triple);
@@ -67,4 +92,13 @@
 [data-theme="dark"] .promo {
     color: hsl(197, 35%, 84%);
     opacity: 1;
+}
+
+/* Stays lighter than the page below the line through the filter bar */
+[data-theme="dark"] .hero:has(+ [data-filter-bar]) {
+    background:
+        radial-gradient(38rem 22rem at 10% -6rem, hsla(196, 95%, 55%, 0.26), transparent),
+        radial-gradient(38rem 22rem at 92% -6rem, hsla(196, 95%, 55%, 0.18), transparent),
+        linear-gradient(hsla(207, 100%, 15%, 0.74), hsla(205, 100%, 13%, 0.84)),
+        url("../../assets/denim.webp");
 }

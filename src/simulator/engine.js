@@ -133,6 +133,48 @@ export function skipToUs(picks, othersBoard, random) {
 export const spotsEarly = (player, overall) =>
     player.rank === null ? null : player.rank - overall;
 
+const GRADES = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"];
+const AT_OUR_RANK = GRADES.indexOf("B+");
+
+// A letter for one pick, from how far it was from our rank, or from the outside
+// boards' rank for NR players. Ten spots is a lot at No. 5 and nothing at No. 160,
+// so a step grows with the pick: 2 spots at No. 1, 10 at No. 97, 19 at No. 217.
+// Right at our rank is a B+. Each step early costs one grade. Falling half a step
+// past our rank earns an A-, one and a half an A, and three an A+.
+// The best player left on our board is never worse than an A, as nobody can fall
+// to No. 1.
+export function gradePick(picks, overall, players) {
+    const key = picks[overall - 1];
+    const player = players.find((each) => each.key === key);
+    const taken = new Set(picks.slice(0, overall - 1));
+    const best = players.find(({ key: each, rank }) => rank !== null && !taken.has(each));
+
+    const stepsLate = (overall - (player.rank ?? player.outsideRank)) / (2 + overall * 0.08);
+    let grade;
+    if (stepsLate >= 3) grade = 0;
+    else if (stepsLate >= 1.5) grade = 1;
+    else if (stepsLate >= 0.5) grade = 2;
+    else grade = Math.min(AT_OUR_RANK + Math.max(0, Math.round(-stepsLate)), GRADES.length - 1);
+    if (key === best?.key) grade = Math.min(grade, GRADES.indexOf("A"));
+    return GRADES[grade];
+}
+
+// The whole draft's letter: our picks' average, where a first-rounder counts seven
+// times as much as a seventh-rounder.
+export function gradeDraft(picks, players) {
+    let total = 0;
+    let weights = 0;
+    for (const { overall, round } of OUR_SLOTS) {
+        const weight = 8 - round;
+        total += weight * GRADES.indexOf(gradePick(picks, overall, players));
+        weights += weight;
+    }
+    return GRADES[Math.round(total / weights)];
+}
+
+// With a real minus sign, for showing.
+export const gradeText = (grade) => grade.replace("-", "\u2212");
+
 // Back to just before our last pick.
 export function undoOurPick(picks) {
     const last = picks.findLastIndex((_key, index) => SLOTS[index].team === US);

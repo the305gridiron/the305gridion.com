@@ -1,7 +1,7 @@
 import { useLocation, useSearchParams } from "react-router-dom";
 import { ClipLoader } from "react-spinners";
 import { Hero, PageTitle } from "@/components/layout";
-import { HeroVideo, VideoGrid } from "@/components/media";
+import { HeroBento, VideoGrid } from "@/components/media";
 import { Pagination } from "@/components/ui";
 import { useEpisodesQuery } from "@/hooks/useEpisodesQuery";
 import { useScrollTopOnNavigate } from "@/hooks/useScrollTopOnNavigate";
@@ -44,11 +44,7 @@ export default function Home() {
             <PageTitle title={homeTitle(view.page)} />
             <div className={styles.homePage}>
                 {view.hero ? (
-                    <HeroVideo
-                        key={view.hero.videoId}
-                        video={view.hero}
-                        isPreview
-                    />
+                    <HeroBento key={view.hero.videoId} video={view.hero} />
                 ) : (
                     <Hero>
                         <Hero.Title>All Episodes</Hero.Title>

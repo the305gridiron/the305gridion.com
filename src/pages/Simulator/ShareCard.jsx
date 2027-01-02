@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Download, ExternalLink, Share2 } from "lucide-react";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
+import { gradeText } from "@/simulator/engine";
 import { CARD_HEIGHT, CARD_WIDTH, SIMULATOR_ADDRESS, makeShareCard } from "@/simulator/shareCard";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import styles from "./Simulator.module.css";
@@ -9,10 +10,11 @@ import styles from "./Simulator.module.css";
 const YEAR = FIRST_NEW_DRAFT_YEAR;
 const FILE_NAME = `my-${YEAR}-dolphins-mock-draft.png`;
 const FACEBOOK_PAGE = "https://www.facebook.com/the305gridiron";
-const MESSAGE = `My ${YEAR} Dolphins mock draft. Run yours: https://${SIMULATOR_ADDRESS}`;
+const message = (grade) =>
+    `I got ${/^[AF]/.test(grade) ? "an" : "a"} ${gradeText(grade)} on my ${YEAR} Dolphins mock draft. Run yours: https://${SIMULATOR_ADDRESS}`;
 
 // The finished draft as a picture, with the phone's own share menu where there is one.
-export default function ShareCard({ players }) {
+export default function ShareCard({ players, grade }) {
     const [card, setCard] = useState(null);
     const [error, setError] = useState("");
 
@@ -20,7 +22,7 @@ export default function ShareCard({ players }) {
     useEffect(() => {
         let isCurrent = true;
         let url;
-        makeShareCard(players, Logo)
+        makeShareCard(players, gradeText(grade), Logo)
             .then((blob) => {
                 if (!isCurrent) return;
                 url = URL.createObjectURL(blob);
@@ -32,12 +34,12 @@ export default function ShareCard({ players }) {
             isCurrent = false;
             if (url) URL.revokeObjectURL(url);
         };
-    }, [players]);
+    }, [players, grade]);
 
     const share = async () => {
         setError("");
         try {
-            await navigator.share({ files: [card.file], text: MESSAGE });
+            await navigator.share({ files: [card.file], text: message(grade) });
         } catch (err) {
             // Closing the menu without sharing isn't a problem.
             if (err.name !== "AbortError") setError("Sharing didn't work. Download the picture instead.");
@@ -52,7 +54,7 @@ export default function ShareCard({ players }) {
                     src={card.url}
                     width={CARD_WIDTH}
                     height={CARD_HEIGHT}
-                    alt={`My ${YEAR} Dolphins mock draft: ${picks}`}
+                    alt={`My ${YEAR} Dolphins mock draft, graded ${gradeText(grade)}: ${picks}`}
                 />
             ) : (
                 <div className={styles.cardSpace}>{!error && "Making your card…"}</div>

@@ -50,14 +50,16 @@ function drawLogo(ctx, logo, x, y, size) {
 const about = ({ position, school }) => `${position}, ${school}`;
 
 // Every pick in a row of its own, the same size.
-function drawCard(ctx, logo, players) {
+function drawCard(ctx, logo, players, grade) {
     const background = ctx.createLinearGradient(0, 0, 0, CARD_HEIGHT);
     background.addColorStop(0, "hsl(200, 100%, 17%)");
     background.addColorStop(1, "hsl(207, 100%, 8%)");
     box(ctx, 0, 0, CARD_WIDTH, CARD_HEIGHT, background);
     drawLogo(ctx, logo, 60, 52, 190);
-    write(ctx, `My ${DRAFT_YEAR} ${TEAM}`, 286, 140, { size: 92, width: 734, color: "#fff" });
-    write(ctx, "Mock draft", 286, 234, { size: 92, width: 734, color: AQUA });
+    write(ctx, `My ${DRAFT_YEAR} ${TEAM}`, 286, 140, { size: 92, width: 540, color: "#fff" });
+    write(ctx, "Mock draft", 286, 234, { size: 92, width: 540, color: AQUA });
+    write(ctx, grade, 940, 188, { size: 168, color: ORANGE, align: "center" });
+    write(ctx, "Draft grade", 940, 234, { size: 36, color: "hsl(197, 30%, 80%)", align: "center" });
     box(ctx, 60, 276, 960, 6, ORANGE);
 
     const top = 282;
@@ -85,8 +87,8 @@ const loadImage = async (src) => {
     return image;
 };
 
-// players are Miami's picks in order. Resolves to a PNG.
-export async function makeShareCard(players, logoSrc) {
+// players are Miami's picks in order, and grade is the draft's letter. Resolves to a PNG.
+export async function makeShareCard(players, grade, logoSrc) {
     const [logo] = await Promise.all([
         loadImage(logoSrc),
         document.fonts.load('60px "Bebas Neue"'),
@@ -95,7 +97,7 @@ export async function makeShareCard(players, logoSrc) {
     const canvas = document.createElement("canvas");
     canvas.width = CARD_WIDTH;
     canvas.height = CARD_HEIGHT;
-    drawCard(canvas.getContext("2d"), logo, players);
+    drawCard(canvas.getContext("2d"), logo, players, grade);
     return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No picture"))), "image/png");
     });
