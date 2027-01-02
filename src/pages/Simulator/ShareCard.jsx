@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, ExternalLink, Share2 } from "lucide-react";
+import { Download, ExternalLink, Share2 } from "@/components/icons";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { gradeText } from "@/simulator/engine";

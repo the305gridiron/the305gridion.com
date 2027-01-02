@@ -1,0 +1,278 @@
+/* A boop: an icon springs out when its button or link is pointed at, then lets go by
+   itself 160ms later. boop.js sets data-boop. Nothing moves under reduced motion. */
+:root {
+    --spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+    :root {
+        /* stiffness 300, damping 12 */
+        --spring: linear(0, 0.065, 0.232, 0.456, 0.696, 0.919, 1.1, 1.227, 1.297, 1.313, 1.286, 1.23, 1.158, 1.083, 1.015, 0.961, 0.924, 0.905, 0.902, 0.913, 0.931, 0.954, 0.978, 0.998, 1.014, 1.025, 1.03, 1.03, 1.027, 1.02, 1.013, 1.006, 1);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-icon] :is(.a, .b, .c, .d) {
+        transition: transform 0.7s var(--spring), stroke-dashoffset 0.35s ease-out;
+        transform-origin: 12px 12px;
+    }
+
+    [data-icon][data-boop] :is(.a, .b, .c, .d) {
+        transition: transform 0.12s ease-out, stroke-dashoffset 0s;
+    }
+
+    [data-icon] .b {
+        transition-delay: 0.04s;
+    }
+
+    [data-icon] .c {
+        transition-delay: 0.08s;
+    }
+
+    [data-icon] .d {
+        transition-delay: 0.12s;
+    }
+
+    [data-icon][data-boop] .b {
+        transition-delay: 0.02s;
+    }
+
+    [data-icon][data-boop] .c {
+        transition-delay: 0.04s;
+    }
+
+    [data-icon][data-boop] .d {
+        transition-delay: 0.04s;
+    }
+
+    [data-icon="schedule"][data-boop] .a {
+        transform: translateY(-2px);
+    }
+
+    [data-icon="schedule"][data-boop] :is(.b, .c, .d) {
+        transform: translateY(-1.5px);
+    }
+
+    [data-icon="board"][data-boop] .a {
+        transform: translateX(3px);
+    }
+
+    [data-icon="board"][data-boop] .b {
+        transform: translateX(2px);
+    }
+
+    [data-icon="board"][data-boop] .c {
+        transform: translateX(3px);
+    }
+
+    [data-icon="mocks"] :is(.a, .b) {
+        transform-origin: 12px 12px;
+    }
+
+    [data-icon="mocks"][data-boop] :is(.a, .b) {
+        transform: scaleX(0.1);
+    }
+
+    [data-icon="history"][data-boop] .a {
+        transform: rotate(-40deg);
+    }
+
+    [data-icon="history"][data-boop] .b {
+        transform: rotate(-70deg);
+    }
+
+    [data-icon="rewind"][data-boop] .a {
+        transform: translateX(-3px);
+    }
+
+    [data-icon="rewind"][data-boop] .b {
+        transform: translateX(-1.5px);
+    }
+
+    [data-icon="subscribe"][data-boop] .a {
+        transform: scale(1.3);
+    }
+
+    [data-icon="sun"][data-boop] .a {
+        transform: rotate(45deg);
+    }
+
+    [data-icon="sun"][data-boop] .b {
+        transform: scale(0.85);
+    }
+
+    [data-icon="moon"][data-boop] .a {
+        transform: rotate(-22deg);
+    }
+
+    [data-icon="menu"][data-boop] .a {
+        transform: translateY(-1.5px);
+    }
+
+    [data-icon="menu"][data-boop] .b {
+        transform: scaleX(0.75);
+    }
+
+    [data-icon="menu"][data-boop] .c {
+        transform: translateY(1.5px);
+    }
+
+    [data-icon="close"][data-boop] .a {
+        transform: rotate(14deg);
+    }
+
+    [data-icon="close"][data-boop] .b {
+        transform: rotate(-14deg);
+    }
+
+    [data-icon="arrow"] .a {
+        transform-origin: 5px 12px;
+    }
+
+    [data-icon="arrow"][data-boop] .a {
+        transform: scaleX(1.22);
+    }
+
+    [data-icon="arrow"][data-boop] .b {
+        transform: translateX(3px) scaleY(0.75);
+        transition-delay: 0s;
+    }
+
+    [data-icon="trade"][data-boop] .a {
+        transform: translateX(-2.5px);
+    }
+
+    [data-icon="trade"][data-boop] .b {
+        transform: translateX(2.5px);
+    }
+
+    [data-icon="info"][data-boop] .b {
+        transform: translateY(-2px);
+    }
+
+    [data-icon="info"] .a {
+        transform-origin: 12px 16px;
+    }
+
+    [data-icon="info"][data-boop] .a {
+        transform: scaleY(0.8);
+    }
+
+    [data-icon="left"][data-boop] .a {
+        transform: translateX(-3px);
+    }
+
+    [data-icon="right"][data-boop] .a {
+        transform: translateX(3px);
+    }
+
+    [data-icon="down"][data-boop] .a {
+        transform: translateY(3px);
+    }
+
+    [data-icon="up"][data-boop] .a {
+        transform: translateY(-3px);
+    }
+
+    [data-icon="pin"] .a {
+        transform-origin: 12px 22px;
+    }
+
+    [data-icon="pin"][data-boop] .a {
+        transform: translateY(-3px) scale(0.92, 1.08);
+    }
+
+    [data-icon="play"][data-boop] .a {
+        transform: translateX(1.5px) scale(1.1);
+    }
+
+    [data-icon="download"][data-boop] .a {
+        transform: translateY(3px);
+    }
+
+    [data-icon="download"][data-boop] .b {
+        transform: translateY(1px);
+    }
+
+    [data-icon="external"][data-boop] .a {
+        transform: translate(2.5px, -2.5px);
+    }
+
+    [data-icon="share"][data-boop] .a {
+        transform: translate(1.5px, -1.5px);
+    }
+
+    [data-icon="share"][data-boop] .b {
+        transform: translateX(-2px);
+    }
+
+    [data-icon="share"][data-boop] .c {
+        transform: translate(1.5px, 1.5px);
+    }
+
+    [data-icon="search"][data-boop] .a {
+        transform: translate(-1.5px, -1.5px) rotate(-14deg);
+    }
+
+    [data-icon="plus"][data-boop] .a {
+        transform: rotate(60deg);
+    }
+
+    [data-icon="check"] .a {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+    }
+
+    [data-icon="check"][data-boop] .a {
+        stroke-dashoffset: 0.99;
+    }
+
+    [data-icon="trash"] .a {
+        transform-origin: 21px 6px;
+    }
+
+    [data-icon="trash"][data-boop] .a {
+        transform: translateY(-1.5px) rotate(14deg);
+    }
+
+    [data-icon="pencil"] .a {
+        transform-origin: 2px 22px;
+    }
+
+    [data-icon="pencil"][data-boop] .a {
+        transform: rotate(-12deg);
+    }
+
+    [data-icon="upload"][data-boop] .a {
+        transform: translateY(-3px);
+    }
+
+    [data-icon="soundOn"] :is(.a, .b) {
+        transform-origin: 11px 12px;
+    }
+
+    [data-icon="soundOn"][data-boop] .a {
+        transform: scale(1.15);
+    }
+
+    [data-icon="soundOn"][data-boop] .b {
+        transform: scale(1.2);
+    }
+
+    [data-icon="soundOff"] .a {
+        transform-origin: 19px 12px;
+    }
+
+    [data-icon="soundOff"][data-boop] .a {
+        transform: rotate(20deg) scale(1.1);
+    }
+
+    /* Icons from elsewhere, which aren't split into parts */
+    :is(.lucide, .MuiSvgIcon-root)[data-boop] {
+        scale: 1.15;
+    }
+
+    :is(.lucide, .MuiSvgIcon-root) {
+        transition: scale 0.7s var(--spring);
+    }
+}

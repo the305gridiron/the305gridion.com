@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, Pencil, Trash2, UploadCloud, X, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, UploadCloud, X, Check } from "@/components/icons";
 import {
     saveRecord,
     deleteRecord,

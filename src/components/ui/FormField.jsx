@@ -1,4 +1,4 @@
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { ChevronDown } from "@/components/icons";
 import styles from "./FormField.module.css";
 
 // A small outlined input with its label on the top border. The child is the
@@ -11,7 +11,7 @@ export default function FormField({ label, htmlFor, isSelect = false, className 
                 {label}
             </label>
             {children}
-            {isSelect && <KeyboardArrowDownIcon className={styles.arrow} />}
+            {isSelect && <ChevronDown className={styles.arrow} />}
         </div>
     );
 }

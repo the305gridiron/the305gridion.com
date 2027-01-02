@@ -35,6 +35,8 @@
 
     /*  Logo Teal  */
     --color-dolphins-teal: hsl(187, 86%, 33%);
+    /* Dark enough for white text on it to pass AA */
+    --header-teal: #06707d;
     --color-dolphins-teal-light: hsl(187, 86%, 45%);
     --color-dolphins-teal-lighter: hsl(187, 86%, 60%);
     --color-dolphins-teal-muted: hsl(187, 40%, 70%);

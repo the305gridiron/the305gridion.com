@@ -1,5 +1,5 @@
 import Autocomplete from "@mui/material/Autocomplete";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { ChevronDown } from "@/components/icons";
 import styles from "./FilterBar.module.css";
 
 // A type-to-search filter for long lists. Import it directly rather than from
@@ -35,7 +35,7 @@ export default function FilterSearch({
                         className={styles.control}
                         type='text'
                     />
-                    <KeyboardArrowDownIcon className={styles.arrow} />
+                    <ChevronDown className={styles.arrow} />
                 </div>
             )}
         />

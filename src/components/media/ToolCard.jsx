@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { Link } from "react-router-dom";
 import { GlassEdge } from "@/components/ui";
 import styles from "./ToolCard.module.css";

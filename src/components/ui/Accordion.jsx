@@ -1,5 +1,4 @@
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { ChevronDown, ChevronUp } from "@/components/icons";
 import styles from "./Accordion.module.css";
 
 export default function Accordion({
@@ -22,9 +21,9 @@ export default function Accordion({
                 {title}
                 <span className={styles.accordionIcon}>
                     {expanded ? (
-                        <KeyboardArrowUpIcon />
+                        <ChevronUp />
                     ) : (
-                        <KeyboardArrowDownIcon />
+                        <ChevronDown />
                     )}
                 </span>
             </button>
