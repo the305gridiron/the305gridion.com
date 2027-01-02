@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { gameLabel } from "@/admin/gameTasks";
 import { summarizeChanges } from "@/admin/workbookChanges";
 import { useAdminTasks } from "@/hooks/useAdminTasks";
@@ -37,6 +38,7 @@ export default function Overview() {
     const { data: workbook, error: fileError, isPending: fileLoading } = useWorkbookQuery();
     const { data: board, isError: boardFailed } = useBoardAdminQuery();
 
+    const StatusIcon = count > 0 ? CircleAlert : CircleCheck;
     const isLoading = count === 0 && (scheduleLoading || fileLoading);
     const episodes = episodeData && listEpisodes(episodeData);
 
@@ -63,15 +65,18 @@ export default function Overview() {
 
     return (
         <div className={styles.page}>
-            <div>
-                <h2 className={styles.pageTitle}>{isLoading ? "Checking…" : heading(count)}</h2>
-                <p className={styles.soft}>
-                    {isLoading
-                        ? "Looking for anything that needs you."
-                        : count === 0
-                          ? "Nothing to do right now."
-                          : "Each one opens the place to fix it."}
-                </p>
+            <div className={`${styles.status} ${count > 0 ? styles.statusNeedsYou : ""}`}>
+                {!isLoading && <StatusIcon size={24} aria-hidden='true' />}
+                <div>
+                    <h2 className={styles.statusTitle}>{isLoading ? "Checking…" : heading(count)}</h2>
+                    <p className={styles.soft}>
+                        {isLoading
+                            ? "Looking for anything that needs you."
+                            : count === 0
+                              ? "Nothing to do right now."
+                              : "Each one opens the place to fix it."}
+                    </p>
+                </div>
             </div>
 
             {count > 0 && (

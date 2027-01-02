@@ -43,14 +43,16 @@ function Shell() {
 
     return (
         <div className={styles.shell}>
+            <h1 className={styles.siteTitle}>The Front Office</h1>
             <div className={styles.side}>
-                <h1 className={styles.siteTitle}>The Front Office</h1>
                 <nav aria-label='Admin'>
                     <ul className={styles.nav}>
                         {item("/admin", "Overview", count)}
                         <li className={styles.navGroup}>Videos</li>
                         {item("/admin/videos", "Homepage videos")}
-                        <li className={styles.navLater}>Upload and schedule (later)</li>
+                        <li className={styles.navLater}>
+                            Upload and schedule <span className={styles.laterTag}>Later</span>
+                        </li>
                         <li className={styles.navGroup}>Season</li>
                         {item("/admin/schedule", "Schedule", games.length)}
                         <li className={styles.navGroup}>Draft</li>
@@ -66,7 +68,6 @@ function Shell() {
             </div>
 
             <div className={styles.sideFooter}>
-                <Link to='/admin/old' className={styles.linkBtn}>Older screens</Link>
                 <button type='button' className={styles.linkBtn} onClick={handleLogout}>
                     Log out
                 </button>
@@ -88,7 +89,8 @@ export default function Admin() {
                     <Route path='mocks' element={<MockDraftsAdmin />} />
                     <Route path='results' element={<DraftResultsAdmin />} />
                 </Route>
-                {/* These tables need the full width of the page. */}
+                {/* The table editors from before. Nothing links here, but they're
+                    still needed to add a new season's games. */}
                 <Route
                     path='old'
                     element={
