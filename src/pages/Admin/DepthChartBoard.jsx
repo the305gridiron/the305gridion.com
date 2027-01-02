@@ -16,7 +16,8 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { EyeOff, UploadCloud } from "lucide-react";
+import { EyeOff } from "lucide-react";
+import { UploadCloud } from "@/components/icons";
 import { saveRecord, getLocalStatus } from "@/admin/localStore";
 import {
   pushAllRecords,

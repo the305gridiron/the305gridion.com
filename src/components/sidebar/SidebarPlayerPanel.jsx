@@ -1,6 +1,5 @@
 import { useRef } from "react";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import { ChevronDown, ChevronUp } from "@/components/icons";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 
 import styles from "./SidebarPlayerPanel.module.css";
@@ -21,11 +20,11 @@ export default function SidebarPlayerPanel(props) {
                     <SwapHorizOutlinedIcon className={styles.tradeIcon} />
                 )}
                 {isExpanded ? (
-                    <KeyboardArrowUpIcon
+                    <ChevronUp
                         className={styles.sidebarCardListItemToggleIcon}
                     />
                 ) : (
-                    <KeyboardArrowDownIcon
+                    <ChevronDown
                         className={styles.sidebarCardListItemToggleIcon}
                     />
                 )}

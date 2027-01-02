@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Play, Plus } from "lucide-react";
+import { Play, Plus } from "@/components/icons";
 import { deleteMock, saveMock } from "@/admin/draftRoomAdmin";
 import { today } from "@/admin/today";
 import { useUnsaved } from "@/admin/useUnsaved";

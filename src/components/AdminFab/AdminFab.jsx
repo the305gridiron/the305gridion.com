@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/icons";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/admin/useAuth";
 import styles from "./AdminFab.module.css";

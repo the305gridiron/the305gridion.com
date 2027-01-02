@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardList, History, ListOrdered, Rewind } from "lucide-react";
+import { CalendarDays, ClipboardList, History, ListOrdered, Rewind } from "@/components/icons";
 
 // The main site menu, in order. Both the header and the footer read this list,
 // so adding a page here puts it in both places.

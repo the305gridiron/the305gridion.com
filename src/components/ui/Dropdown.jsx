@@ -1,4 +1,4 @@
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { ChevronDown } from "@/components/icons";
 import styles from "./Dropdown.module.css";
 
 export default function Dropdown({ id, className, onChange, options }) {
@@ -13,7 +13,7 @@ export default function Dropdown({ id, className, onChange, options }) {
                     <option value={value} key={value}>{label}</option>
                 ))}
             </select>
-            <KeyboardArrowDownIcon className={styles.selectArrow} />
+            <ChevronDown className={styles.selectArrow} />
         </div>
     );
 }

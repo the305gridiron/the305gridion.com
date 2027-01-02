@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/icons";
 import { VIEW_TABS } from "./rosterConfig";
 import styles from "./Roster.module.css";
 

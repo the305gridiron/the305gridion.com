@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsActiveOutlined";
-import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
+import { Bell, X } from "@/components/icons";
 import styles from "./TradeAlert.module.css";
 
 export default function TradeAlert(props) {
@@ -15,9 +14,9 @@ export default function TradeAlert(props) {
         >
             <button className={styles.tradeAlertToggle} onClick={toggleAlert}>
                 {isAlertOpen ? (
-                    <HighlightOffOutlinedIcon className={styles.iconWiggle} />
+                    <X className={styles.iconWiggle} />
                 ) : (
-                    <NotificationsActiveOutlinedIcon />
+                    <Bell />
                 )}
             </button>
             <h4 className={styles.tradeAlertTitle}>Trade Alert!</h4>{" "}

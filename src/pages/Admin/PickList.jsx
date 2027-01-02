@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { uploadImageToCloudinary } from "@/admin/cloudinaryUpload";
 import { FormField } from "@/components/ui";
 import { useBoardAdminQuery } from "@/hooks/useBoardAdminQuery";

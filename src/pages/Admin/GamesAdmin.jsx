@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "@/components/icons";
 import { FormField } from "@/components/ui";
 import { gameLabel, isIncomplete } from "@/admin/gameTasks";
 import { saveGame } from "@/admin/saveGame";

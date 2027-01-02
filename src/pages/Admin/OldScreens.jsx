@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Trash2, ChevronDown } from "lucide-react";
+import { Trash2, ChevronDown } from "@/components/icons";
 import { clearAllLocalData } from "@/admin/localStore";
 import PlayersAdmin from "./PlayersAdmin";
 import TransactionsAdmin from "./TransactionsAdmin";

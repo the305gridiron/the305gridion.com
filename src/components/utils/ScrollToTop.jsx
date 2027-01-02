@@ -1,5 +1,5 @@
 import React from "react";
-import KeyboardArrowUpOutlinedIcon from "@mui/icons-material/KeyboardArrowUpOutlined";
+import { ChevronUp } from "@/components/icons";
 import styles from "./ScrollToTop.module.scss";
 
 export default class ScrollToTop extends React.Component {
@@ -28,7 +28,7 @@ export default class ScrollToTop extends React.Component {
                         onClick={this.scrollToTop}
                         aria-label='Scroll to Top'
                     >
-                        <KeyboardArrowUpOutlinedIcon />
+                        <ChevronUp />
                     </button>
                 )}
             </div>

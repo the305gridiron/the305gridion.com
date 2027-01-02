@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { MapPin, Pencil, Play, X } from "lucide-react";
+import { MapPin, Pencil, Play, X } from "@/components/icons";
 import { useAuth } from "@/admin/useAuth";
 import {
     formatGameDateShort,

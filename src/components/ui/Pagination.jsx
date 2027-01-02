@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 import styles from "./Pagination.module.css";
 
 // Builds a compact page list like [1, "…", 4, 5, 6, "…", 12] instead of a
@@ -71,7 +70,7 @@ export default function Pagination({
                 disabled={currentPage === 1}
                 aria-label='Previous page'
             >
-                <ChevronLeftIcon />
+                <ChevronLeft />
             </PageControl>
 
             {getPageNumbers(currentPage, totalPages).map((page, index) =>
@@ -101,7 +100,7 @@ export default function Pagination({
                 disabled={currentPage === totalPages}
                 aria-label='Next page'
             >
-                <ChevronRightIcon />
+                <ChevronRight />
             </PageControl>
         </nav>
     );
