@@ -340,3 +340,18 @@ export const Bell = icon(
         </g>
     </>,
 );
+
+export const SlidersHorizontal = icon(
+    "options",
+    <>
+        <path d='M10 5H3' />
+        <path d='M21 5h-7' />
+        <path d='M8 12H3' />
+        <path d='M21 12h-9' />
+        <path d='M12 19H3' />
+        <path d='M21 19h-5' />
+        <path className='a' d='M14 3v4' />
+        <path className='b' d='M8 10v4' />
+        <path className='c' d='M16 17v4' />
+    </>,
+);

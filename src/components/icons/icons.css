@@ -146,6 +146,18 @@
         transform: translateX(2.5px);
     }
 
+    [data-icon="options"][data-boop] .a {
+        transform: translateX(-3px);
+    }
+
+    [data-icon="options"][data-boop] .b {
+        transform: translateX(3px);
+    }
+
+    [data-icon="options"][data-boop] .c {
+        transform: translateX(-3px);
+    }
+
     [data-icon="info"][data-boop] .b {
         transform: translateY(-2px);
     }
