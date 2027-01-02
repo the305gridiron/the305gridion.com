@@ -4,6 +4,7 @@
 // trades (trades.js). Trades change who holds each slot, so what depends on that
 // takes the slots as they are now.
 import {
+    CANT_MISS,
     DRAFT_ORDER,
     OUTSIDE_RANKS,
     TEAM_NEEDS,
@@ -44,6 +45,7 @@ export function buildPlayers(board) {
             key: keyFor(prospect.name, prospect.college ?? ""),
             rank,
             outsideRank: OUTSIDE_RANKS[plainName(prospect.name)] ?? Math.max(rank, OUTSIDE_LIMIT),
+            isCantMiss: CANT_MISS.some((name) => plainName(name) === plainName(prospect.name)),
             name: prospect.name,
             position: prospect.position ?? "",
             school: prospect.college ?? "",
@@ -103,6 +105,7 @@ function needWeight(position, team, drafted) {
 // How far down the list a team looks, and how much each player is worth to it: the
 // best players left, pulled toward what the team needs. Both widen as the draft goes
 // on, so nobody reaches past the top six at No. 1.
+// While a can't-miss talent is there, it's him or a quarterback.
 function choicesFor(team, picks, othersBoard, slots) {
     const taken = new Set(picks);
     const byKey = new Map(othersBoard.map((player) => [player.key, player]));
@@ -110,13 +113,18 @@ function choicesFor(team, picks, othersBoard, slots) {
         .filter((_key, index) => slots[index].team === team)
         .map((key) => byKey.get(key).position);
     const spread = 1.6 + (picks.length + 1) * 0.045;
-    return othersBoard
+    const choices = othersBoard
         .filter((player) => !taken.has(player.key))
         .slice(0, Math.min(30, Math.round(spread * 3.5)))
         .map((player, index) => ({
             player,
-            weight: Math.exp(-index / spread) * needWeight(player.position, team, drafted),
+            weight:
+                Math.exp(-index / spread) *
+                (player.isCantMiss ? NEED_WEIGHTS[0] : needWeight(player.position, team, drafted)),
         }));
+    return choices.some(({ player }) => player.isCantMiss)
+        ? choices.filter(({ player }) => player.isCantMiss || player.position === "QB")
+        : choices;
 }
 
 // Who a team would trade up for at the pick we're on. A team that badly needs a

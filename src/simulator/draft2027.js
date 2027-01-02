@@ -556,3 +556,6 @@ export const UNRANKED_PROSPECTS = [
     ["Dylan Flowers", "CB", "Duke", "5'10\"", "185", 349],
     ["Matt Rose", "LB", "Stanford", "6'2\"", "230", 350],
 ];
+
+// A talent every team takes whatever it needs. Only a quarterback goes ahead of one.
+export const CANT_MISS = ["Jeremiah Smith"];

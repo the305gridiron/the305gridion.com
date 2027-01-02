@@ -159,7 +159,8 @@ export function offersFor(holdings, picks, othersBoard) {
     for (const team of new Set(upcoming)) {
         if (team === US) continue;
         const target = targetFor(team, picks, othersBoard, holdings.slots);
-        if (!target || !TEAM_NEEDS[team].slice(0, 5).includes(target.position)) continue;
+        if (!target) continue;
+        if (!target.isCantMiss && !TEAM_NEEDS[team].slice(0, 5).includes(target.position)) continue;
         const assets = assetsOf(holdings, team, made);
         const get = packageFor(pick, assets, 1.06) ?? packageFor(pick, assets, 1.1);
         if (get) offers.push({ team, target, give: [pick.id], get });

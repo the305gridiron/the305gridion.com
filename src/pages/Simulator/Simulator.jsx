@@ -40,7 +40,7 @@ const TEAMS = Object.entries(TEAM_NAMES).sort((a, b) => a[1].localeCompare(b[1])
 const NOTES = [
     "The number beside each pick compares it with our rank: + went earlier, \u2212 went later, and NR isn't on our board.",
     "A finished draft gets a grade for each pick. Right at our rank is a B+, later is better and earlier is worse, and the same gap counts for more near the top. The best player left on our board is never worse than an A. NR players are graded on the outside boards' rank. The draft grade averages the picks, and early rounds count more.",
-    "The other 31 teams go by what they need, the best players left on a blend of our board and outside boards, and a little luck. A team that trades up with Miami comes for one player, and takes them.",
+    "The other 31 teams go by what they need, the best players left on a blend of our board and outside boards, and a little luck. A team that trades up with Miami comes for one player, and takes them. Jeremiah Smith is a can't-miss talent, so only a quarterback goes before him.",
     <>
         Trades are scored on the{" "}
         <a href='https://www.nbcmiami.com/news/sports/nfl/nfl-draft-pick-trade-value-chart-breakdown/'>Jimmy Johnson chart</a>.
