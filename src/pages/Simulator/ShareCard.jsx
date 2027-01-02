@@ -3,7 +3,7 @@ import { Download, ExternalLink, Share2 } from "lucide-react";
 import Logo from "@/assets/the-305-gridiron-logo.webp";
 import { FIRST_NEW_DRAFT_YEAR } from "@/constants/years";
 import { gradeText } from "@/simulator/engine";
-import { CARD_HEIGHT, CARD_WIDTH, SIMULATOR_ADDRESS, makeShareCard } from "@/simulator/shareCard";
+import { CARD_WIDTH, SIMULATOR_ADDRESS, makeShareCard } from "@/simulator/shareCard";
 import adminStyles from "../Admin/FrontOffice.module.css";
 import styles from "./Simulator.module.css";
 
@@ -14,7 +14,7 @@ const message = (grade) =>
     `I got ${/^[AF]/.test(grade) ? "an" : "a"} ${gradeText(grade)} on my ${YEAR} Dolphins mock draft. Run yours: https://${SIMULATOR_ADDRESS}`;
 
 // The finished draft as a picture, with the phone's own share menu where there is one.
-export default function ShareCard({ players, grade }) {
+export default function ShareCard({ drafted, trades, grade }) {
     const [card, setCard] = useState(null);
     const [error, setError] = useState("");
 
@@ -22,19 +22,19 @@ export default function ShareCard({ players, grade }) {
     useEffect(() => {
         let isCurrent = true;
         let url;
-        makeShareCard(players, gradeText(grade), Logo)
-            .then((blob) => {
+        makeShareCard(drafted, trades, gradeText(grade), Logo)
+            .then(({ blob, height }) => {
                 if (!isCurrent) return;
                 url = URL.createObjectURL(blob);
                 const file = new File([blob], FILE_NAME, { type: "image/png" });
-                setCard({ url, file, canShare: navigator.canShare?.({ files: [file] }) ?? false });
+                setCard({ url, file, height, canShare: navigator.canShare?.({ files: [file] }) ?? false });
             })
             .catch(() => isCurrent && setError("Your picture couldn't be made. Take a screenshot of your picks instead."));
         return () => {
             isCurrent = false;
             if (url) URL.revokeObjectURL(url);
         };
-    }, [players, grade]);
+    }, [drafted, trades, grade]);
 
     const share = async () => {
         setError("");
@@ -46,14 +46,14 @@ export default function ShareCard({ players, grade }) {
         }
     };
 
-    const picks = players.map(({ name, position }) => `${name}, ${position}`).join("; ");
+    const picks = drafted.map(({ player: { name, position } }) => `${name}, ${position}`).join("; ");
     return (
         <div className={styles.share}>
             {card ? (
                 <img
                     src={card.url}
                     width={CARD_WIDTH}
-                    height={CARD_HEIGHT}
+                    height={card.height}
                     alt={`My ${YEAR} Dolphins mock draft, graded ${gradeText(grade)}: ${picks}`}
                 />
             ) : (

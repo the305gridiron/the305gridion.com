@@ -3,18 +3,17 @@ import test from "node:test";
 import { cleanMock, startingPicks } from "../netlify/lib/draftRoom.js";
 import { DRAFT_ORDER, TEAM_NAMES, TEAM_NEEDS, UNRANKED_PROSPECTS } from "../src/simulator/draft2027.js";
 import {
-    OUR_SLOTS,
     SLOTS,
     buildPlayers,
     gradeDraft,
     gradePick,
     isOurTurn,
     isOver,
+    ourSlots,
     rankForOthers,
     skipToUs,
     spotsEarly,
     toMock,
-    undoOurPick,
 } from "../src/simulator/engine.js";
 
 // A stand-in for Josh's board: 203 players at positions every team can use.
@@ -41,10 +40,10 @@ const draftAll = (seed) => {
     const random = seeded(seed);
     let picks = [];
     while (!isOver(picks)) {
-        if (isOurTurn(picks)) {
+        if (isOurTurn(picks, SLOTS)) {
             picks = [...picks, players.find((player) => !picks.includes(player.key)).key];
         }
-        picks = skipToUs(picks, others, random);
+        picks = skipToUs(picks, others, SLOTS, random);
     }
     return picks;
 };
@@ -54,7 +53,7 @@ test("the order has every team's pick in every round, and our eight", () => {
         const original = line.split(" ").map((pick) => pick.split("<").at(-1));
         assert.deepEqual(original.toSorted(), Object.keys(TEAM_NAMES).toSorted());
     }
-    assert.deepEqual(OUR_SLOTS.map((slot) => slot.overall), [1, 33, 65, 97, 129, 148, 161, 217]);
+    assert.deepEqual(ourSlots(SLOTS).map((slot) => slot.overall), [1, 33, 65, 97, 129, 148, 161, 217]);
     assert.deepEqual(Object.keys(TEAM_NEEDS).toSorted(), Object.keys(TEAM_NAMES).toSorted());
 });
 
@@ -100,18 +99,9 @@ test("going before our rank is plus, after it is minus", () => {
     assert.equal(spotsEarly({ rank: null }, 40), null);
 });
 
-test("undo goes back to our last pick", () => {
-    const others = rankForOthers(players);
-    const afterFirst = skipToUs([players[0].key], others, seeded(3));
-    assert.equal(afterFirst.length, 32);
-    const second = skipToUs([...afterFirst, players.at(-1).key], others, seeded(4));
-    assert.deepEqual(undoOurPick(second), afterFirst);
-    assert.deepEqual(undoOurPick([]), []);
-});
-
 test("a finished draft fills the picks Miami holds and passes the save checks", () => {
     const picks = draftAll(7);
-    const mock = toMock({ picks, players, held: startingPicks(2027), version: 1, date: "2027-01-01" });
+    const mock = toMock({ picks, slots: SLOTS, players, held: startingPicks(2027), version: 1, date: "2027-01-01" });
     const saved = cleanMock(mock);
     assert.equal(saved.published, false);
     assert.equal(saved.picks.length, 8);
@@ -159,10 +149,10 @@ test("the draft grade averages our picks, early rounds the most", () => {
         let picks = [];
         while (!isOver(picks)) {
             const left = players.filter(({ key }) => !picks.includes(key));
-            const ours = isOurTurn(picks) ? [choose(left, picks.length + 1).key] : [];
-            picks = skipToUs([...picks, ...ours], others, seeded(7));
+            const ours = isOurTurn(picks, SLOTS) ? [choose(left, picks.length + 1).key] : [];
+            picks = skipToUs([...picks, ...ours], others, SLOTS, seeded(7));
         }
-        return gradeDraft(picks, players);
+        return gradeDraft(picks, players, SLOTS);
     };
     const best = (left) => left[0];
     const reach = (left) => left.at(-1);

@@ -342,11 +342,19 @@ main.simulator :is(a, button, h2):focus-visible {
     flex-wrap: wrap;
     gap: var(--spacer-half);
 
-    button {
+    > button {
         flex: 1 1 auto;
         font-size: var(--font-size-sm);
         justify-content: center;
         padding-inline: var(--spacer-quarter);
+    }
+}
+
+/* Four buttons go two by two on a phone */
+@media (max-width: 849.98px) {
+    .clockActions:has(> button:nth-of-type(4)) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
     }
 }
 
@@ -757,11 +765,14 @@ main.simulator :is(a, button, h2):focus-visible {
 
     img,
     .cardSpace {
-        aspect-ratio: 4 / 5;
         border-radius: var(--sim-radius);
         display: block;
         height: auto;
         width: 100%;
+    }
+
+    .cardSpace {
+        aspect-ratio: 4 / 5;
     }
 
     p {
@@ -917,7 +928,7 @@ main.simulator :is(a, button, h2):focus-visible {
     .clockActions {
         flex: 0 0 auto;
 
-        button {
+        > button {
             flex: none;
             padding-inline: var(--spacer);
         }

@@ -1,6 +1,8 @@
 // The mock draft simulator's rules. No React in here, so they can be tested alone.
 //
-// A draft in progress is just a list of player keys, one for each pick made.
+// A draft in progress is a list of player keys, one for each pick made, plus any
+// trades (trades.js). Trades change who holds each slot, so what depends on that
+// takes the slots as they are now.
 import {
     DRAFT_ORDER,
     OUTSIDE_RANKS,
@@ -11,15 +13,15 @@ import {
 
 export const US = "MIA";
 
-// Every pick in order: who makes it, and whose pick it was first.
+// Every pick in order: who makes it, and who it came from. `origin` had it first.
 export const SLOTS = DRAFT_ORDER.flatMap((line, index) =>
     line.split(" ").map((pick, position) => {
         const [team, from = ""] = pick.split("<");
-        return { team, from, round: index + 1, roundPick: position + 1 };
+        return { team, from, origin: from || team, round: index + 1, roundPick: position + 1 };
     }),
 ).map((slot, index) => ({ ...slot, overall: index + 1 }));
 
-export const OUR_SLOTS = SLOTS.filter((slot) => slot.team === US);
+export const ourSlots = (slots) => slots.filter((slot) => slot.team === US);
 
 export const fromTeam = (slot) => (slot.from ? `, from the ${TEAM_NAMES[slot.from]}` : "");
 
@@ -100,12 +102,12 @@ function needWeight(position, team, drafted) {
 
 // One pick for another team: the best players left, pulled toward what the team
 // needs, with luck that grows as the draft goes on.
-export function pickForTeam(picks, othersBoard, random = Math.random) {
-    const slot = SLOTS[picks.length];
+export function pickForTeam(picks, othersBoard, slots, random = Math.random) {
+    const slot = slots[picks.length];
     const taken = new Set(picks);
     const byKey = new Map(othersBoard.map((player) => [player.key, player]));
     const drafted = picks
-        .filter((_key, index) => SLOTS[index].team === slot.team)
+        .filter((_key, index) => slots[index].team === slot.team)
         .map((key) => byKey.get(key).position);
     const choices = othersBoard.filter((player) => !taken.has(player.key)).slice(0, 30);
     const spread = 1.6 + slot.overall * 0.045;
@@ -119,13 +121,15 @@ export function pickForTeam(picks, othersBoard, random = Math.random) {
     return choices[Math.max(chosen, 0)].key;
 }
 
-export const isOurTurn = (picks) => SLOTS[picks.length]?.team === US;
+export const isOurTurn = (picks, slots) => slots[picks.length]?.team === US;
 export const isOver = (picks) => picks.length >= SLOTS.length;
 
 // Runs the other teams until we're up again, or to the end.
-export function skipToUs(picks, othersBoard, random) {
+export function skipToUs(picks, othersBoard, slots, random) {
     const next = [...picks];
-    while (!isOver(next) && !isOurTurn(next)) next.push(pickForTeam(next, othersBoard, random));
+    while (!isOver(next) && !isOurTurn(next, slots)) {
+        next.push(pickForTeam(next, othersBoard, slots, random));
+    }
     return next;
 }
 
@@ -161,10 +165,10 @@ export function gradePick(picks, overall, players) {
 
 // The whole draft's letter: our picks' average, where a first-rounder counts seven
 // times as much as a seventh-rounder.
-export function gradeDraft(picks, players) {
+export function gradeDraft(picks, players, slots) {
     let total = 0;
     let weights = 0;
-    for (const { overall, round } of OUR_SLOTS) {
+    for (const { overall, round } of ourSlots(slots)) {
         const weight = 8 - round;
         total += weight * GRADES.indexOf(gradePick(picks, overall, players));
         weights += weight;
@@ -175,15 +179,10 @@ export function gradeDraft(picks, players) {
 // With a real minus sign, for showing.
 export const gradeText = (grade) => grade.replace("-", "\u2212");
 
-// Back to just before our last pick.
-export function undoOurPick(picks) {
-    const last = picks.findLastIndex((_key, index) => SLOTS[index].team === US);
-    return last < 0 ? picks : picks.slice(0, last);
-}
-
 // Our picks as an unpublished mock draft. `held` is the list of picks Miami
-// holds on the Draft results screen, so each player lands on the matching one.
-export function toMock({ picks, players, held, version, date }) {
+// holds on the Draft results screen, so each player lands on the matching one. The
+// ones traded away are left out.
+export function toMock({ picks, slots, players, held, version, date }) {
     const byKey = new Map(players.map((player) => [player.key, player]));
     const open = held.map((pick) => ({
         ...pick,
@@ -192,7 +191,7 @@ export function toMock({ picks, players, held, version, date }) {
         draft_grade: "",
         draft_fit: "",
     }));
-    for (const slot of OUR_SLOTS) {
+    for (const slot of ourSlots(slots)) {
         const from = TEAM_NAMES[slot.from] ?? "";
         const { name, position, school, height, weight } = byKey.get(picks[slot.overall - 1]);
         const filled = {
@@ -216,5 +215,7 @@ export function toMock({ picks, players, held, version, date }) {
             });
         }
     }
-    return { version, date, published: false, savedAt: null, picks: open };
+    const hasTraded = slots !== SLOTS;
+    const kept = hasTraded ? open.filter(({ player }) => player) : open;
+    return { version, date, published: false, savedAt: null, picks: kept };
 }
