@@ -2,8 +2,10 @@ import { useMemo } from "react";
 
 import { FilterBar, Hero, PageTitle } from "@/components/layout";
 import { ComingSoon, DraftList } from "@/components/draft";
+import { ToolCard } from "@/components/media";
 import { useFilterParams } from "@/hooks/useFilterParams";
 import { useMockDraftsQuery } from "@/hooks/useMockDraftsQuery";
+import { SIMULATOR } from "@/utils/episodes";
 import { byDraftOrder } from "@/utils/draftOrder";
 import { DEFAULT_DRAFT_YEAR, DRAFT_YEARS } from "@/constants/years";
 
@@ -74,7 +76,7 @@ export default function MockDrafts() {
         <>
             <PageTitle title='Mock Drafts - The 305 Gridiron' />
             <div className={styles.mockDrafts}>
-                <Hero>
+                <Hero aside={<ToolCard {...SIMULATOR} />}>
                     <Hero.Title>Miami Dolphins Mock Drafts</Hero.Title>
                     <Hero.Promo>
                         Who doesn't love the chaos of draft season? We're
@@ -100,7 +102,6 @@ export default function MockDrafts() {
                             : []
                     }
                     status='Coming soon'
-                    action={{ label: "Think you can do better?", value: "Make your own", to: "/simulator" }}
                 >
                     <FilterBar.Year
                         label='Draft year'

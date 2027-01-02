@@ -21,13 +21,16 @@ export const slugify = (text) =>
         .slice(0, 80)
         .replace(/-+$/, "");
 
+// The draft simulator's card, on the homepage and Mock Drafts
+export const SIMULATOR = {
+    path: "/simulator",
+    name: "Mock Draft Simulator",
+    text: "Make Miami's 2027 picks and get a grade on every one.",
+};
+
 // The draft tools beside the latest video on the homepage.
 export const HOME_TOOLS = [
-    {
-        path: "/simulator",
-        name: "Mock Draft Simulator",
-        text: "Make Miami's 2027 picks and get a grade on every one.",
-    },
+    SIMULATOR,
     {
         path: "/time-machine",
         name: "Draft Time Machine",

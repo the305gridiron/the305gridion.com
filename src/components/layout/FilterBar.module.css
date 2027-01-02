@@ -199,66 +199,6 @@
     }
 }
 
-/* A way to another page. Tinted, so it reads as a button and not a filter.
-   On phones it's the bar's bottom row. */
-.action {
-    align-items: center;
-    background-color: var(--filter-hover);
-    border-radius: 0 0 var(--filter-radius) var(--filter-radius);
-    border-top: 1px solid var(--filter-border);
-    color: var(--filter-text);
-    display: flex;
-    flex: 1 0 100%;
-    gap: var(--spacer-half);
-    justify-content: space-between;
-    min-height: 3rem;
-    padding: 0 var(--spacer);
-    text-decoration: none;
-    transition: background-color 0.2s ease;
-    white-space: nowrap;
-
-    svg {
-        color: var(--filter-accent);
-        transition: transform 0.2s ease;
-    }
-
-    &:hover {
-        background-color: color-mix(in srgb, var(--filter-accent) 16%, transparent);
-        color: var(--filter-text);
-        text-decoration: none;
-
-        svg {
-            transform: translateX(2px);
-        }
-    }
-
-    &:focus-visible {
-        box-shadow: inset 0 0 0 2px var(--filter-accent);
-        outline: none;
-    }
-}
-
-.actionLabel {
-    color: var(--filter-label);
-    font-size: 0.8125rem;
-    line-height: 1.3;
-}
-
-.actionValue {
-    align-items: center;
-    display: flex;
-    font-size: 1.0625rem;
-    font-weight: var(--font-weight-semibold);
-    gap: var(--spacer-quarter);
-}
-
-/* Both halves stay on one line on the smallest phones */
-@media screen and (max-width: 379.98px) {
-    .actionValue {
-        font-size: 0.9375rem;
-    }
-}
-
 /* With a single filter, the filter and its stats share one grid of four
    columns: the filter and two stats on top, the rest below. */
 @media screen and (max-width: 767.98px) {
@@ -347,22 +287,6 @@
 
     .wide {
         flex-grow: 2;
-    }
-
-    .action {
-        align-items: flex-start;
-        border-left: 1px solid var(--filter-border);
-        border-radius: 0 var(--filter-radius) var(--filter-radius) 0;
-        border-top: 0;
-        flex: 0 0 auto;
-        flex-direction: column;
-        gap: 0.125rem;
-        justify-content: center;
-    }
-
-    /* Makes room for the action */
-    .box:has(.action) .field:not(.year) {
-        min-width: 9.5rem;
     }
 }
 

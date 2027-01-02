@@ -1,9 +1,17 @@
 import styles from "./Hero.module.css";
 
-function Hero({ children, ...props }) {
+// aside: a card beside the words on laptops, and under them on smaller screens.
+function Hero({ aside, children, ...props }) {
     return (
         <div className={styles.hero} {...props}>
-            <div className='container'>{children}</div>
+            {aside ? (
+                <div className={`container ${styles.split}`}>
+                    <div>{children}</div>
+                    {aside}
+                </div>
+            ) : (
+                <div className='container'>{children}</div>
+            )}
         </div>
     );
 }

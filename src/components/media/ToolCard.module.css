@@ -213,6 +213,23 @@
     }
 }
 
+/* Alone on a phone, the drawing sits beside the words instead of above them */
+@media (max-width: 767.98px) {
+    .card:only-of-type {
+        padding-top: 3.5rem;
+
+        .art {
+            height: 6.5rem;
+        }
+    }
+}
+
+@media (max-width: 374.98px) {
+    .card:only-of-type {
+        padding-top: 5.5rem;
+    }
+}
+
 @media (min-width: 768px) {
     .card {
         min-height: 13.5rem;
