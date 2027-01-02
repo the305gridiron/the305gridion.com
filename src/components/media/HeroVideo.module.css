@@ -31,12 +31,6 @@
     }
 }
 
-.videoDetails {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
 .title {
     font-size: 2rem;
     font-optical-sizing: auto;
@@ -59,28 +53,6 @@
     font-weight: 300;
     line-height: 1.6;
     white-space: pre-line;
-}
-
-/* Episode page: the whole description, flowing around and under the video so
-   a long one doesn't leave a gap below it. */
-@media screen and (min-width: 992px) {
-    .heroVideo > :global(.container).flow {
-        display: flow-root;
-
-        .videoWrapper {
-            float: left;
-            margin: 0 2rem 1rem 0;
-            width: 58%;
-        }
-
-        .videoDetails {
-            display: block;
-        }
-
-        .description {
-            margin: 0;
-        }
-    }
 }
 
 [data-theme="dark"] {
@@ -119,7 +91,9 @@
     }
 }
 
+/* Keeps its own height beside a longer description */
 .videoWrapper {
+    align-self: start;
     position: relative;
 }
 

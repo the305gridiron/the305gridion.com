@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { GlassEdge } from "@/components/ui";
 import ToolCard from "./ToolCard";
 import YoutubeEmbed from "./YoutubeEmbed";
-import { HOME_TOOLS, episodePath, formatEpisodeDate } from "@/utils/episodes";
+import { HOME_TOOLS, episodePath, formatEpisodeDate, headlineTitle } from "@/utils/episodes";
 import styles from "./HeroBento.module.css";
 
 // The homepage's first screen: the latest video's title as a headline, over the
@@ -22,7 +22,7 @@ export default function HeroBento({ video }) {
                         )}
                     </p>
                     <h2 className={styles.title}>
-                        <Link to={episodePath(video)}>{video.title.replace("|", "\u2022")}</Link>
+                        <Link to={episodePath(video)}>{headlineTitle(video)}</Link>
                     </h2>
                 </header>
                 <div className={styles.video}>

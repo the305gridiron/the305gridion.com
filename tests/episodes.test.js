@@ -8,9 +8,11 @@ import {
 } from "../netlify/lib/episodeHtml.js";
 import {
     PAGE_SIZE,
+    displayTitle,
     episodePath,
     getEpisodeView,
     getHomeView,
+    headlineTitle,
 } from "../src/utils/episodes.js";
 
 const video = (n, title = `Show ${n} | Recap`) => ({
@@ -107,4 +109,12 @@ test("reads every playlist page, skipping non-public videos", async () => {
         result.map((v) => v.publishedAt),
         ["2026-06-01", "2024-12-31"],
     );
+});
+
+test("every bar in a title becomes a bullet", () => {
+    const title = "Bills vs. Dolphins | Week 17 |  Miami Is Close";
+    const shown = "Bills vs. Dolphins\u00a0• Week 17\u00a0• Miami Is Close";
+    assert.equal(displayTitle({ title }), shown);
+    assert.equal(headlineTitle({ title }), shown.replace("Is Close", "Is\u00a0Close"));
+    assert.equal(headlineTitle({ title: "One" }), "One");
 });
