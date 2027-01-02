@@ -11,13 +11,13 @@ export const SIMULATOR_ADDRESS = "the305gridiron.com/simulator";
 
 const TEAM = TEAM_NAMES[US];
 const HEADER_FONT = '"Bebas Neue", Impact, sans-serif';
-const BODY_FONT = "Inter, Arial, sans-serif";
-const TEAL = "hsl(187, 86%, 33%)";
-const AQUA = "hsl(187, 86%, 60%)";
-const ORANGE = "hsl(33, 82%, 52%)";
+export const BODY_FONT = "Inter, Arial, sans-serif";
+export const TEAL = "hsl(187, 86%, 33%)";
+export const AQUA = "hsl(187, 86%, 60%)";
+export const ORANGE = "hsl(33, 82%, 52%)";
 
 // Writes one line, shrinking it until it fits the width.
-function write(ctx, text, x, y, { size, width = Infinity, color, font = HEADER_FONT, weight = 400, align = "left" }) {
+export function write(ctx, text, x, y, { size, width = Infinity, color, font = HEADER_FONT, weight = 400, align = "left" }) {
     let fitted = size;
     do ctx.font = `${weight} ${fitted}px ${font}`;
     while (ctx.measureText(text).width > width && --fitted > 12);
@@ -27,13 +27,13 @@ function write(ctx, text, x, y, { size, width = Infinity, color, font = HEADER_F
     ctx.fillText(text, x, y);
 }
 
-function box(ctx, x, y, width, height, color) {
+export function box(ctx, x, y, width, height, color) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, width, height);
 }
 
 // The logo file is wider than it is tall, so its middle square is used.
-function drawLogo(ctx, logo, x, y, size) {
+export function drawLogo(ctx, logo, x, y, size) {
     const side = Math.min(logo.width, logo.height);
     ctx.save();
     ctx.beginPath();
@@ -50,7 +50,7 @@ function drawLogo(ctx, logo, x, y, size) {
 
 const about = ({ position, school }) => `${position}, ${school}`;
 
-const SOFT = "hsl(197, 30%, 80%)";
+export const SOFT = "hsl(197, 30%, 80%)";
 const TOP = 282;
 const FOOTER = 88;
 const ROW = 120;
@@ -125,7 +125,7 @@ function drawCard(ctx, logo, drafted, grade, { deals, row: height, band, height:
     write(ctx, `Run yours at ${SIMULATOR_ADDRESS}`, CARD_WIDTH / 2, footer + 60, { size: 46, color: "#fff", align: "center" });
 }
 
-const loadImage = async (src) => {
+export const loadImage = async (src) => {
     const image = new Image();
     image.src = src;
     await image.decode();
