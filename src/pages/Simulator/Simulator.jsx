@@ -23,7 +23,7 @@ import {
     skipToUs,
 } from "@/simulator/engine";
 import { applyTrades, undoOurMove } from "@/simulator/trades";
-import { playSound, warmSounds } from "@/sound/sound";
+import { isSoundOn, playSound, warmSounds } from "@/sound/sound";
 import { SeasonTable, StatsStatus } from "./CollegeStats";
 import Result from "./Result";
 import Trade, { MadeTrades } from "./Trade";
@@ -34,6 +34,8 @@ import styles from "./Simulator.module.css";
 const YEAR = FIRST_NEW_DRAFT_YEAR;
 const PAGE_SIZE = 25;
 const PICK_DELAY = 110;
+// With sound on, our chime lands before the other teams go on.
+const AFTER_OUR_PICK = 1500;
 const POSITIONS = ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "DL", "LB", "CB", "S"];
 const ROUNDS = [...new Set(SLOTS.map((slot) => slot.round))];
 const TEAMS = Object.entries(TEAM_NAMES).sort((a, b) => a[1].localeCompare(b[1]));
@@ -441,7 +443,7 @@ function PickFeed({ picks, slots, byKey }) {
     );
 }
 
-// A tap for each pick by another team. Undo, start over and trades play their own.
+// What you hear as the picks come in. Undo, start over and trades play their own.
 function usePickSounds(picks, slots, over, ourTurn) {
     const heard = useRef(picks.length);
 
@@ -450,10 +452,21 @@ function usePickSounds(picks, slots, over, ourTurn) {
     useEffect(() => {
         const before = heard.current;
         heard.current = picks.length;
-        if (picks.length <= before || slots[before].team === US || over) return;
+        if (picks.length <= before) return;
+        if (over) {
+            playSound("done");
+            return;
+        }
+        const weJustPicked = slots[before].team === US;
+        if (weJustPicked) playSound("draft");
+        if (ourTurn) {
+            const timer = setTimeout(() => playSound("clock"), weJustPicked ? AFTER_OUR_PICK : 220);
+            return () => clearTimeout(timer);
+        }
+        if (weJustPicked) return;
         const nextOurs = ourSlots(slots).find((slot) => slot.overall > picks.length);
         const wait = nextOurs ? nextOurs.overall - picks.length : SLOTS.length;
-        playSound("tick", { near: ourTurn ? 1 : Math.max(0, 1 - wait / 32) });
+        playSound("tick", { near: Math.max(0, 1 - wait / 32) });
     }, [picks, slots, over, ourTurn]);
 }
 
@@ -493,9 +506,10 @@ function DraftRoom({ players, isAdmin }) {
     // The other teams pick one at a time until we're up. They wait during a trade.
     useEffect(() => {
         if (over || ourTurn || isTrading || isWaiting) return;
+        const isAfterOurs = slots[picks.length - 1]?.team === US;
         const timer = setTimeout(
             () => setDraft({ picks: [...picks, pickForTeam(picks, othersBoard, slots)], trades }),
-            PICK_DELAY,
+            isAfterOurs && isSoundOn() ? AFTER_OUR_PICK : PICK_DELAY,
         );
         return () => clearTimeout(timer);
     }, [picks, trades, slots, over, ourTurn, isTrading, isWaiting, othersBoard]);
@@ -597,7 +611,7 @@ function DraftRoom({ players, isAdmin }) {
             </div>
 
             <SoundOffer className={styles.soundOffer}>
-                <strong>This draft has sound.</strong> A tap for each pick, and a hit when you trade.
+                <strong>This draft has sound.</strong> A tap for each pick, and our chime when Miami is up.
             </SoundOffer>
 
             <OurPicks picks={picks} slots={slots} byKey={byKey} />

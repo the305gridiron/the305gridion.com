@@ -39,7 +39,7 @@ const withPlayer = (use) => {
 };
 const warm = () => withPlayer(({ warm }) => warm(wantsEverything));
 
-// name: accept, reject, force, tick, select, undo, years, light or sound. near is 0 to 1 for tick, jump is the years moved, and on is false when select
+// name: clock, draft, done, accept, reject, force, tick, select, undo, years, light or sound. near is 0 to 1 for tick, jump is the years moved, and on is false when select
 // takes something back.
 export const playSound = (name, options) => {
     // Before a visitor's first click, browsers hold sounds back and then play them late.

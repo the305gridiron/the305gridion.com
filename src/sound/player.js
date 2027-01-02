@@ -3,7 +3,7 @@ import { createSynth } from "./synth";
 
 const URLS = import.meta.glob("./audio/*.mp3", { query: "?url&no-inline", import: "default", eager: true });
 // A new one of these takes over from the last.
-const BIG = ["accept", "reject", "force"];
+const BIG = ["clock", "draft", "done", "accept", "reject", "force"];
 // Everything plays a touch below the level it was recorded at.
 const VOLUME = 0.8;
 const SMALL = ["tick1", "tick2", "tick3", "on", "off", "undo"];
