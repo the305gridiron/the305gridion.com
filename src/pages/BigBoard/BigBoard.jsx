@@ -10,6 +10,7 @@ import {
     DEFAULT_DRAFT_YEAR,
     DRAFT_YEARS,
     FIRST_NEW_DRAFT_YEAR,
+    NEWEST_DRAFT_YEAR,
 } from "@/constants/years";
 import { useProspectsQuery } from "../../hooks/useProspectsQuery";
 import { getDeepestPosition } from "@/utils/filterStats";
@@ -25,8 +26,15 @@ const POSITION_LABELS = {
 
 export default function BigBoard() {
     const { searchParams, setFilters, getYear } = useFilterParams();
-    const year = getYear(DRAFT_YEARS, DEFAULT_DRAFT_YEAR);
-    const { data: prospects = [], isLoading } = useProspectsQuery(year);
+    // Opens on the newest board, or the one before it while that's hidden. A
+    // year in the address is always shown as asked.
+    const requestedYear = getYear(DRAFT_YEARS, null);
+    const board = useProspectsQuery(requestedYear ?? NEWEST_DRAFT_YEAR);
+    const isHidden =
+        requestedYear === null && (board.isError || board.data?.length === 0);
+    const olderBoard = useProspectsQuery(DEFAULT_DRAFT_YEAR, { enabled: isHidden });
+    const year = isHidden ? DEFAULT_DRAFT_YEAR : (requestedYear ?? NEWEST_DRAFT_YEAR);
+    const { data: prospects = [], isLoading } = isHidden ? olderBoard : board;
     const isUpcoming = year > DEFAULT_DRAFT_YEAR && prospects.length === 0;
     const hasFits = prospects.length === 0 || prospects.some((p) => p.fit_score);
     const count = prospects.length || 150;
