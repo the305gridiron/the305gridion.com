@@ -81,6 +81,7 @@
 /* The drawing fills the top right and fades out behind the words */
 .art {
     height: 8rem;
+    max-width: 100%;
     mask-image: linear-gradient(#000 45%, transparent 92%);
     border-radius: 0 var(--radius-large) 0 0;
     position: absolute;
