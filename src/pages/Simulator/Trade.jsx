@@ -153,7 +153,7 @@ export default function Trade({ picks, othersBoard, onOpenChange, onTrade, ...no
                                 >
                                     <strong>{TEAM_NAMES[each.team]} offer</strong>
                                     <span>{offerText(each.get)}</span>
-                                    <small>{each.why}</small>
+                                    <small>They want {each.target.position} {each.target.name}</small>
                                 </button>
                             ))}
                             <button type='button' aria-pressed={offer === -1} onClick={() => choose(-1)}>

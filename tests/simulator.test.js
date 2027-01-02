@@ -92,6 +92,22 @@ test("the other teams blend our ranks with the outside boards", () => {
     assert.equal(rankForOthers(real)[0].name, "Jeremiah Smith");
 });
 
+test("a can't-miss talent is the first pick who isn't a quarterback", () => {
+    const real = buildPlayers([
+        { ...board[0], name: "First Edge", position: "EDGE" },
+        { ...board[1], name: "Jeremiah Smith", position: "WR" },
+        ...board.slice(2),
+    ]);
+    const others = rankForOthers(real);
+    const positions = new Map(real.map(({ key, position }) => [key, position]));
+    const best = real.find(({ position }) => position === "EDGE").key;
+    for (let seed = 1; seed <= 50; seed++) {
+        const picks = skipToUs([best], others, SLOTS, seeded(seed));
+        const first = picks.slice(1).find((key) => positions.get(key) !== "QB");
+        assert.match(first, /^jeremiahsmith@/);
+    }
+});
+
 test("going before our rank is plus, after it is minus", () => {
     assert.equal(spotsEarly({ rank: 40 }, 30), 10);
     assert.equal(spotsEarly({ rank: 40 }, 50), -10);

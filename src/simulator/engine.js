@@ -4,6 +4,7 @@
 // trades (trades.js). Trades change who holds each slot, so what depends on that
 // takes the slots as they are now.
 import {
+    CANT_MISS,
     DRAFT_ORDER,
     OUTSIDE_RANKS,
     TEAM_NEEDS,
@@ -44,6 +45,7 @@ export function buildPlayers(board) {
             key: keyFor(prospect.name, prospect.college ?? ""),
             rank,
             outsideRank: OUTSIDE_RANKS[plainName(prospect.name)] ?? Math.max(rank, OUTSIDE_LIMIT),
+            isCantMiss: CANT_MISS.some((name) => plainName(name) === plainName(prospect.name)),
             name: prospect.name,
             position: prospect.position ?? "",
             school: prospect.college ?? "",
@@ -100,25 +102,52 @@ function needWeight(position, team, drafted) {
     return weight;
 }
 
-// One pick for another team: the best players left, pulled toward what the team
-// needs, with luck that grows as the draft goes on.
-export function pickForTeam(picks, othersBoard, slots, random = Math.random) {
-    const slot = slots[picks.length];
+// How far down the list a team looks, and how much each player is worth to it: the
+// best players left, pulled toward what the team needs. Both widen as the draft goes
+// on, so nobody reaches past the top six at No. 1.
+// While a can't-miss talent is there, it's him or a quarterback.
+function choicesFor(team, picks, othersBoard, slots) {
     const taken = new Set(picks);
     const byKey = new Map(othersBoard.map((player) => [player.key, player]));
     const drafted = picks
-        .filter((_key, index) => slots[index].team === slot.team)
+        .filter((_key, index) => slots[index].team === team)
         .map((key) => byKey.get(key).position);
-    const choices = othersBoard.filter((player) => !taken.has(player.key)).slice(0, 30);
-    const spread = 1.6 + slot.overall * 0.045;
-    const weights = choices.map(
-        (player, index) =>
-            Math.exp(-index / spread) * needWeight(player.position, slot.team, drafted),
-    );
+    const spread = 1.6 + (picks.length + 1) * 0.045;
+    const choices = othersBoard
+        .filter((player) => !taken.has(player.key))
+        .slice(0, Math.min(30, Math.round(spread * 3.5)))
+        .map((player, index) => ({
+            player,
+            weight:
+                Math.exp(-index / spread) *
+                (player.isCantMiss ? NEED_WEIGHTS[0] : needWeight(player.position, team, drafted)),
+        }));
+    return choices.some(({ player }) => player.isCantMiss)
+        ? choices.filter(({ player }) => player.isCantMiss || player.position === "QB")
+        : choices;
+}
 
-    let target = random() * weights.reduce((sum, weight) => sum + weight, 0);
-    const chosen = weights.findIndex((weight) => (target -= weight) < 0);
-    return choices[Math.max(chosen, 0)].key;
+// Who a team would trade up for at the pick we're on. A team that badly needs a
+// quarterback wants the best one within reach. The rest want their best fit.
+export function targetFor(team, picks, othersBoard, slots) {
+    const choices = choicesFor(team, picks, othersBoard, slots).filter(({ weight }) => weight > 0);
+    const wantsQb = TEAM_NEEDS[team].slice(0, 2).includes("QB");
+    const passer = wantsQb && choices.find(({ player }) => player.position === "QB");
+    const best = passer || choices.toSorted((a, b) => b.weight - a.weight)[0];
+    return best?.player ?? null;
+}
+
+// One pick for another team, with luck that grows as the draft goes on. A team that
+// traded up for this pick takes the player it came for.
+export function pickForTeam(picks, othersBoard, slots, random = Math.random) {
+    const { team, isTradeUp } = slots[picks.length];
+    const target = isTradeUp && targetFor(team, picks, othersBoard, slots);
+    if (target) return target.key;
+
+    const choices = choicesFor(team, picks, othersBoard, slots);
+    let left = random() * choices.reduce((sum, { weight }) => sum + weight, 0);
+    const chosen = choices.findIndex(({ weight }) => (left -= weight) < 0);
+    return choices[Math.max(chosen, 0)].player.key;
 }
 
 export const isOurTurn = (picks, slots) => slots[picks.length]?.team === US;
